@@ -74,11 +74,12 @@
                     Width="212" Height="212"
                     CornerRadius="180"
                       Visibility="Visible"
-                      BorderBrush="{ThemeResource SystemControlBaseMediumLowAcrylicElementMediumBrush}"                                            
+                      BorderBrush="{ThemeResource SystemBaseLowColor}"                                            
                     >
               </Border>
 
-              <ProgressRing Width="220" Height="220" IsIndeterminate="False"
+              <muxc:ProgressRing Width="220" Height="220" 
+                                 IsIndeterminate="False"
                             Minimum="0" Maximum="{x:Bind viewModels:OneShotTimerViewModel.ConvertToDouble(Time), Mode=OneWay}" 
                             Value="{x:Bind viewModels:OneShotTimerViewModel.ConvertToDouble(RemainingTime), Mode=OneWay}"                                                                  
                             IsActive="{x:Bind IsTimerActive, Mode=OneWay}"                              
@@ -91,7 +92,7 @@
                     <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Content}" PropertyName="Opacity" Value="1.0" />
                   </core:DataTriggerBehavior>
                 </i:Interaction.Behaviors>
-              </ProgressRing>
+              </muxc:ProgressRing>
 
 
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="1">
@@ -226,7 +227,7 @@
                     Width="212" Height="212"
                     CornerRadius="180"
                       Visibility="Visible"
-                      BorderBrush="{ThemeResource SystemControlBaseMediumLowAcrylicElementMediumBrush}"                                            
+                          BorderBrush="{ThemeResource SystemBaseLowColor}"                                            
                     >
                   </Border>
 
