@@ -225,12 +225,17 @@ public partial class App : Application
         bool isToastActivated = ToastNotificationManagerCompat.WasCurrentProcessToastActivated();
         if (!isToastActivated)
         {
-            if (args.UWPLaunchActivatedEventArgs.Kind == ActivationKind.Launch)
+            var actArgs = Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs();
+            ExtendedActivationKind activationKind = actArgs.Kind;
+            if (activationKind is ExtendedActivationKind.Launch or ExtendedActivationKind.StartupTask)
             {
                 _trayIconService.SetEnabled(Container.Resolve<ApplicationSettings>().AllowResidentExecution);
             }
 
-            LaunchAndBringToForegroundIfNeeded(args);
+            if (activationKind != ExtendedActivationKind.StartupTask)
+            {
+                LaunchAndBringToForegroundIfNeeded(args);
+            }
         }
     }
 
