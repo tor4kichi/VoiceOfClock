@@ -151,6 +151,10 @@ public sealed partial class AlarmTimerLifetimeManager
         {
             _messenger.Send(new NotifyAudioStartingMessage(entity));
             await _soundContentPlayerService.PlaySoundContentAsync(entity.SoundSourceType, entity.SoundContent, cancellationToken: ct);
+            if (_playCancelMap.TryGetValue(entity.Id, out var currentCts) && ReferenceEquals(currentCts, cts))
+            {
+                CancelTimerPlayingAudio(entity, NotifyAudioEndedReason.Completed);
+            }
         }
         catch (OperationCanceledException) { }
         catch
