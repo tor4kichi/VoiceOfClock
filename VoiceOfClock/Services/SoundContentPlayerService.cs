@@ -170,46 +170,59 @@ interface ISoundPlayer
 
 static class SoundPlayerHelper
 {
+    private static readonly SemaphoreSlim PlaybackLock = new(1, 1);
+
     public static async Task PlayAsync(this MediaPlayer mediaPlayer, IMediaPlaybackSource mediaSource, CancellationToken ct)
     {
-        var tcs = new TaskCompletionSource();
-
-        if (ct != default)
-        {
-            ct.Register(() =>
-            {
-                tcs!.TrySetCanceled();
-                mediaPlayer.Pause();
-                mediaPlayer.Source = null;
-            });
-        }
-
-        void _mediaPlayler_MediaEnded(MediaPlayer sender, object args)
-        {
-            tcs.TrySetResult();
-        }
-
-        void _mediaPlayler_MediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
-        {
-            tcs.TrySetException(args.ExtendedErrorCode);
-        }
-
-        mediaPlayer.MediaEnded += _mediaPlayler_MediaEnded;
-        mediaPlayer.MediaFailed += _mediaPlayler_MediaFailed;
+        await PlaybackLock.WaitAsync(ct);
         try
         {
-            mediaPlayer.Source = mediaSource;
-            if (mediaPlayer.AutoPlay is false)
+            ct.ThrowIfCancellationRequested();
+            var tcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            CancellationTokenRegistration cancellationRegistration = default;
+
+            void _mediaPlayler_MediaEnded(MediaPlayer sender, object args)
             {
-                mediaPlayer.Play();
+                tcs.TrySetResult();
             }
 
-            await tcs.Task;
-        }            
+            void _mediaPlayler_MediaFailed(MediaPlayer sender, MediaPlayerFailedEventArgs args)
+            {
+                tcs.TrySetException(args.ExtendedErrorCode);
+            }
+
+            mediaPlayer.MediaEnded += _mediaPlayler_MediaEnded;
+            mediaPlayer.MediaFailed += _mediaPlayler_MediaFailed;
+            try
+            {
+                mediaPlayer.Source = mediaSource;
+                if (mediaPlayer.AutoPlay is false)
+                {
+                    mediaPlayer.Play();
+                }
+
+                if (ct.CanBeCanceled)
+                {
+                    cancellationRegistration = ct.Register(() =>
+                    {
+                        tcs.TrySetCanceled(ct);
+                        mediaPlayer.Pause();
+                        mediaPlayer.Source = null;
+                    });
+                }
+
+                await tcs.Task;
+            }
+            finally
+            {
+                cancellationRegistration.Dispose();
+                mediaPlayer.MediaEnded -= _mediaPlayler_MediaEnded;
+                mediaPlayer.MediaFailed -= _mediaPlayler_MediaFailed;
+            }
+        }
         finally
         {
-            mediaPlayer.MediaEnded -= _mediaPlayler_MediaEnded;
-            mediaPlayer.MediaFailed -= _mediaPlayler_MediaFailed;
+            PlaybackLock.Release();
         }
     }
 }
