@@ -7,7 +7,8 @@
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"  
   xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"  
-  IgnorableNamespaces="uap rescap com desktop uap3">
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  IgnorableNamespaces="uap rescap com desktop uap3 uap5">
 
   <Identity
     Name="18803tor4kichi.475944D1EDD78"
@@ -69,6 +70,9 @@
           </com:ComServer>
         </com:Extension>
 
+        <uap5:Extension Category="windows.startupTask" Executable="$targetnametoken$.exe" EntryPoint="$targetentrypoint$">
+          <uap5:StartupTask TaskId="VoiceOfClockStartup" Enabled="false" DisplayName="VoiClo" />
+        </uap5:Extension>
       </Extensions>
     </Application>
   </Applications>

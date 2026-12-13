@@ -122,7 +122,7 @@
 
       <local:SettingContentDataTemplateSelector.ButtonSettingContent>
         <DataTemplate x:DataType="viewModels:ButtonSettingContent">
-          <Button Content="{x:Bind Label}" Command="{x:Bind DoActionCommand}"
+          <Button Content="{x:Bind Label, Mode=OneWay}" Command="{x:Bind DoActionCommand}"
                   HorizontalAlignment="Right"
                   />
         </DataTemplate>
@@ -253,6 +253,7 @@
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsClockSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:dateandtime" />
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsSoundSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:sound" />
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsNotificationSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:notifications" />
+            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsStartupSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:startupapps" />
 
           </StackPanel>
           

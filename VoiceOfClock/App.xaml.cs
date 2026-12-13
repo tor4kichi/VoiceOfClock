@@ -156,6 +156,7 @@ public partial class App : Application
         container.Register<ILisencePurchaseDialogService, LisencePurchaseDialogService>();
         container.Register<IAudioSoundSourceDialogService, AudioSoundSourceDialogService>();
         container.Register<ITimeZoneDialogService, TimeZoneDialogService>();
+        container.Register<IStartupTaskDialogService, StartupTaskDialogService>();
         container.Register<ITrayIconService, TrayIconService>(reuse: new SingletonReuse());
     }    
 
@@ -259,6 +260,13 @@ public partial class App : Application
             if (args != null)
             {
                 SystemInformation.Instance.TrackAppUse(args.UWPLaunchActivatedEventArgs, _window.Content.XamlRoot);
+
+                var applicationSettings = Container.Resolve<ApplicationSettings>();
+                if (SystemInformation.Instance.IsFirstRun && !applicationSettings.HasShownStartupTaskPrompt)
+                {
+                    applicationSettings.HasShownStartupTaskPrompt = true;
+                    await Container.Resolve<IStartupTaskDialogService>().ShowAsync();
+                }
 
                 if (PurchaseItemsConstants.IsTrialLimitationEnabled
                     && SystemInformation.Instance.IsFirstRun is false 

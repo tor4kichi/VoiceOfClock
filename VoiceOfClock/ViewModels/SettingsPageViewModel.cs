@@ -38,6 +38,8 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
     private readonly ISoundContentPlayerService _soundContentPlayerService;
     private readonly ITimeZoneDialogService _timeZoneDialogService;
     private readonly ITrayIconService _trayIconService;
+    private readonly IStartupTaskDialogService _startupTaskDialogService;
+    private ButtonSettingContent? _startupTaskSettingContent;
 
     public string AppName { get; }
     public string AppVersion { get; }
@@ -49,7 +51,8 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         ApplicationSettings applicationSettings,
         ISoundContentPlayerService soundContentPlayerService,
         ITimeZoneDialogService timeZoneDialogService,
-        ITrayIconService trayIconService
+        ITrayIconService trayIconService,
+        IStartupTaskDialogService startupTaskDialogService
         )
         : base(messenger)
     {
@@ -58,6 +61,7 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         _soundContentPlayerService = soundContentPlayerService;
         _timeZoneDialogService = timeZoneDialogService;
         _trayIconService = trayIconService;
+        _startupTaskDialogService = startupTaskDialogService;
         AppName = Package.Current.DisplayName;
         AppVersion = Package.Current.Id.Version.ToFormattedString(4);
     }
@@ -94,6 +98,7 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
             }
             .SelectMany(x => x)
             );
+        _ = RefreshStartupTaskSettingContentAsync();
 
         InitializeItemContainerPosition(Items);
 
@@ -302,6 +307,45 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
             },
             label: "AllowResidentExecution".Translate(),
             description: "AllowResidentExecution_Description".Translate());
+
+        _startupTaskSettingContent = new ButtonSettingContent(
+            "StartupTaskSetting_Checking".Translate(),
+            async button =>
+            {
+                bool? isEnabled = await _startupTaskDialogService.ToggleAsync();
+                if (isEnabled.HasValue)
+                {
+                    button.Label = GetStartupTaskButtonLabel(isEnabled.Value);
+                }
+            });
+        yield return new SettingContentWithHeader(
+            _startupTaskSettingContent,
+            "StartupTaskSetting_Title".Translate(),
+            "StartupTaskSetting_Description".Translate());
+    }
+
+    private async Task RefreshStartupTaskSettingContentAsync()
+    {
+        ButtonSettingContent? button = _startupTaskSettingContent;
+        if (button is null)
+        {
+            return;
+        }
+
+        bool? isEnabled = await _startupTaskDialogService.IsEnabledAsync();
+        if (ReferenceEquals(button, _startupTaskSettingContent))
+        {
+            button.Label = isEnabled.HasValue
+                ? GetStartupTaskButtonLabel(isEnabled.Value)
+                : "StartupTaskSetting_StatusUnavailable".Translate();
+        }
+    }
+
+    private static string GetStartupTaskButtonLabel(bool isEnabled)
+    {
+        return isEnabled
+            ? "StartupTaskSetting_Unregister".Translate()
+            : "StartupTaskSetting_Register".Translate();
     }
 
 
@@ -567,22 +611,21 @@ public sealed class ParcentageValueConverter : IValueConverter
 }
 
 
-public sealed partial class ButtonSettingContent : ISettingContent
+public sealed partial class ButtonSettingContent : ObservableObject, ISettingContent
 {
-    public string Label { get; }
     public Func<ButtonSettingContent, Task> Action { get; }
     public string? Id { get; }
 
     public ButtonSettingContent(string label, Func<ButtonSettingContent, Task> action, string? id = null)
     {
-        Label = label;
+        _label = label;
         Action = action;
         Id = id;
     }
 
     public ButtonSettingContent(string label, Action<ButtonSettingContent> action, string? id = null)
     {
-        Label = label;
+        _label = label;
         Id = id;
         Action = (content) =>
         {
@@ -590,6 +633,9 @@ public sealed partial class ButtonSettingContent : ISettingContent
             return Task<ButtonSettingContent>.CompletedTask;
         };
     }
+
+    [ObservableProperty]
+    private string _label;
 
     [RelayCommand]
     async Task DoAction()

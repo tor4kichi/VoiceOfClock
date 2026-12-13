@@ -23,6 +23,7 @@ public sealed class ApplicationSettings : SettingsBase
         _displayLanguage = Read(CultureInfo.CurrentCulture.Name, nameof(DisplayLanguage))!;
         _dontShowWindowCloseConfirmDialog = Read(false, nameof(DontShowWindowCloseConfirmDialog));
         _allowResidentExecution = Read(false, nameof(AllowResidentExecution));
+        _hasShownStartupTaskPrompt = Read(false, nameof(HasShownStartupTaskPrompt));
     }
 
     private ApplicationTheme _themeName;
@@ -60,6 +61,13 @@ public sealed class ApplicationSettings : SettingsBase
     {
         get => _allowResidentExecution;
         set => SetProperty(ref _allowResidentExecution, value);
+    }
+
+    private bool _hasShownStartupTaskPrompt;
+    public bool HasShownStartupTaskPrompt
+    {
+        get => _hasShownStartupTaskPrompt;
+        set => SetProperty(ref _hasShownStartupTaskPrompt, value);
     }
 
 }
