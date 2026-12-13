@@ -122,21 +122,7 @@ public sealed partial class MainWindow : Window
 
     public void RequestExit()
     {
-        if (_confirmingClose)
-        {
-            App.ShowMainWindow(this);
-            return;
-        }
-
-        var appSettings = Ioc.Default.GetRequiredService<ApplicationSettings>();
-        if (!SomeTimerIsActive() || appSettings.DontShowWindowCloseConfirmDialog)
-        {
-            CloseConfirmed();
-            return;
-        }
-
-        App.ShowMainWindow(this);
-        ConfirmExit(appSettings);
+        CloseConfirmed();
     }
 
     private void ConfirmExit(ApplicationSettings appSettings)
