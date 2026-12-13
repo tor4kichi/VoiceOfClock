@@ -239,6 +239,7 @@
 
                   <myControls:TimeSelectBox 
                     x:Name="TimeSelectBox_InstantOneShotTimer"
+                    KeyDown="TimeSelectBox_InstantOneShotTimer_KeyDown"
                     Time="{x:Bind _vm.InstantOneShotTimer.Time, Mode=TwoWay}"      
                     FontSize="32"        
                     Visibility="{x:Bind _vm.InstantOneShotTimer.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverterInversed}}"

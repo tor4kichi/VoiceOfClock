@@ -1,9 +1,11 @@
 ﻿using CommunityToolkit.Mvvm.DependencyInjection;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 using VoiceOfClock.ViewModels;
+using Windows.System;
 
 // 空白ページの項目テンプレートについては、https://go.microsoft.com/fwlink/?LinkId=234238 を参照してください
 
@@ -33,6 +35,21 @@ public sealed partial class OneShotTimerPage : Page
     {
         _vm.IsActive = false;
         base.OnNavigatingFrom(e);
+    }
+
+    private void TimeSelectBox_InstantOneShotTimer_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        if (e.Key != VirtualKey.Enter || _vm.InstantOneShotTimer.IsRunning)
+        {
+            return;
+        }
+
+        var command = _vm.InstantOneShotTimer.ToggleTimerStartAndStopCommand;
+        if (command.CanExecute(null))
+        {
+            command.Execute(null);
+            e.Handled = true;
+        }
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:メンバーを static に設定します", Justification = "<保留中>")]
