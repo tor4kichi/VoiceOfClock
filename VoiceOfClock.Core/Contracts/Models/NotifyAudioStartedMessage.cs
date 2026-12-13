@@ -7,16 +7,16 @@ using System.Threading.Tasks;
 using VoiceOfClock.Core.Models.Timers;
 
 namespace VoiceOfClock.Core.Contracts.Models;
-public sealed class NotifyAudioStartingMessage : ValueChangedMessage<ITimer>
+public sealed class NotifyAudioStartingMessage : ValueChangedMessage<ITimerAware>
 {
-    public NotifyAudioStartingMessage(ITimer value) : base(value)
+    public NotifyAudioStartingMessage(ITimerAware value) : base(value)
     {
     }
 }
 
-public sealed class NotifyAudioEndedMessage : ValueChangedMessage<ITimer>
+public sealed class NotifyAudioEndedMessage : ValueChangedMessage<ITimerAware>
 {
-    public NotifyAudioEndedMessage(ITimer value, NotifyAudioEndedReason endedReason) : base(value)
+    public NotifyAudioEndedMessage(ITimerAware value, NotifyAudioEndedReason endedReason) : base(value)
     {
         EndedReason = endedReason;
     }

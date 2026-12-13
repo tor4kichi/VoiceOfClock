@@ -116,7 +116,7 @@ public sealed class ToastNotificationService : Core.Contracts.Services.IToastNot
     }
 
 
-    void ToastContentBuilderShow(ITimer timer, ToastContentBuilder tcb)
+    void ToastContentBuilderShow(ITimerAware timer, ToastContentBuilder tcb)
     {
         tcb.Show(
             (toast) =>
@@ -137,7 +137,7 @@ public sealed class ToastNotificationService : Core.Contracts.Services.IToastNot
         return e.IsHandled;        
     }
 
-    public void HideNotify(ITimer timer)
+    public void HideNotify(ITimerAware timer)
     {
         if (_notificationsMap.TryRemove(timer.Id, out ToastNotification toast))
         {

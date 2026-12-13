@@ -17,7 +17,7 @@ public interface IToastNotificationService
             ;
     }
 
-    void HideNotify(ITimer timer);
+    void HideNotify(ITimerAware timer);
 }
 
 public sealed class ToastNotificationActivatedEventArgs

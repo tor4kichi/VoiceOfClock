@@ -16,7 +16,7 @@ public sealed class PeriodicTimerRepository : LiteDBRepositoryBase<PeriodicTimer
     }
 }
 
-public sealed class PeriodicTimerEntity : ITimer
+public sealed class PeriodicTimerEntity : ITimerAware
 {
     [BsonId(autoId: true)]
     public Guid Id { get; set; }

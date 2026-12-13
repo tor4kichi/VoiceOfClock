@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.WinUI.Helpers;
 using CommunityToolkit.WinUI.UI.Helpers;
 using DryIoc;
+using H.NotifyIcon;
 using I18NPortable;
 using LiteDB;
 using Microsoft.Toolkit.Uwp.Notifications;
@@ -15,12 +16,10 @@ using Microsoft.Windows.AppLifecycle;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reactive.Threading.Tasks;
-using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
@@ -63,6 +62,8 @@ public partial class App : Application
     private readonly ImmutableArray<IApplicationLifeCycleAware> _lifeCycleAwareInstances;
 
     public DispatcherQueue DispatcherQueue { get; }
+    private readonly ITrayIconService _trayIconService;
+    private bool _isExitRequested;
 
     private static Container ConfigureService()
     {
@@ -154,7 +155,8 @@ public partial class App : Application
         container.Register<IAlarmTimerDialogService, AlarmTimerEditDialogService>();
         container.Register<ILisencePurchaseDialogService, LisencePurchaseDialogService>();
         container.Register<IAudioSoundSourceDialogService, AudioSoundSourceDialogService>();
-        container.Register<ITimeZoneDialogService, TimeZoneDialogService>();        
+        container.Register<ITimeZoneDialogService, TimeZoneDialogService>();
+        container.Register<ITrayIconService, TrayIconService>(reuse: new SingletonReuse());
     }    
 
     /// <summary>
@@ -195,7 +197,14 @@ public partial class App : Application
         foreach (var item in _lifeCycleAwareInstances)
         {
             item.Initialize();
-        }        
+        }
+
+        _trayIconService = Container.Resolve<ITrayIconService>();
+        _trayIconService.OpenWindowRequested += TrayIconService_OpenWindowRequested;
+        _trayIconService.OpenAlarmRequested += TrayIconService_OpenAlarmRequested;
+        _trayIconService.OpenTimerRequested += TrayIconService_OpenTimerRequested;
+        _trayIconService.OpenTimeSpeechRequested += TrayIconService_OpenTimeSpeechRequested;
+        _trayIconService.ExitRequested += TrayIconService_ExitRequested;
     }
 
 
@@ -212,24 +221,40 @@ public partial class App : Application
 
         // If we weren't launched by a toast, launch our window like normal.
         // Otherwise if launched by a toast, our OnActivated callback will be triggered
-        if (!ToastNotificationManagerCompat.WasCurrentProcessToastActivated())
+        bool isToastActivated = ToastNotificationManagerCompat.WasCurrentProcessToastActivated();
+        if (!isToastActivated)
         {
+            if (args.UWPLaunchActivatedEventArgs.Kind == ActivationKind.Launch)
+            {
+                _trayIconService.SetEnabled(Container.Resolve<ApplicationSettings>().AllowResidentExecution);
+            }
+
             LaunchAndBringToForegroundIfNeeded(args);
-        }        
+        }
     }
 
 
-    private async void LaunchAndBringToForegroundIfNeeded(Microsoft.UI.Xaml.LaunchActivatedEventArgs? args = null)
+    private async void LaunchAndBringToForegroundIfNeeded(
+        Microsoft.UI.Xaml.LaunchActivatedEventArgs? args = null,
+        Type? pageType = null)
     {
         if (_window is null)
         {            
             _window = new MainWindow();
-            _window.NavigateFirstPage();
+            _window.Closed += (_, _) => Exit();
+            if (pageType is null)
+            {
+                _window.NavigateFirstPage();
+            }
+            else
+            {
+                _window.Navigate(pageType, null);
+            }
             _window.Activate();            
 
             // Additionally we show using our helper, since if activated via a toast, it doesn't
             // activate the window correctly
-            WindowHelper.ShowWindow(_window);
+            ShowMainWindow(_window);
 
             if (args != null)
             {
@@ -258,7 +283,11 @@ public partial class App : Application
         }
         else
         {
-            WindowHelper.ShowWindow(_window);
+            if (pageType is not null)
+            {
+                _window.Navigate(pageType, null);
+            }
+            ShowMainWindow(_window);
         }
     }
 
@@ -270,6 +299,71 @@ public partial class App : Application
     }
 
     private MainWindow? _window;    
+
+    private void TrayIconService_OpenWindowRequested(object? sender, EventArgs e)
+    {
+        LaunchAndBringToForegroundIfNeeded();
+    }
+
+    private void TrayIconService_OpenAlarmRequested(object? sender, EventArgs e)
+    {
+        LaunchAndBringToForegroundIfNeeded(pageType: typeof(Views.AlarmTimerPage));
+    }
+
+    private void TrayIconService_OpenTimerRequested(object? sender, EventArgs e)
+    {
+        LaunchAndBringToForegroundIfNeeded(pageType: typeof(Views.OneShotTimerPage));
+    }
+
+    private void TrayIconService_OpenTimeSpeechRequested(object? sender, EventArgs e)
+    {
+        LaunchAndBringToForegroundIfNeeded(pageType: typeof(Views.PeriodicTimerPage));
+    }
+
+    private void TrayIconService_ExitRequested(object? sender, EventArgs e)
+    {
+        RequestExit();
+    }
+
+    private void RequestExit()
+    {
+        _isExitRequested = true;
+        if (_window is null)
+        {
+            PrepareForExit();
+            Exit();
+            return;
+        }
+
+        _window.RequestExit();
+    }
+
+    internal bool IsExitRequested => _isExitRequested;
+
+    internal void CancelExitRequest()
+    {
+        _isExitRequested = false;
+    }
+
+    internal void PrepareForExit()
+    {
+        _isExitRequested = true;
+        _trayIconService.Dispose();
+    }
+
+    internal void HideMainWindow()
+    {
+        if (_window is not null)
+        {
+            _window.Hide(enableEfficiencyMode: false);
+        }
+    }
+
+    internal static void ShowMainWindow(MainWindow window)
+    {
+        window.Show(disableEfficiencyMode: false);
+        window.Activate();
+    }
 
     private UIElement WindowContent => _window is not null ? _window.Content : throw new NullReferenceException();
 
@@ -311,8 +405,11 @@ public partial class App : Application
             // If the UI app isn't open
             if (_window == null)
             {
-                // Close since we're done
-                Process.GetCurrentProcess().Kill();
+                if (!Container.Resolve<ApplicationSettings>().AllowResidentExecution)
+                {
+                    PrepareForExit();
+                    Exit();
+                }
             }
             else
             {
@@ -321,26 +418,5 @@ public partial class App : Application
         });
     }
 
-    private static class WindowHelper
-    {
-        [DllImport("user32.dll")]
-        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
-
-        [DllImport("user32.dll")]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        private static extern bool SetForegroundWindow(IntPtr hWnd);
-
-        public static void ShowWindow(Window window)
-        {
-            // Bring the window to the foreground... first get the window handle...
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(window);
-
-            // Restore window if minimized... requires DLL import above
-            ShowWindow(hwnd, 0x00000009);
-
-            // And call SetForegroundWindow... requires DLL import above
-            SetForegroundWindow(hwnd);
-        }
-    }
 }
 

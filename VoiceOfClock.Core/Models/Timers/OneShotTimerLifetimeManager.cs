@@ -329,6 +329,17 @@ public sealed class OneShotTimerLifetimeManager
         return _oneShotTimerRunningRepository.FindById(entity.Id)?.IsRunning ?? false;
     }
 
+    public TimeSpan GetTimerRemainingTime(OneShotTimerEntity entity)
+    {
+        var runningEntity = _oneShotTimerRunningRepository.FindById(entity.Id);
+        if (runningEntity is { IsRunning: false } && runningEntity.Time > TimeSpan.Zero)
+        {
+            return runningEntity.Time;
+        }
+
+        return entity.Time;
+    }
+
     public int GetTimersCount()
     {
         return _oneShotTimerRepository.Count();

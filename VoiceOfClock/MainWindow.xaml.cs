@@ -39,6 +39,8 @@ namespace VoiceOfClock;
 public sealed partial class MainWindow : Window
 {
     public IStoreLisenceService StoreLisenceService { get; }
+    private bool _closingConfirmed;
+    private bool _confirmingClose;
 
     public MainWindow()
     {
@@ -88,28 +90,89 @@ public sealed partial class MainWindow : Window
 
     private void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
     {
-        if (!SomeTimerIsActive())
+        var appSettings = Ioc.Default.GetRequiredService<ApplicationSettings>();
+
+        if (_closingConfirmed)
         {
             return;
         }
 
-        var appSettings = Ioc.Default.GetRequiredService<ApplicationSettings>();
+        if (appSettings.AllowResidentExecution && !App.Current.IsExitRequested)
+        {
+            args.Cancel = true;
+            App.Current.HideMainWindow();
+            return;
+        }
+
+        if (!SomeTimerIsActive())
+        {
+            App.Current.PrepareForExit();
+            return;
+        }
                 
-        if (appSettings.DontShowWindowCloseConfirmDialog) { return; }
+        if (appSettings.DontShowWindowCloseConfirmDialog)
+        {
+            App.Current.PrepareForExit();
+            return;
+        }
 
         args.Cancel = true;
+        ConfirmExit(appSettings);
+    }
+
+    public void RequestExit()
+    {
+        if (_confirmingClose)
+        {
+            App.ShowMainWindow(this);
+            return;
+        }
+
+        var appSettings = Ioc.Default.GetRequiredService<ApplicationSettings>();
+        if (!SomeTimerIsActive() || appSettings.DontShowWindowCloseConfirmDialog)
+        {
+            CloseConfirmed();
+            return;
+        }
+
+        App.ShowMainWindow(this);
+        ConfirmExit(appSettings);
+    }
+
+    private void ConfirmExit(ApplicationSettings appSettings)
+    {
+        if (_confirmingClose) { return; }
+        _confirmingClose = true;
 
         _ = DispatcherQueue.EnqueueAsync(async () => 
         {
-            CheckBox_DontShowAgain.IsChecked = false;
-            var result = await ContentDialog_ConfirmClosing.ShowAsync();
-            
-            if (result == ContentDialogResult.Primary)
+            try
             {
-                appSettings.DontShowWindowCloseConfirmDialog = CheckBox_DontShowAgain.IsChecked ?? false;
-                this.Close();
+                CheckBox_DontShowAgain.IsChecked = false;
+                var result = await ContentDialog_ConfirmClosing.ShowAsync();
+
+                if (result == ContentDialogResult.Primary)
+                {
+                    appSettings.DontShowWindowCloseConfirmDialog = CheckBox_DontShowAgain.IsChecked ?? false;
+                    CloseConfirmed();
+                }
+                else
+                {
+                    App.Current.CancelExitRequest();
+                }
+            }
+            finally
+            {
+                _confirmingClose = false;
             }
         });
+    }
+
+    private void CloseConfirmed()
+    {
+        _closingConfirmed = true;
+        App.Current.PrepareForExit();
+        Close();
     }
 
     static private bool SomeTimerIsActive()

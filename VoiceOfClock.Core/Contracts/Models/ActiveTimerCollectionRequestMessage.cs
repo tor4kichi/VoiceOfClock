@@ -8,6 +8,6 @@ using VoiceOfClock.Core.Contracts.Models;
 
 namespace VoiceOfClock.Core.Contracts.Models;
 
-public sealed class ActiveTimerCollectionRequestMessage : CollectionRequestMessage<ITimer>
+public sealed class ActiveTimerCollectionRequestMessage : CollectionRequestMessage<ITimerAware>
 {
 }

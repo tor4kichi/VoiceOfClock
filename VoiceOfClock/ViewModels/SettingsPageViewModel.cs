@@ -37,6 +37,7 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
     private readonly ApplicationSettings _applicationSettings;
     private readonly ISoundContentPlayerService _soundContentPlayerService;
     private readonly ITimeZoneDialogService _timeZoneDialogService;
+    private readonly ITrayIconService _trayIconService;
 
     public string AppName { get; }
     public string AppVersion { get; }
@@ -47,7 +48,8 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         TimerSettings timerSettings,
         ApplicationSettings applicationSettings,
         ISoundContentPlayerService soundContentPlayerService,
-        ITimeZoneDialogService timeZoneDialogService
+        ITimeZoneDialogService timeZoneDialogService,
+        ITrayIconService trayIconService
         )
         : base(messenger)
     {
@@ -55,6 +57,7 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         _applicationSettings = applicationSettings;
         _soundContentPlayerService = soundContentPlayerService;
         _timeZoneDialogService = timeZoneDialogService;
+        _trayIconService = trayIconService;
         AppName = Package.Current.DisplayName;
         AppVersion = Package.Current.Id.Version.ToFormattedString(4);
     }
@@ -84,10 +87,10 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         Items = new ObservableCollection<ISettingContent>(
             new[]
             {
+                CreateAppearanceColorThemeSettingContent(),
                 CreateSpeechSettingContent(),
                 CreateCalenderSettingContent(),
                 CreateTimeZoneSettingContent(),
-                CreateAppearanceColorThemeSettingContent(),
             }
             .SelectMany(x => x)
             );
@@ -289,6 +292,16 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
 
             yield return CreateComboBoxContent(items, items.First(x => x.Id == I18N.Current.Locale), LangugageChanged, label: "Language".Translate());
         }
+
+        yield return CreateToggleSwitchContent(
+            _applicationSettings.AllowResidentExecution,
+            value =>
+            {
+                _trayIconService.SetEnabled(value);
+                _applicationSettings.AllowResidentExecution = value;
+            },
+            label: "AllowResidentExecution".Translate(),
+            description: "AllowResidentExecution_Description".Translate());
     }
 
 

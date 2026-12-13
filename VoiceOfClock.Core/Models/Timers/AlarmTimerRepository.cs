@@ -17,7 +17,7 @@ public sealed class AlarmTimerRepository : LiteDBRepositoryBase<AlarmTimerEntity
     }
 }
 
-public sealed class AlarmTimerEntity : ITimer
+public sealed class AlarmTimerEntity : ITimerAware
 {
     [BsonId(autoId: true)]
     public Guid Id { get; init; }

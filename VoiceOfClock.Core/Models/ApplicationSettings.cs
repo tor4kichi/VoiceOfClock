@@ -22,6 +22,7 @@ public sealed class ApplicationSettings : SettingsBase
         _themeName = Enum.Parse<ApplicationTheme>(Read(ApplicationTheme.Default.ToString(), nameof(Theme))!);
         _displayLanguage = Read(CultureInfo.CurrentCulture.Name, nameof(DisplayLanguage))!;
         _dontShowWindowCloseConfirmDialog = Read(false, nameof(DontShowWindowCloseConfirmDialog));
+        _allowResidentExecution = Read(false, nameof(AllowResidentExecution));
     }
 
     private ApplicationTheme _themeName;
@@ -52,6 +53,13 @@ public sealed class ApplicationSettings : SettingsBase
     {
         get => _dontShowWindowCloseConfirmDialog;
         set => SetProperty(ref _dontShowWindowCloseConfirmDialog, value);
+    }
+
+    private bool _allowResidentExecution;
+    public bool AllowResidentExecution
+    {
+        get => _allowResidentExecution;
+        set => SetProperty(ref _allowResidentExecution, value);
     }
 
 }

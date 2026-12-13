@@ -69,7 +69,7 @@ public sealed class OneShotTimerRunningEntity
     public bool IsRunning { get; set; }
 }
 
-public sealed class OneShotTimerEntity : ITimer
+public sealed class OneShotTimerEntity : ITimerAware
 {
     [BsonId(autoId: true)]
     public Guid Id { get; init; }

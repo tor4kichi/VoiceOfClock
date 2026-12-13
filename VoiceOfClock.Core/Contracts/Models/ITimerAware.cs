@@ -2,7 +2,7 @@
 
 namespace VoiceOfClock.Core.Contracts.Models;
 
-public interface ITimer
+public interface ITimerAware
 {
     Guid Id { get; }
     string Title { get; }
