@@ -134,10 +134,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.6.250108002">
-      <IncludeAssets>build</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="[10.0.22621.756]">
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2">
       <IncludeAssets>build</IncludeAssets>
     </PackageReference>
   </ItemGroup>
