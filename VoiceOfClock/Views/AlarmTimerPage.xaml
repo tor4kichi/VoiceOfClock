@@ -8,146 +8,196 @@
   mc:Ignorable="d"
   xmlns:uiControls="using:CommunityToolkit.WinUI.UI.Controls"
   xmlns:viewModels="using:VoiceOfClock.ViewModels" 
-  xmlns:i="using:Microsoft.Xaml.Interactivity"
-  xmlns:core="using:Microsoft.Xaml.Interactions.Core"
   xmlns:i18n="using:I18NPortable.Xaml.Extensions" 
   xmlns:sys="using:System"
   xmlns:globalization="using:System.Globalization"
     >
   <Page.Resources>
     <DataTemplate x:Key="AlarmTimerTemplate" x:DataType="viewModels:AlarmTimerViewModel">
-      <Grid x:Name="Grid_Container" CornerRadius="6" 
-            Background="{ThemeResource MicaBackgroundBrush}"
-            Padding="12" 
-            Translation="0, 0, 16"                  
-            BorderThickness="1"
-            >
-        <Grid.Shadow>
-          <ThemeShadow />
-        </Grid.Shadow>
+      <UserControl>
+        <Grid x:Name="Grid_Container"
+              CornerRadius="6"
+              Background="{ThemeResource MicaBackgroundBrush}"
+              Padding="12"
+              Translation="0, 0, 16"
+              BorderThickness="1">
+          <Grid.Shadow>
+            <ThemeShadow />
+          </Grid.Shadow>
 
-        <i:Interaction.Behaviors>
-          <core:DataTriggerBehavior Binding="{x:Bind IsEditting, Mode=OneWay}" Value="True" ComparisonCondition="Equal">
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=TextBlock_Time}" PropertyName="Opacity" Value="0.5" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=TextBlock_TimerIntervalTime}" PropertyName="Opacity" Value="0.5" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=TextBlock_TimerTitle}" PropertyName="Opacity" Value="0.5" />
-          </core:DataTriggerBehavior>
-          <core:DataTriggerBehavior Binding="{x:Bind IsEditting, Mode=OneWay}" Value="False" ComparisonCondition="Equal">
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=TextBlock_Time}" PropertyName="Opacity" Value="1.0" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=TextBlock_TimerIntervalTime}" PropertyName="Opacity" Value="1.0" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=TextBlock_TimerTitle}" PropertyName="Opacity" Value="1.0" />
-          </core:DataTriggerBehavior>
+          <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="EditingStates">
+              <VisualState x:Name="NotEditing">
+                <VisualState.Setters>
+                  <Setter Target="TextBlock_Time.Opacity"
+                          Value="1.0" />
+                  <Setter Target="TextBlock_TimerIntervalTime.Opacity"
+                          Value="1.0" />
+                  <Setter Target="TextBlock_TimerTitle.Opacity"
+                          Value="1.0" />
+                </VisualState.Setters>
+              </VisualState>
+              <VisualState x:Name="Editing">
+                <VisualState.StateTriggers>
+                  <StateTrigger IsActive="{x:Bind IsEditting, Mode=OneWay}" />
+                </VisualState.StateTriggers>
+                <VisualState.Setters>
+                  <Setter Target="TextBlock_Time.Opacity"
+                          Value="0.5" />
+                  <Setter Target="TextBlock_TimerIntervalTime.Opacity"
+                          Value="0.5" />
+                  <Setter Target="TextBlock_TimerTitle.Opacity"
+                          Value="0.5" />
+                </VisualState.Setters>
+              </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="NowPlayingStates">
+              <VisualState x:Name="NotPlaying">
+                <VisualState.Setters>
+                  <Setter Target="Grid_Container.BorderBrush"
+                          Value="{x:Null}" />
+                  <Setter Target="Grid_NowPlayingNotifyAudio.Visibility"
+                          Value="Collapsed" />
+                  <Setter Target="ToggleSwitch_IsEnabled.IsEnabled"
+                          Value="True" />
+                </VisualState.Setters>
+              </VisualState>
+              <VisualState x:Name="Playing">
+                <VisualState.StateTriggers>
+                  <StateTrigger IsActive="{x:Bind NowPlayingNotifyAudio, Mode=OneWay}" />
+                </VisualState.StateTriggers>
+                <VisualState.Setters>
+                  <Setter Target="Grid_Container.BorderBrush"
+                          Value="{ThemeResource AccentAAFillColorDefaultBrush}" />
+                  <Setter Target="Grid_NowPlayingNotifyAudio.Visibility"
+                          Value="Visible" />
+                  <Setter Target="ToggleSwitch_IsEnabled.IsEnabled"
+                          Value="False" />
+                </VisualState.Setters>
+              </VisualState>
+            </VisualStateGroup>
+          </VisualStateManager.VisualStateGroups>
 
-          <core:DataTriggerBehavior Binding="{x:Bind NowPlayingNotifyAudio, Mode=OneWay}" Value="True" ComparisonCondition="Equal">
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Container}" PropertyName="BorderBrush" Value="{ThemeResource AccentAAFillColorDefaultBrush}" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_NowPlayingNotifyAudio}" PropertyName="Visibility" Value="Visible" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=ToggleSwitch_IsEnabled}" PropertyName="IsEnabled" Value="False" />
-          </core:DataTriggerBehavior>
-          <core:DataTriggerBehavior Binding="{x:Bind NowPlayingNotifyAudio, Mode=OneWay}" Value="False" ComparisonCondition="Equal">
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Container}" PropertyName="BorderBrush" Value="{x:Null}" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_NowPlayingNotifyAudio}" PropertyName="Visibility" Value="Collapsed" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=ToggleSwitch_IsEnabled}" PropertyName="IsEnabled" Value="True" />
-          </core:DataTriggerBehavior>
-        </i:Interaction.Behaviors>
-
-
-        
-        
-        <Grid x:Name="Grid_Content">
-          <StackPanel Spacing="8" HorizontalAlignment="Left">
-            <StackPanel Orientation="Horizontal">
-              <TextBlock x:Name="TextBlock_Time" FontSize="60" FontWeight="SemiBold" TextLineBounds="Tight" VerticalAlignment="Center" >
+          <Grid x:Name="Grid_Content">
+            <StackPanel Spacing="8"
+                        HorizontalAlignment="Left">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="TextBlock_Time"
+                           FontSize="60"
+                           FontWeight="SemiBold"
+                           TextLineBounds="Tight"
+                           VerticalAlignment="Center">
                 <Run Text="{x:Bind LocalizeTime(TimeOfDay), Mode=OneWay}" />
-              </TextBlock>
-              <Grid x:Name="Grid_TimeZone" Visibility="{x:Bind IsDisplayTimeZone, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"
-                    VerticalAlignment="Bottom"
+                </TextBlock>
+                <Grid x:Name="Grid_TimeZone"
+                      Visibility="{x:Bind IsDisplayTimeZone, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"
+                      VerticalAlignment="Bottom"
+                      Opacity="0.7"
+                      Margin="8 0 0 0">
+                  <TextBlock Text="{x:Bind TimeZone.StandardName, Mode=OneWay}" />
+                </Grid>
+              </StackPanel>
+
+              <Grid x:Name="Grid_NextTimeContainer"
                     Opacity="0.7"
-                    Margin="8 0 0 0"
-                    >
-                <TextBlock Text="{x:Bind TimeZone.StandardName, Mode=OneWay}" />
+                    Height="24">
+                <SymbolIcon x:Name="SymbolIcon_NextTimeIcon"
+                            Symbol="Clock"
+                            RenderTransformOrigin="0.25, 0.5"
+                            Width="20"
+                            HorizontalAlignment="Left"
+                            Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                  <SymbolIcon.RenderTransform>
+                    <ScaleTransform ScaleX="0.6"
+                                    ScaleY="0.6" />
+                  </SymbolIcon.RenderTransform>
+                </SymbolIcon>
+                <TextBlock x:Name="TextBlock_NextTime"
+                           Text="{x:Bind TargetTime, Mode=OneWay}"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           HorizontalAlignment="Left"
+                           Margin="20 0 0 0"
+                           Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+
+                </TextBlock>
               </Grid>
+
+              <TextBlock x:Name="TextBlock_TimerTitle"
+                         Text="{x:Bind Title, Mode=OneWay}"
+                         Style="{StaticResource SubtitleTextBlockStyle}"
+                         Margin="4 0 0 0"
+                         MaxWidth="320"
+                         MaxLines="1" />
+
+              <ItemsControl ItemsSource="{x:Bind EnabledDayOfWeeks}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8" />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="viewModels:EnabledDayOfWeekViewModel">
+                    <ToggleButton Content="{x:Bind globalization:CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek)}"
+                                  IsChecked="{x:Bind IsEnabled, Mode=OneWay}"
+                                  CornerRadius="32"
+                                  Width="30"
+                                  Height="30"
+                                  IsTapEnabled="False"
+                                  IsHitTestVisible="False"
+                                  FontSize="12"
+                                  Padding="0"
+                                  VerticalContentAlignment="Center" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
             </StackPanel>
 
-            <Grid x:Name="Grid_NextTimeContainer" Opacity="0.7" Height="24">
-              <SymbolIcon x:Name="SymbolIcon_NextTimeIcon" Symbol="Clock" RenderTransformOrigin="0.25, 0.5" Width="20" HorizontalAlignment="Left"
-                          Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                          >
-                <SymbolIcon.RenderTransform>
-                  <ScaleTransform ScaleX="0.6" ScaleY="0.6" />
-                </SymbolIcon.RenderTransform>
-              </SymbolIcon>
-              <TextBlock x:Name="TextBlock_NextTime" Text="{x:Bind TargetTime, Mode=OneWay}" VerticalAlignment="Center" FontSize="12" HorizontalAlignment="Left" Margin="20 0 0 0"                         
-                         Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                         >
+            <ToggleSwitch x:Name="ToggleSwitch_IsEnabled"
+                          HorizontalAlignment="Right"
+                          VerticalAlignment="Top"
+                          IsOn="{x:Bind IsEnabled, Mode=TwoWay}"
+                          Style="{StaticResource SettingsToggleSwitch}"
+                          Visibility="{x:Bind IsEditting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverterInversed}}">
 
-              </TextBlock>
-            </Grid>
+            </ToggleSwitch>
+          </Grid>
 
-            <TextBlock x:Name="TextBlock_TimerTitle" Text="{x:Bind Title, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" 
-                       Margin="4 0 0 0"
-                       MaxWidth="320"
-                       MaxLines="1"
-                       />
+          <Grid x:Name="Grid_Editting"
+                Visibility="{x:Bind IsEditting, Mode=OneWay}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top">
+            <Button x:Name="Button_Delete"
+                    Foreground="OrangeRed"
+                    Command="{x:Bind DeleteCommand}"
+                    CommandParameter="{x:Bind}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Width="40"
+                    Height="40"
+                    Padding="4">
+              <SymbolIcon Symbol="Delete" />
+            </Button>
+          </Grid>
 
-            <ItemsControl ItemsSource="{x:Bind EnabledDayOfWeeks}">
-              <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                  <StackPanel Orientation="Horizontal" Spacing="8" />
-                </ItemsPanelTemplate>
-              </ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="viewModels:EnabledDayOfWeekViewModel">
-                  <ToggleButton 
-                    Content="{x:Bind globalization:CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(DayOfWeek)}" 
-                    IsChecked="{x:Bind IsEnabled, Mode=OneWay}" 
-                    CornerRadius="32"                              
-                    Width="30"
-                    Height="30"
-                    IsTapEnabled="False"
-                    IsHitTestVisible="False"
-                    FontSize="12"
-                    Padding="0"
-                    VerticalContentAlignment="Center"
-                    />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-
-          </StackPanel>
-
-          <ToggleSwitch x:Name="ToggleSwitch_IsEnabled" HorizontalAlignment="Right" VerticalAlignment="Top" IsOn="{x:Bind IsEnabled, Mode=TwoWay}"
-                        Style="{StaticResource SettingsToggleSwitch}"                              
-                        Visibility="{x:Bind IsEditting, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverterInversed}}"
-                        >
-
-          </ToggleSwitch>
+          <Grid x:Name="Grid_NowPlayingNotifyAudio"
+                Visibility="Collapsed"
+                VerticalAlignment="Bottom"
+                HorizontalAlignment="Right"
+                Margin="0 0 0 72">
+            <Button Command="{x:Bind SnoozeNotificationCommand}"
+                    Height="48"
+                    Width="64"
+                    Style="{ThemeResource AccentButtonStyle}"
+                    Background="{ThemeResource AccentFillColorTertiaryBrush}"
+                    Visibility="{x:Bind IsVisibleSnooze(Snooze), Mode=OneWay}">
+              <SymbolIcon Symbol="RepeatOne" />
+            </Button>
+          </Grid>
         </Grid>
-
-
-        <Grid x:Name="Grid_Editting" Visibility="{x:Bind IsEditting, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Top">
-          <Button x:Name="Button_Delete" Foreground="OrangeRed" Command="{x:Bind DeleteCommand}" CommandParameter="{x:Bind}"
-                  Background="Transparent" BorderThickness="0" Width="40" Height="40" Padding="4">
-            <SymbolIcon Symbol="Delete" />
-          </Button>
-        </Grid>
-
-        <Grid x:Name="Grid_NowPlayingNotifyAudio" Visibility="Collapsed"
-              VerticalAlignment="Bottom"
-              HorizontalAlignment="Right"
-              Margin="0 0 0 72"
-              >
-          <Button Command="{x:Bind SnoozeNotificationCommand}"
-                  Height="48"
-                  Width="64"                  
-                  Style="{ThemeResource AccentButtonStyle}"
-                  Background="{ThemeResource AccentFillColorTertiaryBrush}"
-                  Visibility="{x:Bind IsVisibleSnooze(Snooze), Mode=OneWay}"
-                  >
-            <SymbolIcon Symbol="RepeatOne" />
-          </Button>
-        </Grid>
-        
-      </Grid>
+      </UserControl>
     </DataTemplate>
   </Page.Resources>
 

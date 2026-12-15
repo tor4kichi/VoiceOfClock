@@ -10,8 +10,6 @@
   xmlns:viewModels="using:VoiceOfClock.ViewModels" 
   xmlns:myControls="using:VoiceOfClock.Views.Controls" 
   xmlns:muxc="using:Microsoft.UI.Xaml.Controls" 
-  xmlns:i="using:Microsoft.Xaml.Interactivity"
-  xmlns:core="using:Microsoft.Xaml.Interactions.Core"
   xmlns:behaviors="using:CommunityToolkit.WinUI.UI.Behaviors"
   xmlns:toolkit="using:CommunityToolkit.WinUI.UI"
   xmlns:i18n="using:I18NPortable.Xaml.Extensions" xmlns:sys="using:System">
@@ -20,153 +18,220 @@
 
 
     <DataTemplate x:Key="PeriodicTimerTemplate" x:DataType="viewModels:OneShotTimerViewModel">
-      <Grid x:Name="Grid_Container" CornerRadius="6"             
-            Padding="12 8" 
-            Translation="0, 0, 16"                
-            Background="{ThemeResource MicaBackgroundBrush}"        
-            BorderThickness="1"
-            >
-        <Grid.Shadow>
-          <ThemeShadow />
-        </Grid.Shadow>
+      <UserControl>
+        <Grid x:Name="Grid_Container"
+              CornerRadius="6"
+              Padding="12 8"
+              Translation="0, 0, 16"
+              Background="{ThemeResource MicaBackgroundBrush}"
+              BorderThickness="1">
+          <Grid.Shadow>
+            <ThemeShadow />
+          </Grid.Shadow>
 
-        <i:Interaction.Behaviors>
-          <core:DataTriggerBehavior Binding="{x:Bind IsEditting, Mode=OneWay}" Value="True" ComparisonCondition="Equal">
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Content}" PropertyName="Opacity" Value="0.5" />
-          </core:DataTriggerBehavior>
-          <core:DataTriggerBehavior Binding="{x:Bind IsEditting, Mode=OneWay}" Value="False" ComparisonCondition="Equal">
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Content}" PropertyName="Opacity" Value="1.0" />
-          </core:DataTriggerBehavior>
+          <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="EditingStates">
+              <VisualState x:Name="NotEditing">
+                <VisualState.Setters>
+                  <Setter Target="Grid_Content.Opacity" Value="1.0" />
+                </VisualState.Setters>
+              </VisualState>
+              <VisualState x:Name="Editing">
+                <VisualState.StateTriggers>
+                  <StateTrigger IsActive="{x:Bind IsEditting, Mode=OneWay}" />
+                </VisualState.StateTriggers>
+                <VisualState.Setters>
+                  <Setter Target="Grid_Content.Opacity" Value="0.5" />
+                </VisualState.Setters>
+              </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="NowPlayingStates">
+              <VisualState x:Name="NotPlaying">
+                <VisualState.Setters>
+                  <Setter Target="Grid_Container.BorderBrush" Value="{x:Null}" />
+                  <Setter Target="Grid_NowPlayingNotifyAudio.Visibility" Value="Collapsed" />
+                </VisualState.Setters>
+              </VisualState>
+              <VisualState x:Name="Playing">
+                <VisualState.StateTriggers>
+                  <StateTrigger IsActive="{x:Bind NowPlayingNotifyAudio, Mode=OneWay}" />
+                </VisualState.StateTriggers>
+                <VisualState.Setters>
+                  <Setter Target="Grid_Container.BorderBrush" Value="{ThemeResource AccentAAFillColorDefaultBrush}" />
+                  <Setter Target="Grid_NowPlayingNotifyAudio.Visibility" Value="Visible" />
+                </VisualState.Setters>
+              </VisualState>
+            </VisualStateGroup>
+            <VisualStateGroup x:Name="TimerRunningStates">
+              <VisualState x:Name="Stopped">
+                <VisualState.Setters>
+                  <Setter Target="SymbolIcon_TimerStart.Symbol" Value="Play" />
+                </VisualState.Setters>
+              </VisualState>
+              <VisualState x:Name="Running">
+                <VisualState.StateTriggers>
+                  <StateTrigger IsActive="{x:Bind IsRunning, Mode=OneWay}" />
+                </VisualState.StateTriggers>
+                <VisualState.Setters>
+                  <Setter Target="SymbolIcon_TimerStart.Symbol" Value="Pause" />
+                </VisualState.Setters>
+              </VisualState>
+            </VisualStateGroup>
+          </VisualStateManager.VisualStateGroups>
 
-          <core:DataTriggerBehavior Binding="{x:Bind NowPlayingNotifyAudio, Mode=OneWay}" Value="True" ComparisonCondition="Equal">
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Container}" PropertyName="BorderBrush" Value="{ThemeResource AccentAAFillColorDefaultBrush}" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_NowPlayingNotifyAudio}" PropertyName="Visibility" Value="Visible" />
-          </core:DataTriggerBehavior>
-          <core:DataTriggerBehavior Binding="{x:Bind NowPlayingNotifyAudio, Mode=OneWay}" Value="False" ComparisonCondition="Equal">
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Container}" PropertyName="BorderBrush" Value="{x:Null}" />
-            <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_NowPlayingNotifyAudio}" PropertyName="Visibility" Value="Collapsed" />
-          </core:DataTriggerBehavior>
-        </i:Interaction.Behaviors>
+          <Grid x:Name="Grid_Content">
+            <StackPanel Spacing="4">
 
-        <Grid x:Name="Grid_Content">
-          <StackPanel Spacing="4">
+              <uiControls:DockPanel>
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Spacing="8"
+                            Visibility="Collapsed"
+                            uiControls:DockPanel.Dock="Right">
+                  <Button>
+                    <SymbolIcon Symbol="FullScreen" />
+                  </Button>
+                  <Button>
+                    <SymbolIcon Symbol="NewWindow" />
+                  </Button>
+                </StackPanel>
 
-            <uiControls:DockPanel>
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="8"
-                      Visibility="Collapsed"
-                          uiControls:DockPanel.Dock="Right"
-                      >
-                <Button>
-                  <SymbolIcon Symbol="FullScreen" />
-                </Button>
-                <Button>
-                  <SymbolIcon Symbol="NewWindow" />
-                </Button>
-              </StackPanel>
+                <TextBlock Text="{x:Bind Title, Mode=OneWay}"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Top"
+                           HorizontalAlignment="Left" />
+              </uiControls:DockPanel>
 
-              <TextBlock Text="{x:Bind Title, Mode=OneWay}" FontWeight="SemiBold" VerticalAlignment="Top" HorizontalAlignment="Left" />
-            </uiControls:DockPanel>
-            
-            <Grid HorizontalAlignment="Center" >
+              <Grid HorizontalAlignment="Center">
 
-              <Border x:Name="Grid_ProgressRingBack"                                        
-                    BorderThickness="18"
-                    Width="212" Height="212"
-                    CornerRadius="180"
-                      Visibility="Visible"
-                      BorderBrush="{ThemeResource SystemBaseLowColor}"                                            
-                    >
-              </Border>
+                <Border x:Name="Grid_ProgressRingBack"
+                        BorderThickness="18"
+                        Width="212"
+                        Height="212"
+                        CornerRadius="180"
+                        Visibility="Visible"
+                        BorderBrush="{ThemeResource SystemBaseLowColor}">
+                </Border>
 
-              <muxc:ProgressRing Width="220" Height="220" 
-                                 IsIndeterminate="False"
-                            Minimum="0" Maximum="{x:Bind viewModels:OneShotTimerViewModel.ConvertToDouble(Time), Mode=OneWay}" 
-                            Value="{x:Bind viewModels:OneShotTimerViewModel.ConvertToDouble(RemainingTime), Mode=OneWay}"                                                                  
-                            IsActive="{x:Bind IsTimerActive, Mode=OneWay}"                              
-                                 >
-                <i:Interaction.Behaviors>
-                  <core:DataTriggerBehavior Binding="{x:Bind IsEditting, Mode=OneWay}" Value="True" ComparisonCondition="Equal">
-                    <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Content}" PropertyName="Opacity" Value="0.5" />
-                  </core:DataTriggerBehavior>
-                  <core:DataTriggerBehavior Binding="{x:Bind IsEditting, Mode=OneWay}" Value="False" ComparisonCondition="Equal">
-                    <core:ChangePropertyAction TargetObject="{Binding ElementName=Grid_Content}" PropertyName="Opacity" Value="1.0" />
-                  </core:DataTriggerBehavior>
-                </i:Interaction.Behaviors>
-              </muxc:ProgressRing>
+                <muxc:ProgressRing Width="220"
+                                   Height="220"
+                                   IsIndeterminate="False"
+                                   Minimum="0"
+                                   Maximum="{x:Bind viewModels:OneShotTimerViewModel.ConvertToDouble(Time), Mode=OneWay}"
+                                   Value="{x:Bind viewModels:OneShotTimerViewModel.ConvertToDouble(RemainingTime), Mode=OneWay}"
+                                   IsActive="{x:Bind IsTimerActive, Mode=OneWay}">
+                </muxc:ProgressRing>
 
-
-              <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="1">
-                <TextBlock x:Name="TextBlock_Time_Hour" FontSize="40" TextLineBounds="Tight" FontWeight="SemiBold"  VerticalAlignment="Center"
-                           Width="44"                           
-                         >
+                <StackPanel Orientation="Horizontal"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="1">
+                  <TextBlock x:Name="TextBlock_Time_Hour"
+                             FontSize="40"
+                             TextLineBounds="Tight"
+                             FontWeight="SemiBold"
+                             VerticalAlignment="Center"
+                             Width="44">
                   <Run Text="{x:Bind sys:String.Format('{0:d2}', RemainingTime.Hours), Mode=OneWay}" />
-                </TextBlock>
-                <TextBlock FontSize="40" Text=":" FontWeight="SemiBold" Margin="0 0 0 12" />
-                <TextBlock x:Name="TextBlock_Time_Minute" FontSize="40" TextLineBounds="Tight" FontWeight="SemiBold" VerticalAlignment="Center"
-                           Width="44"
-                         >
+                  </TextBlock>
+                  <TextBlock FontSize="40"
+                             Text=":"
+                             FontWeight="SemiBold"
+                             Margin="0 0 0 12" />
+                  <TextBlock x:Name="TextBlock_Time_Minute"
+                             FontSize="40"
+                             TextLineBounds="Tight"
+                             FontWeight="SemiBold"
+                             VerticalAlignment="Center"
+                             Width="44">
                   <Run Text="{x:Bind sys:String.Format('{0:d2}', RemainingTime.Minutes), Mode=OneWay}" />
-                </TextBlock>
-                <TextBlock FontSize="40" Text=":" FontWeight="SemiBold" Margin="0 0 0 12" />
-                <TextBlock x:Name="TextBlock_Time_Second" FontSize="40" TextLineBounds="Tight" FontWeight="SemiBold" VerticalAlignment="Center"
-                           Width="44"
-                         >
+                  </TextBlock>
+                  <TextBlock FontSize="40"
+                             Text=":"
+                             FontWeight="SemiBold"
+                             Margin="0 0 0 12" />
+                  <TextBlock x:Name="TextBlock_Time_Second"
+                             FontSize="40"
+                             TextLineBounds="Tight"
+                             FontWeight="SemiBold"
+                             VerticalAlignment="Center"
+                             Width="44">
                   <Run Text="{x:Bind sys:String.Format('{0:d2}', RemainingTime.Seconds), Mode=OneWay}" />
-                </TextBlock>
-              </StackPanel>
-              
-              
+                  </TextBlock>
+                </StackPanel>
 
-              <Grid x:Name="Grid_NextTimeContainer" Opacity="0.7" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0 84 0 0"
-                    Visibility="{x:Bind IsRunning, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                    Background="{ThemeResource SystemBaseMediumLowColor}"
-                    CornerRadius="10"
-                    Padding="8 4"
-                    >
-                <SymbolIcon x:Name="SymbolIcon_NextTimeIcon" Symbol="Clock" RenderTransformOrigin="0.25, 0.5" Width="20" HorizontalAlignment="Left">
-                  <SymbolIcon.RenderTransform>
-                    <ScaleTransform ScaleX="0.6" ScaleY="0.6" />
-                  </SymbolIcon.RenderTransform>
-                </SymbolIcon>
-                <TextBlock x:Name="TextBlock_NextTime" Text="{x:Bind viewModels:OneShotTimerViewModel.ConvertTime(EndTime), Mode=OneWay}" VerticalAlignment="Center" FontSize="12" HorizontalAlignment="Left" Margin="16 0 0 0">
+                <Grid x:Name="Grid_NextTimeContainer"
+                      Opacity="0.7"
+                      VerticalAlignment="Center"
+                      HorizontalAlignment="Center"
+                      Margin="0 84 0 0"
+                      Visibility="{x:Bind IsRunning, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                      Background="{ThemeResource SystemBaseMediumLowColor}"
+                      CornerRadius="10"
+                      Padding="8 4">
+                  <SymbolIcon x:Name="SymbolIcon_NextTimeIcon"
+                              Symbol="Clock"
+                              RenderTransformOrigin="0.25, 0.5"
+                              Width="20"
+                              HorizontalAlignment="Left">
+                    <SymbolIcon.RenderTransform>
+                      <ScaleTransform ScaleX="0.6"
+                                      ScaleY="0.6" />
+                    </SymbolIcon.RenderTransform>
+                  </SymbolIcon>
+                  <TextBlock x:Name="TextBlock_NextTime"
+                             Text="{x:Bind viewModels:OneShotTimerViewModel.ConvertTime(EndTime), Mode=OneWay}"
+                             VerticalAlignment="Center"
+                             FontSize="12"
+                             HorizontalAlignment="Left"
+                             Margin="16 0 0 0">
 
-                </TextBlock>
+                  </TextBlock>
+                </Grid>
               </Grid>
-            </Grid>
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
-              <Button Command="{x:Bind ToggleTimerStartAndStopCommand}" Style="{ThemeResource AccentButtonStyle}">
-                <SymbolIcon Symbol="Play">
-                  <i:Interaction.Behaviors>
-                    <core:DataTriggerBehavior Binding="{x:Bind IsRunning, Mode=OneWay}" Value="True" ComparisonCondition="Equal">
-                      <core:ChangePropertyAction PropertyName="Symbol" Value="Pause" />
-                    </core:DataTriggerBehavior>
-                    <core:DataTriggerBehavior Binding="{x:Bind IsRunning, Mode=OneWay}" Value="False" ComparisonCondition="Equal">
-                      <core:ChangePropertyAction PropertyName="Symbol" Value="Play" />
-                    </core:DataTriggerBehavior>
-                  </i:Interaction.Behaviors>
-                </SymbolIcon>
-              </Button>
-              <Button Command="{x:Bind RewindTimerCommand}">
-                <SymbolIcon Symbol="Refresh" />
-              </Button>
+              <StackPanel Orientation="Horizontal"
+                          HorizontalAlignment="Center"
+                          Spacing="8">
+                <Button Command="{x:Bind ToggleTimerStartAndStopCommand}"
+                        Style="{ThemeResource AccentButtonStyle}">
+                  <SymbolIcon x:Name="SymbolIcon_TimerStart" Symbol="Play">
+                  </SymbolIcon>
+                </Button>
+                <Button Command="{x:Bind RewindTimerCommand}">
+                  <SymbolIcon Symbol="Refresh" />
+                </Button>
+              </StackPanel>
             </StackPanel>
-          </StackPanel>
+          </Grid>
+
+          <Grid x:Name="Grid_Editting"
+                Visibility="{x:Bind IsEditting, Mode=OneWay}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top">
+            <Button x:Name="Button_Delete"
+                    Foreground="OrangeRed"
+                    Command="{x:Bind DeleteCommand}"
+                    CommandParameter="{x:Bind}"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    Width="40"
+                    Height="40"
+                    Padding="4">
+              <SymbolIcon Symbol="Delete" />
+            </Button>
+          </Grid>
+
+          <Grid x:Name="Grid_NowPlayingNotifyAudio"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Visibility="Collapsed">
+
+          </Grid>
+
         </Grid>
-
-
-        <Grid x:Name="Grid_Editting" Visibility="{x:Bind IsEditting, Mode=OneWay}" HorizontalAlignment="Right" VerticalAlignment="Top">
-          <Button x:Name="Button_Delete" Foreground="OrangeRed" Command="{x:Bind DeleteCommand}" CommandParameter="{x:Bind}"
-                  Background="Transparent" BorderThickness="0" Width="40" Height="40" Padding="4">
-            <SymbolIcon Symbol="Delete" />
-          </Button>
-        </Grid>
-
-        <Grid x:Name="Grid_NowPlayingNotifyAudio" HorizontalAlignment="Right" VerticalAlignment="Bottom" Visibility="Collapsed">
-          
-        </Grid>
-
-      </Grid>
+      </UserControl>
     </DataTemplate>
 
 
@@ -292,15 +357,7 @@
 
               <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
                 <Button Command="{x:Bind _vm.InstantOneShotTimer.ToggleTimerStartAndStopCommand}" Style="{ThemeResource AccentButtonStyle}">
-                  <SymbolIcon Symbol="Play">
-                    <i:Interaction.Behaviors>
-                      <core:DataTriggerBehavior Binding="{x:Bind _vm.InstantOneShotTimer.IsRunning, Mode=OneWay}" Value="True" ComparisonCondition="Equal">
-                        <core:ChangePropertyAction PropertyName="Symbol" Value="Pause" />
-                      </core:DataTriggerBehavior>
-                      <core:DataTriggerBehavior Binding="{x:Bind _vm.InstantOneShotTimer.IsRunning, Mode=OneWay}" Value="False" ComparisonCondition="Equal">
-                        <core:ChangePropertyAction PropertyName="Symbol" Value="Play" />
-                      </core:DataTriggerBehavior>
-                    </i:Interaction.Behaviors>
+                  <SymbolIcon x:Name="SymbolIcon_InstantOneShotTimerStart" Symbol="Play">
                   </SymbolIcon>
                 </Button>
                 <Button Command="{x:Bind _vm.InstantOneShotTimer.RewindTimerCommand}">
@@ -398,6 +455,22 @@
             <StateTrigger IsActive="{x:Bind _vm.InstantOneShotTimer.IsTimerActive, Mode=OneWay}" />
           </VisualState.StateTriggers>
           <VisualState.Setters>
+          </VisualState.Setters>
+        </VisualState>
+      </VisualStateGroup>
+
+      <VisualStateGroup x:Name="InstantOneShotTimerRunningStates">
+        <VisualState x:Name="InstantOneShotTimerStopped">
+          <VisualState.Setters>
+            <Setter Target="SymbolIcon_InstantOneShotTimerStart.Symbol" Value="Play" />
+          </VisualState.Setters>
+        </VisualState>
+        <VisualState x:Name="InstantOneShotTimerRunning">
+          <VisualState.StateTriggers>
+            <StateTrigger IsActive="{x:Bind _vm.InstantOneShotTimer.IsRunning, Mode=OneWay}" />
+          </VisualState.StateTriggers>
+          <VisualState.Setters>
+            <Setter Target="SymbolIcon_InstantOneShotTimerStart.Symbol" Value="Pause" />
           </VisualState.Setters>
         </VisualState>
       </VisualStateGroup>
