@@ -207,13 +207,13 @@ public sealed partial class MainWindow : Window
         {
             //Button_ToggleNavigationMenu.Visibility = Visibility.Collapsed;
             MyNavigationView.IsPaneToggleButtonVisible = false;
-            AppTitleBarDraggableArea.Margin = new Thickness(16, 0, 0, 0);
+            AppTitleBarInfoPanel.Margin = new Thickness(8, 0, 0, 0);
         }
         else
         {
             //Button_ToggleNavigationMenu.Visibility = Visibility.Visible;
             MyNavigationView.IsPaneToggleButtonVisible = true;
-            AppTitleBarDraggableArea.Margin = new Thickness(60, 0, 0, 0);
+            AppTitleBarInfoPanel.Margin = new Thickness(52, 0, 0, 0);
         }
     }
 

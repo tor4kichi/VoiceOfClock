@@ -11,6 +11,7 @@
   xmlns:i18n="using:I18NPortable.Xaml.Extensions"
   xmlns:tkTiggers="using:CommunityToolkit.WinUI.UI.Triggers" 
   xmlns:tkControls="using:CommunityToolkit.WinUI.UI.Controls"    
+  xmlns:winui="using:CommunityToolkit.WinUI.UI"
   >
   <Grid  >
 
@@ -41,11 +42,11 @@
       Grid.Row="1"
       IsBackButtonVisible="Collapsed"
       CornerRadius="0"
-      OpenPaneLength="300"          
+      OpenPaneLength="240"          
       IsPaneToggleButtonVisible="True"
       PaneDisplayMode="Auto"                    
       DisplayModeChanged="MyNavigationView_DisplayModeChanged"                   
-      IsSettingsVisible="False"                
+      IsSettingsVisible="False"           
       >
 
       <NavigationView.PaneHeader>
@@ -53,17 +54,20 @@
       </NavigationView.PaneHeader>
       
       <NavigationView.MenuItems>
-        <NavigationViewItem x:Name="NVI_Alerm" Content="{i18n:Localize Key=AlermMenuTitle}" Tapped="NVI_Alerm_Tapped">
+        <NavigationViewItem x:Name="NVI_Alerm" Content="{i18n:Localize Key=AlermMenuTitle}" Tapped="NVI_Alerm_Tapped"
+                            FlowDirection="RightToLeft">
           <NavigationViewItem.Icon>
             <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xea8f;" />
           </NavigationViewItem.Icon>
         </NavigationViewItem>
-        <NavigationViewItem x:Name="NVI_OneShotTimer" Content="{i18n:Localize Key=OneShotTimerMenuTitle}" Tapped="NVI_OneShotTimer_Tapped" >
+        <NavigationViewItem x:Name="NVI_OneShotTimer" Content="{i18n:Localize Key=OneShotTimerMenuTitle}" Tapped="NVI_OneShotTimer_Tapped"
+                            FlowDirection="RightToLeft">
           <NavigationViewItem.Icon>
             <SymbolIcon Symbol="Clock" />
           </NavigationViewItem.Icon>
         </NavigationViewItem>
-        <NavigationViewItem x:Name="NVI_PeriodicTimer" Content="{i18n:Localize Key=PeriodicTimerMenuTitle}" Tapped="NVI_PeriodicTimer_Tapped">
+        <NavigationViewItem x:Name="NVI_PeriodicTimer" Content="{i18n:Localize Key=PeriodicTimerMenuTitle}" Tapped="NVI_PeriodicTimer_Tapped"
+                            FlowDirection="RightToLeft">
           <NavigationViewItem.Icon>
             <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE994;" />
           </NavigationViewItem.Icon>
@@ -71,9 +75,12 @@
       </NavigationView.MenuItems>
 
       <NavigationView.FooterMenuItems>
-        <NavigationViewItem x:Name="NVI_PurchaceLisence" Icon="Favorite" Content="{i18n:Localize Key=PurchaceLisence}" Tapped="NVI_PurchaceLisence_Tapped" Visibility="Visible" />
-        <NavigationViewItem x:Name="NVI_AudioSoundSource" Icon="MusicInfo" Content="{i18n:Localize Key=AudioSoundSourceMenuTitle}" Tapped="NVI_AudioSoundSource_Tapped" Visibility="Visible" />
-        <NavigationViewItem x:Name="NVI_Settings" Icon="Setting" Content="{i18n:Localize Key=Settings}" Tapped="NVI_Settings_Tapped" />
+        <NavigationViewItem x:Name="NVI_PurchaceLisence" Icon="Favorite" Content="{i18n:Localize Key=PurchaceLisence}" Tapped="NVI_PurchaceLisence_Tapped" Visibility="Visible"
+                            FlowDirection="RightToLeft"/>
+        <NavigationViewItem x:Name="NVI_AudioSoundSource" Icon="MusicInfo" Content="{i18n:Localize Key=AudioSoundSourceMenuTitle}" Tapped="NVI_AudioSoundSource_Tapped" Visibility="Visible"
+                            FlowDirection="RightToLeft" />
+        <NavigationViewItem x:Name="NVI_Settings" Icon="Setting" Content="{i18n:Localize Key=Settings}" Tapped="NVI_Settings_Tapped"
+                            FlowDirection="RightToLeft" />
       </NavigationView.FooterMenuItems>
 
       <NavigationView.Content>
@@ -84,7 +91,7 @@
 
 
 
-    <tkControls:DockPanel x:Name="AppTitleBar" Height="32" VerticalAlignment="Top"          
+    <tkControls:DockPanel x:Name="AppTitleBar" Height="48" VerticalAlignment="Top"          
           tkControls:DockPanel.Dock="Top"      
           Grid.Row="0"                            
         >
@@ -107,12 +114,21 @@
       </Button>
 
       <Grid x:Name="AppTitleBarDraggableArea">
-        <TextBlock x:Name="TextBlock_AppTitle"
-                  Grid.Column="2"
-                  VerticalAlignment="Bottom"
-                  HorizontalAlignment="Left"                  
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Spacing="8"
+                    x:Name="AppTitleBarInfoPanel"
+                    Height="32">
+          <Border>
+            <Image Source="/Assets/Square44x44Logo.png" />
+          </Border>
+          <TextBlock x:Name="TextBlock_AppTitle"
                   FontSize="13"
+                     VerticalAlignment="Center"
+                     TextLineBounds="TrimToCapHeight"
                   />
+        </StackPanel>
       </Grid>
 
     </tkControls:DockPanel>
@@ -121,17 +137,17 @@
                    PrimaryButtonText="{i18n:Localize Key=ConfirmCloseApplication_PrimaryButtonText}"
                    SecondaryButtonText="{i18n:Localize Key=Cancel}"
                    Title="{i18n:Localize Key=ConfirmCloseApplication_Title}"
-                   x:Load="True"
-                   >
+                   x:Load="True">
       <StackPanel Spacing="8">
         <TextBlock Text="{i18n:Localize Key=ConfirmCloseAppliction_Description}" />
 
-        <CheckBox x:Name="CheckBox_DontShowAgain" IsChecked="False">
-          <TextBlock Text="{i18n:Localize Key=ConfirmCloseApplication_DontShowAgain}" VerticalAlignment="Center" />
+        <CheckBox x:Name="CheckBox_DontShowAgain"
+                  IsChecked="False">
+          <TextBlock Text="{i18n:Localize Key=ConfirmCloseApplication_DontShowAgain}"
+                     VerticalAlignment="Center" />
         </CheckBox>
       </StackPanel>
-      
+
     </ContentDialog>
-    
   </Grid>
 </Window>
