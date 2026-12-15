@@ -90,7 +90,7 @@ public sealed class TrayIconService : ITrayIconService
             IconSource = new GeneratedIconSource
             {
                 BackgroundSource = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(
-                    new Uri("ms-appx:///Assets/Square44x44Logo.targetsize-32.png")),
+                    new Uri("ms-appx:///Assets/Square44x44Logo.altform-unplated_targetsize-32.png")),
                 Size = 32,
             },
             ToolTipText = Package.Current.DisplayName,
