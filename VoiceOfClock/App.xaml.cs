@@ -247,6 +247,9 @@ public partial class App : Application
         if (_window is null)
         {            
             _window = new MainWindow();
+            var presenter = (OverlappedPresenter)_window.AppWindow.Presenter;
+            presenter.PreferredMinimumWidth = 500;
+            presenter.PreferredMinimumHeight = 360;
             _window.Closed += (_, _) => Exit();
             if (pageType is null)
             {
