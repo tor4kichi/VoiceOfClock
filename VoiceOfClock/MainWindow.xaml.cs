@@ -223,6 +223,11 @@ public sealed partial class MainWindow : Window
         MyNavigationView.IsPaneOpen = !MyNavigationView.IsPaneOpen;
     }
 
+    private void MenuFlyoutItem_ExitApplication_Click(object sender, RoutedEventArgs e)
+    {
+        RequestExit();
+    }
+
     private async void NVI_PurchaceLisence_Tapped(object sender, TappedRoutedEventArgs e)
     {
         try

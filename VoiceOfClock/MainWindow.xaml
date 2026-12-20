@@ -120,14 +120,19 @@
                     Spacing="8"
                     x:Name="AppTitleBarInfoPanel"
                     Height="32">
-          <Border>
+          <Button Padding="0" Background="Transparent" BorderThickness="0">
             <Image Source="/Assets/Square44x44Logo.png" />
-          </Border>
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuFlyoutItem Text="{i18n:Localize Key=Tray_ExitApplication}"
+                                Click="MenuFlyoutItem_ExitApplication_Click" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
           <TextBlock x:Name="TextBlock_AppTitle"
-                  FontSize="13"
+                     FontSize="13"
                      VerticalAlignment="Center"
-                     TextLineBounds="TrimToCapHeight"
-                  />
+                     TextLineBounds="TrimToCapHeight" />
         </StackPanel>
       </Grid>
 
