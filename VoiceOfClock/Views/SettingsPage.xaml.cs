@@ -108,7 +108,11 @@ public sealed partial class SettingsPage : Page
         return Windows.System.Launcher.LaunchUriAsync(new Uri(uri)).AsTask();
     }
 
-    // ms-settings uri scheme : https://learn.microsoft.com/en-us/windows/uwp/launch-resume/launch-settings-app
+    private void HyperlinkButton_OpenStoreAppPage_Click(object sender, RoutedEventArgs e)
+    {
+        OpenUriCommand.Execute($"ms-windows-store://pdp/?PFN={Windows.ApplicationModel.Package.Current.Id.FamilyName}");
+    }
+
     private void OpenTimeSettings(object sender, RoutedEventArgs e)
     {
         _ = Windows.System.Launcher.LaunchUriAsync(new Uri("ms-settings:dateandtime"));

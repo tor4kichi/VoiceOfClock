@@ -78,6 +78,7 @@ SendFeedback = Envoyer un commentaire
 ProjectSite = Site du projet
 Privacy-Policy = Politique de confidentialité
 SendReview = Rédiger un avis
+OpenStoreAppPage = Ouvrir la page de l’application dans Microsoft Store
 Third-Party-Library-Notice = Avis relatif aux bibliothèques tierces
 OpenWindowsClockSettings = Ouvrir les paramètres de date et d’heure
 OpenWindowsSoundSettings = Ouvrir les paramètres audio

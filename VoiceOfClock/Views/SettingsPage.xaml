@@ -237,7 +237,9 @@
 
           </ItemsControl>
 
-          <StackPanel x:Name="StackPanel_OtherInformationContainer" tkControls:DockPanel.Dock="Right" Margin="48 16 0 0"                                            
+          <StackPanel x:Name="StackPanel_OtherInformationContainer"
+                      tkControls:DockPanel.Dock="Right" 
+                      Margin="48 16 0 48"                                            
                         Spacing="16"
                         MinWidth="160"
                       Grid.Column="1"
@@ -259,6 +261,7 @@
 
             <HyperlinkButton Content="{i18n:Localize Key=AppUpdate_ReleaseNotes}" Margin="0" Padding="0" NavigateUri="https://tor4kichi.github.io/VoiClo/updates" />
             <HyperlinkButton Content="{i18n:Localize Key=SendReview}" Margin="0" Padding="0" Click="HyperlinkButton_SendReview_Click" />
+            <HyperlinkButton Content="{i18n:Localize Key=OpenStoreAppPage}" Margin="0" Padding="0" Click="HyperlinkButton_OpenStoreAppPage_Click" />
 
             <HyperlinkButton Content="{i18n:Localize Key=Privacy-Policy}" Margin="0" Padding="0" NavigateUri="https://tor4kichi.github.io/VoiClo/privacy-policy" />
 
@@ -267,7 +270,7 @@
             <Button Content="{i18n:Localize Key=SendFeedback}" IsEnabled="False" Visibility="Collapsed">
               
             </Button>
-
+            <!-- ms-settings uri scheme : https://learn.microsoft.com/en-us/windows/uwp/launch-resume/launch-settings-app -->
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsClockSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:dateandtime" />
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsSoundSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:sound" />
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsNotificationSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:notifications" />

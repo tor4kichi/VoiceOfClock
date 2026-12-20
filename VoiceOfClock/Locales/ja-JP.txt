@@ -82,6 +82,7 @@ SendFeedback = フィードバックを送信
 ProjectSite = プロジェクトサイト
 Privacy-Policy = プライバシーポリシー
 SendReview = レビューを送る
+OpenStoreAppPage = ストアのアプリページを開く
 Third-Party-Library-Notice = サードパーティライブラリに関する通知
 OpenWindowsClockSettings = 時刻設定を開く
 OpenWindowsSoundSettings = サウンド設定を開く

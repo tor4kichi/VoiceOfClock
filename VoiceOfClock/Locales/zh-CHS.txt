@@ -83,6 +83,7 @@ SendFeedback = 发送反馈
 ProjectSite = 项目网站
 Privacy-Policy = 隐私政策
 SendReview = 发送评论
+OpenStoreAppPage = 在 Microsoft Store 中打开应用页面
 Third-Party-Library-Notice = 关于第三方库的通知
 OpenWindowsClockSettings = 打开日期和时间设置
 OpenWindowsSoundSettings = 打开声音设置

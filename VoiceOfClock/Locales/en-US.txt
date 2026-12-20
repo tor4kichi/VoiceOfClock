@@ -83,6 +83,7 @@ SendFeedback = Send feedback
 ProjectSite = Project site
 Privacy-Policy = Privacy policy
 SendReview = Send review
+OpenStoreAppPage = Open app page in Microsoft Store
 Third-Party-Library-Notice = Third-Party Libraries Notice
 OpenWindowsClockSettings = Open time settings
 OpenWindowsSoundSettings = Open sound settings
