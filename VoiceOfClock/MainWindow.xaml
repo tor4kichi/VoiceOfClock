@@ -42,7 +42,7 @@
       Grid.Row="1"
       IsBackButtonVisible="Collapsed"
       CornerRadius="0"
-      OpenPaneLength="240"          
+      OpenPaneLength="248"          
       IsPaneToggleButtonVisible="True"
       PaneDisplayMode="Auto"                    
       DisplayModeChanged="MyNavigationView_DisplayModeChanged"                   
