@@ -257,7 +257,8 @@
               </StackPanel>
             </StackPanel>
 
-            <HyperlinkButton Content="{i18n:Localize Key=SendReview}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-windows-store://review/?ProductId=9P44GTTGB3Q6" />
+            <HyperlinkButton Content="{i18n:Localize Key=AppUpdate_ReleaseNotes}" Margin="0" Padding="0" NavigateUri="https://tor4kichi.github.io/VoiClo/updates" />
+            <HyperlinkButton Content="{i18n:Localize Key=SendReview}" Margin="0" Padding="0" Click="HyperlinkButton_SendReview_Click" />
 
             <HyperlinkButton Content="{i18n:Localize Key=Privacy-Policy}" Margin="0" Padding="0" NavigateUri="https://tor4kichi.github.io/VoiClo/privacy-policy" />
 

@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Input;
+using I18NPortable;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -11,11 +12,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using VoiceOfClock.ViewModels;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
+using Windows.Services.Store;
 
 // To learn more about WinUI, the WinUI project structure,
 // and more about our project templates, see: http://aka.ms/winui-project-info.
@@ -60,6 +63,43 @@ public sealed partial class SettingsPage : Page
         {
             button.IsEnabled = true;
         }
+    }
+
+    private async void HyperlinkButton_SendReview_Click(object sender, RoutedEventArgs e)
+    {
+        var button = (ButtonBase)sender;
+        button.IsEnabled = false;
+        try
+        {
+            var storeContext = StoreContext.GetDefault();
+            App.Current.InitializeWithWindow(storeContext);
+            var result = await storeContext.RequestRateAndReviewAppAsync();
+            if (result.Status is not StoreRateAndReviewStatus.Succeeded and not StoreRateAndReviewStatus.CanceledByUser)
+            {
+                await ShowReviewErrorAsync(result.ExtendedError?.Message ?? result.Status.ToString());
+            }
+        }
+        catch (COMException exception)
+        {
+            await ShowReviewErrorAsync(exception.Message);
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
+    }
+
+    private async Task ShowReviewErrorAsync(string message)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = "SendReview".Translate(),
+            Content = message,
+            PrimaryButtonText = "Close".Translate(),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        App.Current.InitializeDialog(dialog);
+        await dialog.ShowAsync();
     }
 
     [RelayCommand]
