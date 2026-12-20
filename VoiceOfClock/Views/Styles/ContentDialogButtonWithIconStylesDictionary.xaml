@@ -112,7 +112,10 @@
   </Style>
   <Style x:Key="ButtonWithCancelIconStyle" TargetType="Button">
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="BorderThickness" Value="{ThemeResource ButtonBorderThemeThickness}" />
+    <Setter Property="BorderThickness"
+            Value="{ThemeResource ButtonBorderThemeThickness}" />
+    <Setter Property="Margin"
+            Value="0" />
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="Button">
@@ -121,14 +124,14 @@
               BorderBrush="{TemplateBinding BorderBrush}"
               BorderThickness="{TemplateBinding BorderThickness}"              
               CornerRadius="{TemplateBinding CornerRadius}"
-              Padding="{TemplateBinding Padding}"       
-                    >
-            <StackPanel Orientation="Horizontal" Spacing="8"                        
-                          HorizontalAlignment="Center"
-                        >
+              Padding="{TemplateBinding Padding}">
+            <StackPanel Orientation="Horizontal" Spacing="4"                        
+                          HorizontalAlignment="Center">
               <SymbolIcon x:Name="Symbol"  Symbol="Cancel" RenderTransformOrigin="0.5, 0.5">
                 <SymbolIcon.RenderTransform>
-                  <ScaleTransform ScaleX="0.8" ScaleY="0.8" />
+                  <CompositeTransform ScaleX="0.8"
+                                      ScaleY="0.8"
+                                      TranslateY="2" />
                 </SymbolIcon.RenderTransform>
               </SymbolIcon>
 
@@ -139,7 +142,7 @@
                   ContentTransitions="{TemplateBinding ContentTransitions}"                                
                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                  AutomationProperties.AccessibilityView="Raw"
+                  AutomationProperties.AccessibilityView="Raw"                                  
                   >
 
               </ContentPresenter>

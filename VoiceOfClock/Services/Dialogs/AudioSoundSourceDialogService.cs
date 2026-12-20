@@ -39,11 +39,10 @@ public sealed class AudioSoundSourceDialogService : IAudioSoundSourceDialogServi
         return await fileOpenPicker.PickSingleFileAsync();
     }
 
-    async Task<AudioSoundSourceDialogResult> IAudioSoundSourceDialogService.ShowAsync(string dialogTitle, string filePath, TimeSpan duration, TimeSpan start, TimeSpan end, string title, double soundVolume)
+    async Task<AudioSoundSourceDialogResult> IAudioSoundSourceDialogService.ShowAsync(string filePath, TimeSpan duration, TimeSpan start, TimeSpan end, string title, double soundVolume)
     {
         var dialog = new Views.AudioSoundSourceEditDialog();
-        App.Current.InitializeDialog(dialog);
-        dialog.Title = dialogTitle;
+        App.Current.InitializeDialog(dialog);        
         dialog.FilePath = filePath;
         dialog.Duration = duration;
         dialog.AudioBegin = start;

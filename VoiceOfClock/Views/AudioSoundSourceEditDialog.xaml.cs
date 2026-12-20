@@ -26,6 +26,9 @@ namespace VoiceOfClock.Views;
 [DependencyProperty<string>("FilePath")]
 [DependencyProperty<TimeSpan>("AudioBegin")]
 [DependencyProperty<TimeSpan>("AudioEnd")]
+[DependencyProperty<double>("AudioBeginSeconds")]
+[DependencyProperty<double>("AudioEndSeconds")]
+[DependencyProperty<TimeSpan>("AudioRangeDuration")]
 [DependencyProperty<string>("Label")]
 [DependencyProperty<double>("SoundVolume")]
 [DependencyProperty<bool>("NowLoading")]
@@ -71,9 +74,14 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
 
 
     private CancellationTokenSource? _cts;
+    private XamlRoot? _sizingXamlRoot;
 
     private async void AudioSoundSourceEditDialog_Opened(ContentDialog sender, ContentDialogOpenedEventArgs args)
     {
+        _sizingXamlRoot = XamlRoot;
+        _sizingXamlRoot.Changed += XamlRoot_Changed;
+        UpdateDialogWidth();
+
         _cts = new CancellationTokenSource();
         var cancellationToken = _cts.Token;
         _mediaPlayer = Ioc.Default.GetRequiredService<MediaPlayer>();
@@ -110,22 +118,56 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
 
     private void AudioSoundSourceEditDialog_Closing(ContentDialog sender, ContentDialogClosingEventArgs args)
     {
+        if (_sizingXamlRoot is not null)
+        {
+            _sizingXamlRoot.Changed -= XamlRoot_Changed;
+            _sizingXamlRoot = null;
+        }
+
         if (_cts is not null)
         {
             _cts.Cancel();
             _cts.Dispose();
             _cts = null;
         }
-        if (_mediaPlayer?.Source is MediaPlaybackItem item)
-        {
-            (item.Source as IDisposable)?.Dispose();
-        }
+        DisposeCurrentSource();
         _mediaPlayer?.Dispose();
         _mediaPlayer = null;
     }
 
+    private void XamlRoot_Changed(XamlRoot sender, XamlRootChangedEventArgs args)
+    {
+        UpdateDialogWidth();
+    }
+
+    private void UpdateDialogWidth()
+    {
+        var availableWidth = Math.Max(1, XamlRoot.Size.Width - 48);
+        Width = availableWidth;
+        MaxWidth = availableWidth;
+    }
+
+    private void DisposeCurrentSource()
+    {
+        if (_mediaPlayer?.Source is not { } source)
+        {
+            return;
+        }
+
+        _mediaPlayer.Source = null;
+        if (source is MediaPlaybackItem item)
+        {
+            (item.Source as IDisposable)?.Dispose();
+        }
+        else if (source is IDisposable disposable)
+        {
+            disposable.Dispose();
+        }
+    }
+
     partial void OnAudioBeginChanged()
     {
+        AudioBeginSeconds = AudioBegin.TotalSeconds;
         if (!IsLoaded) { return; }
 
         SetButtonsEnabling(true);
@@ -133,9 +175,50 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
 
     partial void OnAudioEndChanged()
     {
+        AudioEndSeconds = AudioEnd.TotalSeconds;
         if (!IsLoaded) { return; }
 
         SetButtonsEnabling(true);
+    }
+
+    partial void OnAudioBeginSecondsChanged(double newValue)
+    {
+        if (!double.IsFinite(newValue))
+        {
+            IsPrimaryButtonEnabled = false;
+            return;
+        }
+
+        var boundedValue = Math.Clamp(newValue, 0, AudioEnd.TotalSeconds);
+        var newAudioBegin = TimeSpan.FromSeconds(boundedValue);
+        if (AudioBegin != newAudioBegin)
+        {
+            AudioBegin = newAudioBegin;
+        }
+        else if (IsLoaded)
+        {
+            SetButtonsEnabling(_mediaPlayer is not null && File.Exists(FilePath));
+        }
+    }
+
+    partial void OnAudioEndSecondsChanged(double newValue)
+    {
+        if (!double.IsFinite(newValue))
+        {
+            IsPrimaryButtonEnabled = false;
+            return;
+        }
+
+        var boundedValue = Math.Clamp(newValue, AudioBegin.TotalSeconds, Duration.TotalSeconds);
+        var newAudioEnd = TimeSpan.FromSeconds(boundedValue);
+        if (AudioEnd != newAudioEnd)
+        {
+            AudioEnd = newAudioEnd;
+        }
+        else if (IsLoaded)
+        {
+            SetButtonsEnabling(_mediaPlayer is not null && File.Exists(FilePath));
+        }
     }
 
     partial void OnCurrentPlaybackPositionChanged(TimeSpan newValue)
@@ -161,6 +244,9 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
     void RefreshAudioPlayPauseToggle()
     {
         Button_AudioPlayPauseToggle.IsEnabled = File.Exists(FilePath) && !NowLoading;
+        Button_AudioRangedPlayPauseToggle.IsEnabled = File.Exists(FilePath) && !NowLoading;
+        Button_AudioMovePreview.IsEnabled = File.Exists(FilePath) && !NowLoading;
+        Button_AudioMoveNext.IsEnabled = File.Exists(FilePath) && !NowLoading;
     }
 
     public static readonly string[] SupprotedAudioFileTypes = new[] 
@@ -175,6 +261,9 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
         ".flac",
     };
     private MediaPlayer? _mediaPlayer;
+    private TimeSpan _rangedPlayAudioBegin;
+    private TimeSpan _rangedPlayAudioEnd;
+    private string? _playingFilePath;
 
     private async void Button_ChangeFilePath_Tapped(object sender, TappedRoutedEventArgs e)
     {
@@ -203,6 +292,8 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
             var result = await picker.PickSingleFileAsync();
             if (result == null) { return; }
 
+            DisposeCurrentSource();
+            _playingFilePath = null;
             FilePath = result?.Path ?? string.Empty;
 
             var mediaSource = MediaSource.CreateFromStorageFile(result);
@@ -236,35 +327,102 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
     void SetButtonsEnabling(bool enable)
     {
         Button_AudioPlayPauseToggle.IsEnabled = enable;
+        Button_AudioRangedPlayPauseToggle.IsEnabled = enable;
+        Button_AudioMovePreview.IsEnabled = enable;
+        Button_AudioMoveNext.IsEnabled = enable;
         Slider_PlaybackPosition.IsEnabled = enable;
-        RangeSelector_AudioSpan.IsEnabled = enable;
+        NumberBox_AudioBegin.IsEnabled = enable;
+        NumberBox_AudioEnd.IsEnabled = enable;
         Button_SetBeginPosition.IsEnabled = enable;
         Button_SetEndPosition.IsEnabled = enable;
-        IsPrimaryButtonEnabled = enable && AudioBegin != AudioEnd && Label.Length > 0;
+        AudioRangeDuration = AudioEnd - AudioBegin;
+        IsPrimaryButtonEnabled = enable
+            && double.IsFinite(AudioBeginSeconds)
+            && double.IsFinite(AudioEndSeconds)
+            && AudioBegin < AudioEnd
+            && Label.Length > 0;
+    }
+
+    private bool TryOpenSource(TimeSpan start, TimeSpan end)
+    {
+        if (_mediaPlayer is null || !File.Exists(FilePath))
+        {
+            return false;
+        }
+
+        if (_playingFilePath != FilePath
+            || start != _rangedPlayAudioBegin
+            || end != _rangedPlayAudioEnd)
+        {
+            DisposeCurrentSource();
+            var source = MediaSource.CreateFromUri(new Uri(FilePath));
+            _mediaPlayer.Source = new MediaPlaybackItem(source, start, end);
+            _playingFilePath = FilePath;
+            _rangedPlayAudioBegin = start;
+            _rangedPlayAudioEnd = end;
+            CurrentPlaybackPosition = start;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void Button_AudioRangedPlayPauseToggle_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (_mediaPlayer is null) { return; }
+        if (TryOpenSource(AudioBegin, AudioEnd))
+        {
+            _mediaPlayer.Play();
+        }
+        else if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Playing)
+        {
+            _mediaPlayer.Pause();
+        }
+        else if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Paused)
+        {
+            _mediaPlayer.Play();
+        }
+    }
+
+    private void Button_AudioMovePreview_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (_mediaPlayer?.PlaybackSession.CanSeek == true)
+        {
+            _mediaPlayer.Position -= TimeSpan.FromSeconds(10);
+        }
+    }
+
+    private void Button_AudioMoveNext_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (_mediaPlayer?.PlaybackSession.CanSeek == true)
+        {
+            _mediaPlayer.Position += TimeSpan.FromSeconds(10);
+        }
     }
 
     private void Button_AudioPlayPauseToggle_Tapped(object sender, TappedRoutedEventArgs e)
     {
         if (_mediaPlayer == null) { return; }
-        if (_mediaPlayer.Source == null) { return; }
-
-        if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Playing)
-        {            
+        if (TryOpenSource(TimeSpan.Zero, Duration))
+        {
+            _mediaPlayer.Play();
+        }
+        else if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Playing)
+        {
             _mediaPlayer.Pause();
         }
         else if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Paused)
-        {            
+        {
             _mediaPlayer.Play();
         }
     }
 
     private void Button_SetBeginPosition_Tapped(object sender, TappedRoutedEventArgs e)
     {
-        var prevBeginPos = AudioBegin;
         AudioBegin = CurrentPlaybackPosition;
         if (AudioBegin > AudioEnd)
         {
-            AudioEnd = prevBeginPos;
+            AudioEnd = AudioBegin;
         }
     }
 
@@ -273,7 +431,7 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
         AudioEnd = CurrentPlaybackPosition;
         if (AudioBegin > AudioEnd)
         {
-            AudioBegin = TimeSpan.Zero;
+            AudioBegin = AudioEnd;
         }
     }
 

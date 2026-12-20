@@ -91,7 +91,7 @@ public sealed partial class AudioSoundSourcePageViewModel : ObservableRecipient
     [RelayCommand]
     async Task EditAudioSoundSource(AudioSoundSourceViewModel itemVM)
     {
-        var result = await _audioSoundSourceDialogService.ShowAsync("AudioSoundSource_DialogTitle_Edit".Translate(), itemVM.FilePath, itemVM.Duration, itemVM.AudioSpanBegin, itemVM.AudioSpanEnd, itemVM.Title ?? string.Empty, itemVM.SoundVolume);
+        var result = await _audioSoundSourceDialogService.ShowAsync(itemVM.FilePath, itemVM.Duration, itemVM.AudioSpanBegin, itemVM.AudioSpanEnd, itemVM.Title ?? string.Empty, itemVM.SoundVolume);
         if (result.IsConfirmed)
         {
             using (itemVM.DeferUpdate())

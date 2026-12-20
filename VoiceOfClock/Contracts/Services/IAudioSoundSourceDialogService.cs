@@ -7,7 +7,7 @@ namespace VoiceOfClock.Contracts.Services;
 
 public interface IAudioSoundSourceDialogService
 {
-    Task<AudioSoundSourceDialogResult> ShowAsync(string dialogTitle, string filePath, TimeSpan duration, TimeSpan start, TimeSpan end, string title, double soundVolume);
+    Task<AudioSoundSourceDialogResult> ShowAsync(string filePath, TimeSpan duration, TimeSpan start, TimeSpan end, string title, double soundVolume);
 
     Task<StorageFile> ChoiceFileAsync(string dialogTitle);
 }
