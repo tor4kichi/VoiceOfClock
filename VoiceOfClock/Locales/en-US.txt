@@ -1,6 +1,6 @@
 ﻿#### Voice Reading
 
-TimeOfDayToSpeechText = It's {0}
+TimeOfDayToSpeechText = The time is {0}.
 TimeOfDayToSpeechText_Hour_Minute = {0}:{1}
 TimeOfDayToSpeechText_AMPM_Hour_Minute = {1}:{2} {0}
 Clock_AM = AM
@@ -17,7 +17,7 @@ SoundSourceType.TtsWithSSML = SSML (for advanced users)
 SoundSource_Parameter_System = Type of sound
 SoundSource_Parameter_Tts = Text to read
 SoundSource_Parameter_TtsWithSsml = SSML to read
-NotificationSound_Title = notification sound
+NotificationSound_Title = Notification sound
 AudioPreparationSettings_LeadTime_Label = Audio file pre-access time
 AudioPreparationSettings_LeadTime_Description = Read the audio file before the trigger (0–60 seconds; 0 disables pre-access).
 
@@ -43,7 +43,7 @@ PeriodOfDay = Day
 PeriodOfHour = Hour
 PeriodOfMinute = Minutes
 PeriodOfSecond = Seconds
-Elapsed = Progress
+Elapsed = Elapsed
 NotSelected = Unselected
 
 
@@ -68,9 +68,9 @@ Time_Elapsed = {0} elapsed
 PurchaceLisence = Buy full version
 PurchaseDialog_PrimaryButtonText = Buy
 PurchaseDialog_SecondaryButtonText = Don't buy
-PurchaseDialog_TitleOnInteractFromUser = The following features are unlocked in the VoiceOfClock product version
-PurchaseDialog_TitleOnRecommended = Would you like to purchase VoiceOfClock product version? The following functions will be unlocked
-PurchaseDialog_LisenceFeature_1 = The maximum number of timers that can be created "{0}" is set to "Unlimited"
+PurchaseDialog_TitleOnInteractFromUser = The following features are included in the full version of VoiceOfClock
+PurchaseDialog_TitleOnRecommended = Would you like to buy the full version of VoiceOfClock? It includes the following features
+PurchaseDialog_LisenceFeature_1 = The timer limit is increased from {0} to unlimited
 PurchaseDialog_LisenceFeature_2 = Remove pop-up prompts to purchase
 
 
@@ -93,11 +93,11 @@ SpeechRate = Speed of speech
 SpeechPitch = Pitch
 SpeechVolume = Volume
 SpeechActor = Speaker
-IsTimeSpeechWith24h = How to read time
-SpeechWith24h = 24hours
-SpeechWithAM_PM = AMPM
+IsTimeSpeechWith24h = Time format
+SpeechWith24h = 24-hour
+SpeechWithAM_PM = 12-hour (AM/PM)
 SpeechSettings_AmpmPositionByLanguage_Title = AM/PM reading position for each language
-SpeechSettings_AmpmPositionByLanguage_Description = If AM/PM is not read, please specify prefix/suffix
+SpeechSettings_AmpmPositionByLanguage_Description = If AM/PM isn't spoken, choose whether it goes before or after the time.
 AMPMPosition.NoChange = It does not change
 AMPMPosition.Prefix = Prefix
 AMPMPosition.Postfix = Postfix
@@ -173,8 +173,8 @@ AppUpdate_CheckFailed = Could not check for updates. Please try again later from
 AppUpdate_NoLongerAvailable = This update has already been applied or is no longer available.
 AppUpdate_InstallFailed = The update could not be started. Please try again later from Microsoft Store.\nDetails: {0}
 ConfirmCloseApplication_PrimaryButtonText = Close the App
-ConfirmCloseApplication_Title = Confirm timer continuation
-ConfirmCloseAppliction_Description = When you exit the app, the timer operation, notification, and reading will also stop. \nAre you sure you want to quit the app?
+ConfirmCloseApplication_Title = Confirm closing the app
+ConfirmCloseAppliction_Description = If you exit the app, timers, notifications, and speech will stop.\nAre you sure you want to close the app?
 ConfirmCloseApplication_DontShowAgain = Don't ask me again
 
 
@@ -190,7 +190,7 @@ AlarmTimer_ToastNotificationSnoozeTimeDescription = Re-notification time:
 AlarmTimer_Snooze = Reminder
 AlarmTimer_SnoozeTime = Reminder time
 AlarmTimer_SnoozeIgnore = Ignore
-AlarmTimer_SnoozeWithMinutes = {0} minutes later
+AlarmTimer_SnoozeWithMinutes = In {0} minutes
 AlarmTimer_TemporaryTitle = Alarm ({0})
 AlarmTimer_CautionWhenActive = The alarm will only ring when the app is running.
 
@@ -214,13 +214,13 @@ PeriodicTimerLabel_Placeholder = Example) Morning time signal
 PeriodicTimerEditDialog_Title = Edit timer
 PeriodicTimerAddDialog_Title = Add timer
 PeriodicTimer_TemporaryTitle = Time signal ({0})
-PeriodicTimer_CautionWhenActive = Time time signal sounds only when the app is running.
+PeriodicTimer_CautionWhenActive = Time announcements play only while the app is running.
 
 
 
 #### OneShot Timer
 
-OneShotTimer_Duration = Length
+OneShotTimer_Duration = Duration
 OneShotTimerLabel_Title = Label
 OneShotTimerLabel_Placeholder = Example) Laundry collection
 OneShotTimerEditDialog_Title = Edit timer
@@ -243,7 +243,7 @@ AudioSoundSource_Label = Label
 AudioSoundSource_AudioPlayRange_Begin = Start
 AudioSoundSource_AudioPlayRange_End = End
 AudioSoundSource_AudioPlayRange = Playback range
-AudioSoundSource_FilePath_Label = Music file path
+AudioSoundSource_FilePath_Label = Audio file path
 AudioSoundSource_SelectFile = File selection
 AudioSoundSource_TestPlayAudio = Play
 AudioSoundSource_TestPlayAudioWithRange = Play specified range

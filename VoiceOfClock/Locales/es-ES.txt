@@ -1,0 +1,239 @@
+#### Lectura de la hora
+
+TimeOfDayToSpeechText = La hora es {0}.
+TimeOfDayToSpeechText_Hour_Minute = {0}:{1}
+TimeOfDayToSpeechText_AMPM_Hour_Minute = {1}:{2} {0}
+Clock_AM = a. m.
+Clock_PM = p. m.
+
+
+#### Sonidos de notificación
+
+SoundSourceType_SelectionTitle = Tipo de voz
+SoundSourceType.System = Sonido del sistema
+SoundSourceType.Tts = Texto a voz
+SoundSourceType.TtsWithSSML = SSML (avanzado)
+SoundSource_Parameter_System = Tipo de sonido
+SoundSource_Parameter_Tts = Texto que se leerá
+SoundSource_Parameter_TtsWithSsml = SSML que se leerá
+NotificationSound_Title = Sonido de notificación
+AudioPreparationSettings_LeadTime_Label = Tiempo de preparación del archivo de audio
+AudioPreparationSettings_LeadTime_Description = Carga el archivo de audio antes de la activación (de 0 a 60 segundos; 0 desactiva la preparación previa).
+
+
+#### General
+
+Start = Iniciar
+End = Finalizar
+Save = Guardar
+Cancel = Cancelar
+Edit = Editar
+Open = Abrir
+Close = Cerrar
+Delete = Eliminar
+UnitOfMonth = Mes
+UnitOfDay = Día
+UnitOfHour = Hora
+UnitOfMinute = Minuto
+UnitOfSecond = Segundo
+PeriodOfMonth = Mes
+PeriodOfDay = Día
+PeriodOfHour = Hora
+PeriodOfMinute = Minuto
+PeriodOfSecond = Segundo
+Elapsed = Transcurrido
+NotSelected = Sin seleccionar
+
+
+#### Fecha y hora
+
+FirstDayOfWeek = Primer día de la semana
+RepeatDayOfWeek = Repetición
+Time_HoursAndMinutesAndSeconds = {2:#} h {1:#} min {0:#} s
+Time_HoursAndMinutes = {1:#} h {0:#} min
+Time_MinutesAndSeconds = {1:#} min {0:#} s
+Time_HoursAndSeconds = {1:#} h {0:#} s
+Time_Hours = {0:#} h
+Time_Minutes = {0:#} min
+Time_Seconds = {0:#} s
+Time_Elapsed = {0} transcurridos
+
+
+#### Compra de la versión completa
+
+PurchaceLisence = Comprar la versión completa
+PurchaseDialog_PrimaryButtonText = Comprar
+PurchaseDialog_SecondaryButtonText = No comprar
+PurchaseDialog_TitleOnInteractFromUser = La versión completa de VoiceOfClock incluye las siguientes funciones
+PurchaseDialog_TitleOnRecommended = ¿Quieres comprar la versión completa de VoiceOfClock? Desbloquearás las siguientes funciones
+PurchaseDialog_LisenceFeature_1 = El límite de «{0}» temporizadores se cambiará a «ilimitado»
+PurchaseDialog_LisenceFeature_2 = Se eliminarán los avisos emergentes de compra
+
+
+#### Configuración
+
+Settings = Configuración
+AboutThiApplication = Acerca de esta aplicación
+SendFeedback = Enviar comentarios
+ProjectSite = Sitio del proyecto
+Privacy-Policy = Política de privacidad
+SendReview = Escribir una reseña
+Third-Party-Library-Notice = Aviso sobre bibliotecas de terceros
+OpenWindowsClockSettings = Abrir la configuración de fecha y hora
+OpenWindowsSoundSettings = Abrir la configuración de sonido
+OpenWindowsNotificationSettings = Abrir la configuración de notificaciones
+OpenWindowsStartupSettings = Abrir la configuración de inicio
+Speech = Lectura en voz alta
+SpeechRate = Velocidad de lectura
+SpeechPitch = Tono
+SpeechVolume = Volumen
+SpeechActor = Voz
+IsTimeSpeechWith24h = Formato de hora
+SpeechWith24h = 24 horas
+SpeechWithAM_PM = AM/PM
+SpeechSettings_AmpmPositionByLanguage_Title = Posición de AM/PM según el idioma
+SpeechSettings_AmpmPositionByLanguage_Description = Si no se lee AM/PM, elige si debe ir antes o después de la hora.
+AMPMPosition.NoChange = Sin cambios
+AMPMPosition.Prefix = Antes
+AMPMPosition.Postfix = Después
+SpeechSettingsTest = Probar la voz
+TimeZoneSettingsTitle = Zona horaria
+TimeZoneSetting_Dialog_PrimaryButton_Label = Seleccionar
+TimeZoneSetting_IsMultiTimeZoneSupportEnabled_Label = Habilitar varias zonas horarias
+TimeZoneSetting_IsMultiTimeZoneSupportEnabled_Description = Las zonas horarias se mostrarán en la configuración de alarmas y en la visualización de la hora.
+TimeZoneSetting_TimeZonesExpander_Label = Zonas horarias mostradas
+TimeZoneSetting_AddButton_ButtonLabel = Añadir zona horaria
+GeneralSettings = General
+ColorTheme = Tema de la aplicación
+ElementTheme.Default = Predeterminado
+ElementTheme.Light = Claro
+ElementTheme.Dark = Oscuro
+ThemeApplyRequireRestartApp = Reinicia la aplicación para aplicar el cambio de tema.
+AllowResidentExecution = Permitir que la aplicación siga ejecutándose en segundo plano
+AllowResidentExecution_Description = Mantén la aplicación en la bandeja del sistema y continúa los temporizadores al cerrar la ventana.
+StartupTaskSetting_Title = Iniciar la aplicación al iniciar sesión en Windows
+StartupTaskSetting_Description = Administrar el inicio automático de Windows
+StartupTaskSetting_Register = Registrar
+StartupTaskSetting_Unregister = Quitar registro
+StartupTaskSetting_Checking = Comprobando el estado…
+StartupTaskSetting_StatusUnavailable = Estado no disponible
+StartupTaskDialog_Title = ¿Registrar el inicio automático?
+StartupTaskDialog_Description = Registrar VoiceOfClock para que se inicie al iniciar sesión en Windows.
+StartupTaskDialog_EnableButton = Registrar
+StartupTaskDialog_Unregister_Title = ¿Quitar el inicio automático?
+StartupTaskDialog_Unregister_Description = VoiceOfClock dejará de iniciarse al iniciar sesión en Windows.
+StartupTaskDialog_Unregistered_Title = Registro eliminado
+StartupTaskDialog_Unregistered_Message = VoiceOfClock se ha quitado del inicio de Windows.
+StartupTaskDialog_CannotUnregister_Title = No se puede quitar el registro
+StartupTaskDialog_CannotUnregister_Message = Windows administra este registro mediante una directiva; no se puede quitar desde aquí.
+StartupTaskDialog_AlreadyEnabled_Title = Ya está registrado
+StartupTaskDialog_AlreadyEnabled_Message = VoiceOfClock ya está configurado para iniciarse con Windows.
+StartupTaskDialog_Enabled_Title = Registro completado
+StartupTaskDialog_Enabled_Message = VoiceOfClock se iniciará al iniciar sesión en Windows.
+StartupTaskDialog_DisabledByUser_Title = Se requiere una configuración de Windows
+StartupTaskDialog_DisabledByUser_Message = El inicio de VoiceOfClock está deshabilitado en Windows. Actívalo en la configuración de aplicaciones de inicio.
+StartupTaskDialog_DisabledByPolicy_Title = No se puede registrar
+StartupTaskDialog_DisabledByPolicy_Message = Una directiva de Windows impide registrar VoiceOfClock para el inicio.
+StartupTaskDialog_NotEnabled_Title = No se ha registrado
+StartupTaskDialog_NotEnabled_Message = VoiceOfClock no se ha registrado para iniciarse con Windows.
+StartupTaskDialog_Failed_Title = Error de registro
+StartupTaskDialog_Failed_Message = Se produjo un error al registrar el inicio automático: {0}
+StartupTaskDialog_OpenSettings = Abrir configuración
+CalenderSettings = Configuración del calendario
+Language = Idioma
+LanguageApplyRequireRestartApp = Reinicia la aplicación para aplicar el cambio de idioma.
+
+
+#### Menú y ventana de la aplicación
+
+AlermMenuTitle = Alarmas
+OneShotTimerMenuTitle = Temporizador
+PeriodicTimerMenuTitle = Avisos de hora
+Tray_OpenAlarm = Abrir alarmas
+Tray_OpenTimer = Abrir temporizador
+Tray_OpenTimeSpeech = Abrir avisos de hora
+Tray_ExitApplication = Salir de la aplicación
+AppUpdate_ButtonToolTip = Actualizar la aplicación
+AppUpdate_CheckButton = Buscar actualizaciones
+AppUpdate_Title = Actualización de la aplicación
+AppUpdate_CheckCompletedTitle = Búsqueda completada
+AppUpdate_UpdateButton = Actualizar
+AppUpdate_ReleaseNotes = Ver notas de la versión
+AppUpdate_AvailableVersion = Está disponible la versión {0}.
+AppUpdate_ErrorTitle = Actualización no disponible
+AppUpdate_Offline = No hay conexión a Internet. Conéctate e inténtalo de nuevo.
+AppUpdate_NoUpdatesAvailable = No hay actualizaciones disponibles.
+AppUpdate_CheckFailed = No se pudieron buscar actualizaciones. Inténtalo más tarde desde Microsoft Store.\nDetalles: {0}
+AppUpdate_NoLongerAvailable = Esta actualización ya se ha instalado o ya no está disponible.
+AppUpdate_InstallFailed = No se pudo iniciar la actualización. Inténtalo más tarde desde Microsoft Store.\nDetalles: {0}
+ConfirmCloseApplication_PrimaryButtonText = Cerrar la aplicación
+ConfirmCloseApplication_Title = Confirmar la continuidad de los temporizadores
+ConfirmCloseAppliction_Description = Si sales de la aplicación, se detendrán los temporizadores, las notificaciones y la lectura en voz alta.\n¿Quieres salir de la aplicación?
+ConfirmCloseApplication_DontShowAgain = No volver a preguntar
+
+
+#### Alarmas
+
+AlarmTimerEditDialog_Title = Editar alarma
+AlarmTimerAddDialog_Title = Añadir alarma
+AlarmTimer_Label_Title = Etiqueta
+AlarmTimer_Label_Placeholder = Ejemplo: Hora de hacer ejercicio
+AlarmTimer_ToastNotificationTitle = Alarma
+AlarmTimer_ToastNotificationSnoozeTimeDescription = Tiempo hasta el próximo aviso:
+AlarmTimer_Snooze = Posponer
+AlarmTimer_SnoozeTime = Tiempo para volver a avisar
+AlarmTimer_SnoozeIgnore = Ignorar
+AlarmTimer_SnoozeWithMinutes = Dentro de {0} min
+AlarmTimer_TemporaryTitle = Alarma ({0})
+AlarmTimer_CautionWhenActive = La alarma solo sonará mientras la aplicación esté abierta.
+
+
+#### Temporizador periódico
+
+ElapsedTime_Days_Hours_Minutes_Seconds = {3} d {2:d2} h {1:d2} min {0:d2} s
+ElapsedTime_Hours_Minutes_Seconds = {2:d2} h {1:d2} min {0:d2} s
+ElapsedTime_Minutes_Seconds = {1:d2} min {0:d2} s
+ElapsedTime_Seconds = {0:d2} s
+DateTime_Month_Day_Hour_Minite = {3}/{2} {1:d2}:{0:d2}
+InstantPeriodicTimer_Start = Iniciar aviso de hora
+InstantPeriodicTimer_End = Finalizar aviso de hora
+Time_Hours_Minutes = {1:d2}:{0:d2}
+IntervalTime_PerVariableTime = Cada {0}
+ScheduledPeriodicTimer = Aviso de hora programado
+PeriodicTimerInterval_Title = Intervalo
+PeriodicTimerLabel_Title = Etiqueta
+PeriodicTimerLabel_Placeholder = Ejemplo: Aviso de la mañana
+PeriodicTimerEditDialog_Title = Editar temporizador
+PeriodicTimerAddDialog_Title = Añadir temporizador
+PeriodicTimer_TemporaryTitle = Aviso de hora ({0})
+PeriodicTimer_CautionWhenActive = Los avisos de hora solo se reproducen mientras la aplicación esté abierta.
+
+
+#### Temporizador
+
+OneShotTimer_Duration = Duración
+OneShotTimerLabel_Title = Etiqueta
+OneShotTimerLabel_Placeholder = Ejemplo: Recoger la ropa
+OneShotTimerEditDialog_Title = Editar temporizador
+OneShotTimerAddDialog_Title = Añadir temporizador
+OneShotTimer_ToastNotificationTitle = Temporizador
+OneShotTimer_TemporaryTitle = Temporizador ({0})
+OneShotTimer_CautionWhenActive = El temporizador solo sonará mientras la aplicación esté abierta.
+
+
+#### Sonidos de notificación
+
+AudioSoundSourceMenuTitle = Administrar sonidos de notificación
+AudioSoundSource_DialogTitle_New = Añadir sonido de notificación
+AudioSoundSource_DialogTitle_Edit = Editar sonido de notificación
+AudioSoundSource_AudioBeginSetToCurrentPosition = Establecer el inicio en la posición actual
+AudioSoundSource_AudioEndSetToCurrentPosition = Establecer el final en la posición actual
+SoundVolume = Volumen
+AudioSoundSource_Label = Etiqueta
+AudioSoundSource_AudioPlayRange_Begin = Inicio
+AudioSoundSource_AudioPlayRange_End = Final
+AudioSoundSource_AudioPlayRange = Intervalo de reproducción
+AudioSoundSource_FilePath_Label = Ruta del archivo de audio
+AudioSoundSource_SelectFile = Seleccionar archivo
+AudioSoundSource_TestPlayAudio = Reproducir
+AudioSoundSource_TestPlayAudioWithRange = Reproducir el intervalo seleccionado

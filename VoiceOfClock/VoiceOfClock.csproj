@@ -23,7 +23,12 @@
 
   <ItemGroup>
     <None Remove="Locales\en-US.txt" />
+    <None Remove="Locales\es-ES.txt" />
+    <None Remove="Locales\fr-FR.txt" />
+    <None Remove="Locales\de-DE.txt" />
     <None Remove="Locales\ja-JP.txt" />
+    <None Remove="Locales\ko-KR.txt" />
+    <None Remove="Locales\pt-BR.txt" />
     <None Remove="Locales\zh-CHS.txt" />
     <None Remove="Views\AlarmTimerEditDialog.xaml" />
     <None Remove="Views\AudioSoundSourceEditDialog.xaml" />
@@ -38,7 +43,12 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Locales\en-US.txt" />
+    <EmbeddedResource Include="Locales\es-ES.txt" />
+    <EmbeddedResource Include="Locales\fr-FR.txt" />
+    <EmbeddedResource Include="Locales\de-DE.txt" />
     <EmbeddedResource Include="Locales\ja-JP.txt" />
+    <EmbeddedResource Include="Locales\ko-KR.txt" />
+    <EmbeddedResource Include="Locales\pt-BR.txt" />
     <EmbeddedResource Include="Locales\zh-CHS.txt" />
   </ItemGroup>
   

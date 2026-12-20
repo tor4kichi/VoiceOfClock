@@ -1,0 +1,239 @@
+#### 시각 읽어주기
+
+TimeOfDayToSpeechText = 현재 시각은 {0}입니다.
+TimeOfDayToSpeechText_Hour_Minute = {0}시 {1}분
+TimeOfDayToSpeechText_AMPM_Hour_Minute = {0} {1}시 {2}분
+Clock_AM = 오전
+Clock_PM = 오후
+
+
+#### 알림 소리
+
+SoundSourceType_SelectionTitle = 음성 유형
+SoundSourceType.System = 시스템 소리
+SoundSourceType.Tts = 텍스트 음성 변환
+SoundSourceType.TtsWithSSML = SSML(고급 사용자용)
+SoundSource_Parameter_System = 소리 유형
+SoundSource_Parameter_Tts = 읽을 텍스트
+SoundSource_Parameter_TtsWithSsml = 읽을 SSML
+NotificationSound_Title = 알림 소리
+AudioPreparationSettings_LeadTime_Label = 오디오 파일 사전 준비 시간
+AudioPreparationSettings_LeadTime_Description = 트리거 전에 오디오 파일을 미리 읽습니다(0~60초, 0은 사전 준비 안 함).
+
+
+#### 일반
+
+Start = 시작
+End = 종료
+Save = 저장
+Cancel = 취소
+Edit = 편집
+Open = 열기
+Close = 닫기
+Delete = 삭제
+UnitOfMonth = 월
+UnitOfDay = 일
+UnitOfHour = 시간
+UnitOfMinute = 분
+UnitOfSecond = 초
+PeriodOfMonth = 월
+PeriodOfDay = 일
+PeriodOfHour = 시간
+PeriodOfMinute = 분
+PeriodOfSecond = 초
+Elapsed = 경과
+NotSelected = 선택 안 함
+
+
+#### 날짜 및 시간
+
+FirstDayOfWeek = 한 주의 시작 요일
+RepeatDayOfWeek = 반복
+Time_HoursAndMinutesAndSeconds = {2:#}시간 {1:#}분 {0:#}초
+Time_HoursAndMinutes = {1:#}시간 {0:#}분
+Time_MinutesAndSeconds = {1:#}분 {0:#}초
+Time_HoursAndSeconds = {1:#}시간 {0:#}초
+Time_Hours = {0:#}시간
+Time_Minutes = {0:#}분
+Time_Seconds = {0:#}초
+Time_Elapsed = {0} 경과
+
+
+#### 정식 버전 구매
+
+PurchaceLisence = 정식 버전 구매
+PurchaseDialog_PrimaryButtonText = 구매
+PurchaseDialog_SecondaryButtonText = 구매 안 함
+PurchaseDialog_TitleOnInteractFromUser = VoiceOfClock 정식 버전에서는 다음 기능을 사용할 수 있습니다.
+PurchaseDialog_TitleOnRecommended = VoiceOfClock 정식 버전을 구매하시겠습니까? 다음 기능을 사용할 수 있습니다.
+PurchaseDialog_LisenceFeature_1 = 만들 수 있는 타이머 수가 최대 {0}개에서 무제한으로 변경됩니다.
+PurchaseDialog_LisenceFeature_2 = 구매 안내 팝업이 표시되지 않습니다.
+
+
+#### 설정
+
+Settings = 설정
+AboutThiApplication = 앱 정보
+SendFeedback = 피드백 보내기
+ProjectSite = 프로젝트 사이트
+Privacy-Policy = 개인정보처리방침
+SendReview = 리뷰 작성
+Third-Party-Library-Notice = 타사 라이브러리 고지
+OpenWindowsClockSettings = 날짜 및 시간 설정 열기
+OpenWindowsSoundSettings = 소리 설정 열기
+OpenWindowsNotificationSettings = 알림 설정 열기
+OpenWindowsStartupSettings = 시작 설정 열기
+Speech = 음성 읽기
+SpeechRate = 말하기 속도
+SpeechPitch = 음높이
+SpeechVolume = 음량
+SpeechActor = 음성
+IsTimeSpeechWith24h = 시간 표시 방식
+SpeechWith24h = 24시간제
+SpeechWithAM_PM = 오전/오후
+SpeechSettings_AmpmPositionByLanguage_Title = 언어별 오전/오후 위치
+SpeechSettings_AmpmPositionByLanguage_Description = 오전/오후가 읽히지 않으면 시간 앞이나 뒤에 표시하도록 설정하세요.
+AMPMPosition.NoChange = 변경 안 함
+AMPMPosition.Prefix = 앞에 표시
+AMPMPosition.Postfix = 뒤에 표시
+SpeechSettingsTest = 음성 테스트
+TimeZoneSettingsTitle = 시간대
+TimeZoneSetting_Dialog_PrimaryButton_Label = 선택
+TimeZoneSetting_IsMultiTimeZoneSupportEnabled_Label = 여러 시간대 사용
+TimeZoneSetting_IsMultiTimeZoneSupportEnabled_Description = 알람 설정과 시각 표시에 시간대가 표시됩니다.
+TimeZoneSetting_TimeZonesExpander_Label = 표시할 시간대
+TimeZoneSetting_AddButton_ButtonLabel = 시간대 추가
+GeneralSettings = 일반
+ColorTheme = 앱 테마
+ElementTheme.Default = 기본값
+ElementTheme.Light = 밝게
+ElementTheme.Dark = 어둡게
+ThemeApplyRequireRestartApp = 테마를 적용하려면 앱을 다시 시작하세요.
+AllowResidentExecution = 백그라운드 실행 허용
+AllowResidentExecution_Description = 창을 닫아도 앱이 시스템 트레이에서 실행되고 타이머가 계속 작동합니다.
+StartupTaskSetting_Title = Windows 로그인 시 앱 시작
+StartupTaskSetting_Description = Windows 시작 프로그램 등록 관리
+StartupTaskSetting_Register = 등록
+StartupTaskSetting_Unregister = 등록 해제
+StartupTaskSetting_Checking = 상태 확인 중…
+StartupTaskSetting_StatusUnavailable = 상태를 사용할 수 없음
+StartupTaskDialog_Title = 시작 프로그램으로 등록할까요?
+StartupTaskDialog_Description = Windows에 로그인할 때 VoiceOfClock이 시작되도록 등록합니다.
+StartupTaskDialog_EnableButton = 등록
+StartupTaskDialog_Unregister_Title = 시작 프로그램 등록을 해제할까요?
+StartupTaskDialog_Unregister_Description = Windows에 로그인해도 VoiceOfClock이 더 이상 시작되지 않습니다.
+StartupTaskDialog_Unregistered_Title = 등록 해제됨
+StartupTaskDialog_Unregistered_Message = Windows 시작 프로그램에서 VoiceOfClock을 제거했습니다.
+StartupTaskDialog_CannotUnregister_Title = 등록을 해제할 수 없음
+StartupTaskDialog_CannotUnregister_Message = 이 시작 항목은 Windows 정책으로 관리되므로 여기서 등록을 해제할 수 없습니다.
+StartupTaskDialog_AlreadyEnabled_Title = 이미 등록됨
+StartupTaskDialog_AlreadyEnabled_Message = VoiceOfClock이 이미 Windows 시작 프로그램으로 등록되어 있습니다.
+StartupTaskDialog_Enabled_Title = 등록됨
+StartupTaskDialog_Enabled_Message = VoiceOfClock을 Windows 시작 프로그램으로 등록했습니다.
+StartupTaskDialog_DisabledByUser_Title = Windows 설정 필요
+StartupTaskDialog_DisabledByUser_Message = Windows에서 VoiceOfClock 시작이 꺼져 있습니다. 시작 앱 설정에서 켜세요.
+StartupTaskDialog_DisabledByPolicy_Title = 등록할 수 없음
+StartupTaskDialog_DisabledByPolicy_Message = Windows 정책으로 인해 VoiceOfClock을 시작 프로그램으로 등록할 수 없습니다.
+StartupTaskDialog_NotEnabled_Title = 등록되지 않음
+StartupTaskDialog_NotEnabled_Message = VoiceOfClock이 Windows 시작 프로그램으로 등록되지 않았습니다.
+StartupTaskDialog_Failed_Title = 등록 실패
+StartupTaskDialog_Failed_Message = 시작 프로그램을 등록하는 중 오류가 발생했습니다: {0}
+StartupTaskDialog_OpenSettings = 설정 열기
+CalenderSettings = 달력 설정
+Language = 언어
+LanguageApplyRequireRestartApp = 언어를 변경하려면 앱을 다시 시작하세요.
+
+
+#### 앱 메뉴 및 창
+
+AlermMenuTitle = 알람
+OneShotTimerMenuTitle = 타이머
+PeriodicTimerMenuTitle = 시각 알림
+Tray_OpenAlarm = 알람 열기
+Tray_OpenTimer = 타이머 열기
+Tray_OpenTimeSpeech = 시각 알림 열기
+Tray_ExitApplication = 앱 종료
+AppUpdate_ButtonToolTip = 앱 업데이트
+AppUpdate_CheckButton = 업데이트 확인
+AppUpdate_Title = 앱 업데이트
+AppUpdate_CheckCompletedTitle = 업데이트 확인 완료
+AppUpdate_UpdateButton = 업데이트
+AppUpdate_ReleaseNotes = 릴리스 정보 보기
+AppUpdate_AvailableVersion = 버전 {0}으로 업데이트할 수 있습니다.
+AppUpdate_ErrorTitle = 업데이트를 사용할 수 없음
+AppUpdate_Offline = 인터넷에 연결되어 있지 않습니다. 연결한 후 다시 시도하세요.
+AppUpdate_NoUpdatesAvailable = 사용 가능한 업데이트가 없습니다.
+AppUpdate_CheckFailed = 업데이트를 확인할 수 없습니다. 나중에 Microsoft Store에서 다시 시도하세요.\n세부 정보: {0}
+AppUpdate_NoLongerAvailable = 이 업데이트는 이미 적용되었거나 더 이상 사용할 수 없습니다.
+AppUpdate_InstallFailed = 업데이트를 시작할 수 없습니다. 나중에 Microsoft Store에서 다시 시도하세요.\n세부 정보: {0}
+ConfirmCloseApplication_PrimaryButtonText = 앱 닫기
+ConfirmCloseApplication_Title = 타이머 계속 실행 확인
+ConfirmCloseAppliction_Description = 앱을 종료하면 타이머, 알림 및 음성 읽기가 중지됩니다.\n앱을 종료하시겠습니까?
+ConfirmCloseApplication_DontShowAgain = 다시 묻지 않음
+
+
+#### 알람
+
+AlarmTimerEditDialog_Title = 알람 편집
+AlarmTimerAddDialog_Title = 알람 추가
+AlarmTimer_Label_Title = 레이블
+AlarmTimer_Label_Placeholder = 예: 운동 시간
+AlarmTimer_ToastNotificationTitle = 알람
+AlarmTimer_ToastNotificationSnoozeTimeDescription = 다시 알림까지 남은 시간:
+AlarmTimer_Snooze = 다시 알림
+AlarmTimer_SnoozeTime = 다시 알림 간격
+AlarmTimer_SnoozeIgnore = 무시
+AlarmTimer_SnoozeWithMinutes = {0}분 후
+AlarmTimer_TemporaryTitle = 알람({0})
+AlarmTimer_CautionWhenActive = 앱이 실행 중일 때만 알람이 울립니다.
+
+
+#### 주기 타이머
+
+ElapsedTime_Days_Hours_Minutes_Seconds = {3}일 {2:d2}시간 {1:d2}분 {0:d2}초
+ElapsedTime_Hours_Minutes_Seconds = {2:d2}시간 {1:d2}분 {0:d2}초
+ElapsedTime_Minutes_Seconds = {1:d2}분 {0:d2}초
+ElapsedTime_Seconds = {0:d2}초
+DateTime_Month_Day_Hour_Minite = {3}/{2} {1:d2}:{0:d2}
+InstantPeriodicTimer_Start = 시각 알림 시작
+InstantPeriodicTimer_End = 시각 알림 종료
+Time_Hours_Minutes = {1:d2}:{0:d2}
+IntervalTime_PerVariableTime = {0}마다
+ScheduledPeriodicTimer = 예약된 시각 알림
+PeriodicTimerInterval_Title = 간격
+PeriodicTimerLabel_Title = 레이블
+PeriodicTimerLabel_Placeholder = 예: 아침 시각 알림
+PeriodicTimerEditDialog_Title = 타이머 편집
+PeriodicTimerAddDialog_Title = 타이머 추가
+PeriodicTimer_TemporaryTitle = 시각 알림({0})
+PeriodicTimer_CautionWhenActive = 앱이 실행 중일 때만 시각 알림이 재생됩니다.
+
+
+#### 타이머
+
+OneShotTimer_Duration = 시간
+OneShotTimerLabel_Title = 레이블
+OneShotTimerLabel_Placeholder = 예: 세탁물 수거
+OneShotTimerEditDialog_Title = 타이머 편집
+OneShotTimerAddDialog_Title = 타이머 추가
+OneShotTimer_ToastNotificationTitle = 타이머
+OneShotTimer_TemporaryTitle = 타이머({0})
+OneShotTimer_CautionWhenActive = 앱이 실행 중일 때만 타이머가 울립니다.
+
+
+#### 알림 소리
+
+AudioSoundSourceMenuTitle = 알림 소리 관리
+AudioSoundSource_DialogTitle_New = 알림 소리 추가
+AudioSoundSource_DialogTitle_Edit = 알림 소리 편집
+AudioSoundSource_AudioBeginSetToCurrentPosition = 시작을 현재 위치로 설정
+AudioSoundSource_AudioEndSetToCurrentPosition = 끝을 현재 위치로 설정
+SoundVolume = 음량
+AudioSoundSource_Label = 레이블
+AudioSoundSource_AudioPlayRange_Begin = 시작
+AudioSoundSource_AudioPlayRange_End = 끝
+AudioSoundSource_AudioPlayRange = 재생 구간
+AudioSoundSource_FilePath_Label = 오디오 파일 경로
+AudioSoundSource_SelectFile = 파일 선택
+AudioSoundSource_TestPlayAudio = 재생
+AudioSoundSource_TestPlayAudioWithRange = 선택한 구간 재생

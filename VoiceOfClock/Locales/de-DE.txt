@@ -1,0 +1,239 @@
+#### Uhrzeitansage
+
+TimeOfDayToSpeechText = Es ist {0}.
+TimeOfDayToSpeechText_Hour_Minute = {0}:{1}
+TimeOfDayToSpeechText_AMPM_Hour_Minute = {1}:{2} {0}
+Clock_AM = vorm.
+Clock_PM = nachm.
+
+
+#### Benachrichtigungstöne
+
+SoundSourceType_SelectionTitle = Sprachtyp
+SoundSourceType.System = Systemklang
+SoundSourceType.Tts = Text vorlesen
+SoundSourceType.TtsWithSSML = SSML (für Fortgeschrittene)
+SoundSource_Parameter_System = Klangtyp
+SoundSource_Parameter_Tts = Vorzulesender Text
+SoundSource_Parameter_TtsWithSsml = Vorzulesendes SSML
+NotificationSound_Title = Benachrichtigungston
+AudioPreparationSettings_LeadTime_Label = Vorlaufzeit für Audiodateien
+AudioPreparationSettings_LeadTime_Description = Lädt die Audiodatei vor dem Auslösen (0–60 Sekunden; bei 0 wird das Vorladen deaktiviert).
+
+
+#### Allgemein
+
+Start = Starten
+End = Beenden
+Save = Speichern
+Cancel = Abbrechen
+Edit = Bearbeiten
+Open = Öffnen
+Close = Schließen
+Delete = Löschen
+UnitOfMonth = Monat
+UnitOfDay = Tag
+UnitOfHour = Stunde
+UnitOfMinute = Minute
+UnitOfSecond = Sekunde
+PeriodOfMonth = Monat
+PeriodOfDay = Tag
+PeriodOfHour = Stunde
+PeriodOfMinute = Minute
+PeriodOfSecond = Sekunde
+Elapsed = Vergangen
+NotSelected = Nicht ausgewählt
+
+
+#### Datum und Uhrzeit
+
+FirstDayOfWeek = Erster Wochentag
+RepeatDayOfWeek = Wiederholung
+Time_HoursAndMinutesAndSeconds = {2:#} Std. {1:#} Min. {0:#} Sek.
+Time_HoursAndMinutes = {1:#} Std. {0:#} Min.
+Time_MinutesAndSeconds = {1:#} Min. {0:#} Sek.
+Time_HoursAndSeconds = {1:#} Std. {0:#} Sek.
+Time_Hours = {0:#} Std.
+Time_Minutes = {0:#} Min.
+Time_Seconds = {0:#} Sek.
+Time_Elapsed = {0} vergangen
+
+
+#### Vollversion kaufen
+
+PurchaceLisence = Vollversion kaufen
+PurchaseDialog_PrimaryButtonText = Kaufen
+PurchaseDialog_SecondaryButtonText = Nicht kaufen
+PurchaseDialog_TitleOnInteractFromUser = Die Vollversion von VoiceOfClock bietet folgende Funktionen
+PurchaseDialog_TitleOnRecommended = Möchten Sie die Vollversion von VoiceOfClock kaufen? Damit werden folgende Funktionen freigeschaltet
+PurchaseDialog_LisenceFeature_1 = Die maximale Anzahl von „{0}“-Timern wird auf „Unbegrenzt“ gesetzt
+PurchaseDialog_LisenceFeature_2 = Kaufhinweise werden nicht mehr als Pop-up angezeigt
+
+
+#### Einstellungen
+
+Settings = Einstellungen
+AboutThiApplication = Info zu dieser App
+SendFeedback = Feedback senden
+ProjectSite = Projektwebsite
+Privacy-Policy = Datenschutzerklärung
+SendReview = Bewertung schreiben
+Third-Party-Library-Notice = Hinweise zu Drittanbieterbibliotheken
+OpenWindowsClockSettings = Datums- und Uhrzeiteinstellungen öffnen
+OpenWindowsSoundSettings = Soundeinstellungen öffnen
+OpenWindowsNotificationSettings = Benachrichtigungseinstellungen öffnen
+OpenWindowsStartupSettings = Starteinstellungen öffnen
+Speech = Vorlesen
+SpeechRate = Sprechgeschwindigkeit
+SpeechPitch = Tonhöhe
+SpeechVolume = Lautstärke
+SpeechActor = Stimme
+IsTimeSpeechWith24h = Zeitformat
+SpeechWith24h = 24-Stunden-Format
+SpeechWithAM_PM = AM/PM
+SpeechSettings_AmpmPositionByLanguage_Title = Position von AM/PM je nach Sprache
+SpeechSettings_AmpmPositionByLanguage_Description = Wenn AM/PM nicht vorgelesen wird, legen Sie fest, ob es vor oder nach der Uhrzeit stehen soll.
+AMPMPosition.NoChange = Nicht ändern
+AMPMPosition.Prefix = Voranstellen
+AMPMPosition.Postfix = Anfügen
+SpeechSettingsTest = Sprachausgabe testen
+TimeZoneSettingsTitle = Zeitzone
+TimeZoneSetting_Dialog_PrimaryButton_Label = Auswählen
+TimeZoneSetting_IsMultiTimeZoneSupportEnabled_Label = Mehrere Zeitzonen aktivieren
+TimeZoneSetting_IsMultiTimeZoneSupportEnabled_Description = Zeitzonen werden in den Alarmeinstellungen und bei der Uhrzeitanzeige eingeblendet.
+TimeZoneSetting_TimeZonesExpander_Label = Angezeigte Zeitzonen
+TimeZoneSetting_AddButton_ButtonLabel = Zeitzone hinzufügen
+GeneralSettings = Allgemein
+ColorTheme = App-Design
+ElementTheme.Default = Standard
+ElementTheme.Light = Hell
+ElementTheme.Dark = Dunkel
+ThemeApplyRequireRestartApp = Starten Sie die App neu, um die Designänderung zu übernehmen.
+AllowResidentExecution = Ausführung im Hintergrund zulassen
+AllowResidentExecution_Description = Die App bleibt im Infobereich geöffnet und Timer laufen weiter, wenn das Fenster geschlossen wird.
+StartupTaskSetting_Title = App bei der Windows-Anmeldung starten
+StartupTaskSetting_Description = Windows-Autostart verwalten
+StartupTaskSetting_Register = Registrieren
+StartupTaskSetting_Unregister = Registrierung entfernen
+StartupTaskSetting_Checking = Status wird überprüft…
+StartupTaskSetting_StatusUnavailable = Status nicht verfügbar
+StartupTaskDialog_Title = Autostart registrieren?
+StartupTaskDialog_Description = VoiceOfClock so registrieren, dass die App bei der Windows-Anmeldung gestartet wird.
+StartupTaskDialog_EnableButton = Registrieren
+StartupTaskDialog_Unregister_Title = Autostart-Registrierung entfernen?
+StartupTaskDialog_Unregister_Description = VoiceOfClock wird bei der Windows-Anmeldung nicht mehr gestartet.
+StartupTaskDialog_Unregistered_Title = Registrierung entfernt
+StartupTaskDialog_Unregistered_Message = VoiceOfClock wurde aus dem Windows-Autostart entfernt.
+StartupTaskDialog_CannotUnregister_Title = Registrierung kann nicht entfernt werden
+StartupTaskDialog_CannotUnregister_Message = Dieser Autostarteintrag wird durch eine Windows-Richtlinie verwaltet und kann hier nicht entfernt werden.
+StartupTaskDialog_AlreadyEnabled_Title = Bereits registriert
+StartupTaskDialog_AlreadyEnabled_Message = VoiceOfClock ist bereits für den Windows-Autostart registriert.
+StartupTaskDialog_Enabled_Title = Registriert
+StartupTaskDialog_Enabled_Message = VoiceOfClock wurde für den Windows-Autostart registriert.
+StartupTaskDialog_DisabledByUser_Title = Windows-Einstellung erforderlich
+StartupTaskDialog_DisabledByUser_Message = Der Autostart von VoiceOfClock ist in Windows deaktiviert. Aktivieren Sie ihn in den Einstellungen für Autostart-Apps.
+StartupTaskDialog_DisabledByPolicy_Title = Registrierung nicht möglich
+StartupTaskDialog_DisabledByPolicy_Message = Eine Windows-Richtlinie verhindert, dass VoiceOfClock für den Autostart registriert wird.
+StartupTaskDialog_NotEnabled_Title = Nicht registriert
+StartupTaskDialog_NotEnabled_Message = VoiceOfClock wurde nicht für den Windows-Autostart registriert.
+StartupTaskDialog_Failed_Title = Registrierung fehlgeschlagen
+StartupTaskDialog_Failed_Message = Beim Registrieren für den Autostart ist ein Fehler aufgetreten: {0}
+StartupTaskDialog_OpenSettings = Einstellungen öffnen
+CalenderSettings = Kalendereinstellungen
+Language = Sprache
+LanguageApplyRequireRestartApp = Starten Sie die App neu, um die Sprachänderung zu übernehmen.
+
+
+#### App-Menü und Fenster
+
+AlermMenuTitle = Wecker
+OneShotTimerMenuTitle = Timer
+PeriodicTimerMenuTitle = Uhrzeitansagen
+Tray_OpenAlarm = Wecker öffnen
+Tray_OpenTimer = Timer öffnen
+Tray_OpenTimeSpeech = Uhrzeitansagen öffnen
+Tray_ExitApplication = App beenden
+AppUpdate_ButtonToolTip = App aktualisieren
+AppUpdate_CheckButton = Nach Updates suchen
+AppUpdate_Title = App-Update
+AppUpdate_CheckCompletedTitle = Suche abgeschlossen
+AppUpdate_UpdateButton = Aktualisieren
+AppUpdate_ReleaseNotes = Versionshinweise anzeigen
+AppUpdate_AvailableVersion = Version {0} ist verfügbar.
+AppUpdate_ErrorTitle = Update nicht verfügbar
+AppUpdate_Offline = Keine Internetverbindung. Stellen Sie eine Verbindung her und versuchen Sie es erneut.
+AppUpdate_NoUpdatesAvailable = Es sind keine Updates verfügbar.
+AppUpdate_CheckFailed = Updates konnten nicht gesucht werden. Versuchen Sie es später erneut im Microsoft Store.\nDetails: {0}
+AppUpdate_NoLongerAvailable = Dieses Update wurde bereits installiert oder ist nicht mehr verfügbar.
+AppUpdate_InstallFailed = Das Update konnte nicht gestartet werden. Versuchen Sie es später erneut im Microsoft Store.\nDetails: {0}
+ConfirmCloseApplication_PrimaryButtonText = App schließen
+ConfirmCloseApplication_Title = Timer-Fortsetzung bestätigen
+ConfirmCloseAppliction_Description = Wenn Sie die App beenden, werden Timer, Benachrichtigungen und Sprachausgabe ebenfalls beendet.\nMöchten Sie die App wirklich schließen?
+ConfirmCloseApplication_DontShowAgain = Nicht erneut fragen
+
+
+#### Wecker
+
+AlarmTimerEditDialog_Title = Wecker bearbeiten
+AlarmTimerAddDialog_Title = Wecker hinzufügen
+AlarmTimer_Label_Title = Bezeichnung
+AlarmTimer_Label_Placeholder = Beispiel: Zeit für Bewegung
+AlarmTimer_ToastNotificationTitle = Wecker
+AlarmTimer_ToastNotificationSnoozeTimeDescription = Zeit bis zur nächsten Erinnerung:
+AlarmTimer_Snooze = Schlummern
+AlarmTimer_SnoozeTime = Erinnerungsintervall
+AlarmTimer_SnoozeIgnore = Ignorieren
+AlarmTimer_SnoozeWithMinutes = In {0} Min.
+AlarmTimer_TemporaryTitle = Wecker ({0})
+AlarmTimer_CautionWhenActive = Der Wecker klingelt nur, wenn die App ausgeführt wird.
+
+
+#### Wiederholungstimer
+
+ElapsedTime_Days_Hours_Minutes_Seconds = {3} T. {2:d2} Std. {1:d2} Min. {0:d2} Sek.
+ElapsedTime_Hours_Minutes_Seconds = {2:d2} Std. {1:d2} Min. {0:d2} Sek.
+ElapsedTime_Minutes_Seconds = {1:d2} Min. {0:d2} Sek.
+ElapsedTime_Seconds = {0:d2} Sek.
+DateTime_Month_Day_Hour_Minite = {3}/{2} {1:d2}:{0:d2}
+InstantPeriodicTimer_Start = Uhrzeitansage starten
+InstantPeriodicTimer_End = Uhrzeitansage beenden
+Time_Hours_Minutes = {1:d2}:{0:d2}
+IntervalTime_PerVariableTime = Alle {0}
+ScheduledPeriodicTimer = Geplante Uhrzeitansage
+PeriodicTimerInterval_Title = Intervall
+PeriodicTimerLabel_Title = Bezeichnung
+PeriodicTimerLabel_Placeholder = Beispiel: Ansage am Morgen
+PeriodicTimerEditDialog_Title = Timer bearbeiten
+PeriodicTimerAddDialog_Title = Timer hinzufügen
+PeriodicTimer_TemporaryTitle = Uhrzeitansage ({0})
+PeriodicTimer_CautionWhenActive = Uhrzeitansagen werden nur wiedergegeben, wenn die App ausgeführt wird.
+
+
+#### Timer
+
+OneShotTimer_Duration = Dauer
+OneShotTimerLabel_Title = Bezeichnung
+OneShotTimerLabel_Placeholder = Beispiel: Wäsche abholen
+OneShotTimerEditDialog_Title = Timer bearbeiten
+OneShotTimerAddDialog_Title = Timer hinzufügen
+OneShotTimer_ToastNotificationTitle = Timer
+OneShotTimer_TemporaryTitle = Timer ({0})
+OneShotTimer_CautionWhenActive = Der Timer klingelt nur, wenn die App ausgeführt wird.
+
+
+#### Benachrichtigungstöne
+
+AudioSoundSourceMenuTitle = Benachrichtigungstöne verwalten
+AudioSoundSource_DialogTitle_New = Benachrichtigungston hinzufügen
+AudioSoundSource_DialogTitle_Edit = Benachrichtigungston bearbeiten
+AudioSoundSource_AudioBeginSetToCurrentPosition = Anfang auf aktuelle Position setzen
+AudioSoundSource_AudioEndSetToCurrentPosition = Ende auf aktuelle Position setzen
+SoundVolume = Lautstärke
+AudioSoundSource_Label = Bezeichnung
+AudioSoundSource_AudioPlayRange_Begin = Anfang
+AudioSoundSource_AudioPlayRange_End = Ende
+AudioSoundSource_AudioPlayRange = Wiedergabebereich
+AudioSoundSource_FilePath_Label = Pfad der Audiodatei
+AudioSoundSource_SelectFile = Datei auswählen
+AudioSoundSource_TestPlayAudio = Wiedergeben
+AudioSoundSource_TestPlayAudioWithRange = Ausgewählten Bereich wiedergeben
