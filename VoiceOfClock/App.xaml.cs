@@ -125,6 +125,7 @@ public partial class App : Application
 
         // Services
         container.Register<IStoreLisenceService, StoreLisenceService >(reuse: new SingletonReuse());
+        container.Register<IStoreAppUpdateService, StoreAppUpdateService>(reuse: new SingletonReuse());
         container.Register<ISoundContentPlayerService, SoundContentPlayerService>(reuse: new SingletonReuse());
         container.Register<ISingleTimeTrigger, DispatcherQueueTimerTimeTrigger>(reuse: new SingletonReuse());
         container.Register<ILocalizationService, LocalizationService>();
@@ -394,6 +395,16 @@ public partial class App : Application
         var hWnd = WinRT.Interop.WindowNative.GetWindowHandle(_window);
         WinRT.Interop.InitializeWithWindow.Initialize(target, hWnd);        
     }    
+
+    public Task CheckForStoreUpdatesAsync(bool showResult)
+    {
+        if (_window is null)
+        {
+            throw new InvalidOperationException("The main window has not been created.");
+        }
+
+        return _window.CheckForStoreUpdateAsync(showResult);
+    }
 
     public void InitializeDialog(ContentDialog dialog)
     {        

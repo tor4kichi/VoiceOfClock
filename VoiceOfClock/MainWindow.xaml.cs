@@ -21,11 +21,14 @@ using System.IO;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
 using VoiceOfClock.Core.Contracts.Models;
 using VoiceOfClock.Core.Models;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
+using Windows.Networking.Connectivity;
+using Windows.Services.Store;
 using WinRT;
 
 // To learn more about WinUI, the WinUI project structure,
@@ -39,13 +42,19 @@ namespace VoiceOfClock;
 public sealed partial class MainWindow : Window
 {
     public IStoreLisenceService StoreLisenceService { get; }
+    private readonly ApplicationSettings _applicationSettings;
+    private readonly IStoreAppUpdateService _storeAppUpdateService;
+    private StoreAppUpdateInfo? _availableStoreUpdate;
+    private bool _confirmingStoreUpdate;
+    private bool _checkingForStoreUpdate;
     private bool _closingConfirmed;
     private bool _confirmingClose;
 
     public MainWindow()
     {
         this.InitializeComponent();        
-        (this.Content as FrameworkElement)!.RequestedTheme = Ioc.Default.GetRequiredService<ApplicationSettings>().Theme switch 
+        _applicationSettings = Ioc.Default.GetRequiredService<ApplicationSettings>();
+        (this.Content as FrameworkElement)!.RequestedTheme = _applicationSettings.Theme switch
         {
             Core.Models.ApplicationTheme.Default => ElementTheme.Default,
             Core.Models.ApplicationTheme.Dark => ElementTheme.Dark,
@@ -68,6 +77,7 @@ public sealed partial class MainWindow : Window
         }
 
         StoreLisenceService = Ioc.Default.GetRequiredService<IStoreLisenceService>();
+        _storeAppUpdateService = Ioc.Default.GetRequiredService<IStoreAppUpdateService>();
         if (PurchaseItemsConstants.IsTrialLimitationEnabled)
         {
             StoreLisenceService.IsTrial.Throttle(TimeSpan.FromSeconds(1)).Subscribe(x =>
@@ -84,8 +94,28 @@ public sealed partial class MainWindow : Window
         }
 
         _ = StoreLisenceService.EnsureInitializeAsync();
+        _ = CheckForStoreUpdateAsync(showResult: false);
 
+        Activated += MainWindow_Activated;
         AppWindow.Closing += AppWindow_Closing;
+    }
+
+    private async void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
+    {
+        if (args.WindowActivationState == WindowActivationState.Deactivated)
+        {
+            return;
+        }
+
+        var nowUtc = DateTimeOffset.UtcNow;
+        var minimumNextCheckTicks = nowUtc.UtcDateTime.Ticks - TimeSpan.FromDays(1).Ticks;
+        var lastCheckTicks = _applicationSettings.LastStoreAppUpdateCheckUtcTicks;
+        if (lastCheckTicks > minimumNextCheckTicks)
+        {
+            return;
+        }
+
+        await CheckForStoreUpdateAsync(showResult: false);
     }
 
     private void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
@@ -226,6 +256,123 @@ public sealed partial class MainWindow : Window
     private void MenuFlyoutItem_ExitApplication_Click(object sender, RoutedEventArgs e)
     {
         RequestExit();
+    }
+
+    public async Task CheckForStoreUpdateAsync(bool showResult)
+    {
+        if (_checkingForStoreUpdate)
+        {
+            return;
+        }
+
+        _checkingForStoreUpdate = true;
+        try
+        {
+            if (NetworkInformation.GetInternetConnectionProfile()?.GetNetworkConnectivityLevel() != NetworkConnectivityLevel.InternetAccess)
+            {
+                System.Diagnostics.Trace.TraceInformation("Skipped Microsoft Store update check because internet access is unavailable.");
+                if (showResult)
+                {
+                    await ShowStoreUpdateResultAsync(
+                        "AppUpdate_ErrorTitle".Translate(),
+                        "AppUpdate_Offline".Translate());
+                }
+                return;
+            }
+
+            _availableStoreUpdate = await _storeAppUpdateService.CheckForUpdateAsync();
+            _applicationSettings.LastStoreAppUpdateCheckUtcTicks = DateTimeOffset.UtcNow.UtcDateTime.Ticks;
+            Button_StoreUpdate.Visibility = _availableStoreUpdate is null ? Visibility.Collapsed : Visibility.Visible;
+            if (showResult && _availableStoreUpdate is null)
+            {
+                await ShowStoreUpdateResultAsync(
+                    "AppUpdate_CheckCompletedTitle".Translate(),
+                    "AppUpdate_NoUpdatesAvailable".Translate());
+            }
+        }
+        catch (Exception exception)
+        {
+            System.Diagnostics.Trace.TraceError("Failed to check for Microsoft Store app updates: {0}", exception);
+            if (showResult)
+            {
+                await ShowStoreUpdateResultAsync(
+                    "AppUpdate_ErrorTitle".Translate(),
+                    "AppUpdate_CheckFailed".Translate(exception.Message));
+            }
+        }
+        finally
+        {
+            _checkingForStoreUpdate = false;
+        }
+    }
+
+    private async void Button_StoreUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_confirmingStoreUpdate || _availableStoreUpdate is null)
+        {
+            return;
+        }
+
+        _confirmingStoreUpdate = true;
+        try
+        {
+            TextBlock_StoreUpdateVersion.Text = "AppUpdate_AvailableVersion".Translate(_availableStoreUpdate.Version);
+            App.Current.InitializeDialog(ContentDialog_ConfirmStoreUpdate);
+            if (await ContentDialog_ConfirmStoreUpdate.ShowAsync() != ContentDialogResult.Primary)
+            {
+                return;
+            }
+
+            Button_StoreUpdate.IsEnabled = false;
+            try
+            {
+                var result = await _storeAppUpdateService.InstallUpdateAsync();
+                if (result is null)
+                {
+                    await CheckForStoreUpdateAsync(showResult: false);
+                    if (_availableStoreUpdate is null)
+                    {
+                        await ShowStoreUpdateResultAsync(
+                            "AppUpdate_ErrorTitle".Translate(),
+                            "AppUpdate_NoLongerAvailable".Translate());
+                    }
+                }
+                else if (result == StorePackageUpdateState.Completed)
+                {
+                    _availableStoreUpdate = null;
+                    Button_StoreUpdate.Visibility = Visibility.Collapsed;
+                }
+                else if (result != StorePackageUpdateState.Canceled)
+                {
+                    await ShowStoreUpdateResultAsync(
+                        "AppUpdate_ErrorTitle".Translate(),
+                        "AppUpdate_InstallFailed".Translate(result.ToString()));
+                }
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Trace.TraceError("Failed to install Microsoft Store app update: {0}", exception);
+                await ShowStoreUpdateResultAsync(
+                    "AppUpdate_ErrorTitle".Translate(),
+                    "AppUpdate_InstallFailed".Translate(exception.Message));
+            }
+            finally
+            {
+                Button_StoreUpdate.IsEnabled = true;
+            }
+        }
+        finally
+        {
+            _confirmingStoreUpdate = false;
+        }
+    }
+
+    private async Task ShowStoreUpdateResultAsync(string title, string message)
+    {
+        ContentDialog_StoreUpdateError.Title = title;
+        TextBlock_StoreUpdateError.Text = message;
+        App.Current.InitializeDialog(ContentDialog_StoreUpdateError);
+        await ContentDialog_StoreUpdateError.ShowAsync();
     }
 
     private async void NVI_PurchaceLisence_Tapped(object sender, TappedRoutedEventArgs e)

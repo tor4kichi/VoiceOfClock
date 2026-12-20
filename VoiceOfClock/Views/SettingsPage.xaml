@@ -235,9 +235,14 @@
                       >
             <StackPanel>
               <TextBlock Text="{i18n:Localize Key=AboutThiApplication}" />
-              <TextBlock IsTextSelectionEnabled="True">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock IsTextSelectionEnabled="True" VerticalAlignment="Center">
                   <Run Text="{x:Bind _vm.AppName}" /> <Run Text="{x:Bind _vm.AppVersion}" />
-              </TextBlock>
+                </TextBlock>
+                <Button Content="{i18n:Localize Key=AppUpdate_CheckButton}"
+                        Click="Button_CheckForUpdates_Click"
+                        Padding="8,4" />
+              </StackPanel>
             </StackPanel>
 
             <HyperlinkButton Content="{i18n:Localize Key=SendReview}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-windows-store://review/?ProductId=9P44GTTGB3Q6" />

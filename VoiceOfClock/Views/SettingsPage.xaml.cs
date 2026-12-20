@@ -48,6 +48,20 @@ public sealed partial class SettingsPage : Page
         base.OnNavigatingFrom(e);
     }
 
+    private async void Button_CheckForUpdates_Click(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        button.IsEnabled = false;
+        try
+        {
+            await App.Current.CheckForStoreUpdatesAsync(showResult: true);
+        }
+        finally
+        {
+            button.IsEnabled = true;
+        }
+    }
+
     [RelayCommand]
     Task OpenUri(string uri)
     {

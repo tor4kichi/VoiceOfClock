@@ -113,6 +113,20 @@
         </SymbolIcon>
       </Button>
 
+      <Button x:Name="Button_StoreUpdate"
+              tkControls:DockPanel.Dock="Right"
+              Click="Button_StoreUpdate_Click"
+              Height="32"
+              Width="40"
+              Margin="0 0 140 0"
+              Padding="0"
+              Visibility="Collapsed"
+              Style="{ThemeResource AccentButtonStyle}"
+              ToolTipService.ToolTip="{i18n:Localize Key=AppUpdate_ButtonToolTip}"
+              AutomationProperties.Name="{i18n:Localize Key=AppUpdate_ButtonToolTip}">
+        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE72C;" />
+      </Button>
+
       <Grid x:Name="AppTitleBarDraggableArea">
         <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Left"
@@ -137,6 +151,27 @@
       </Grid>
 
     </tkControls:DockPanel>
+
+    <ContentDialog x:Name="ContentDialog_ConfirmStoreUpdate"
+                   Title="{i18n:Localize Key=AppUpdate_Title}"
+                   PrimaryButtonText="{i18n:Localize Key=AppUpdate_UpdateButton}"
+                   SecondaryButtonText="{i18n:Localize Key=Cancel}"
+                   DefaultButton="Primary"
+                   x:Load="True">
+      <StackPanel Spacing="8">
+        <TextBlock x:Name="TextBlock_StoreUpdateVersion" TextWrapping="Wrap" />
+        <HyperlinkButton Content="{i18n:Localize Key=AppUpdate_ReleaseNotes}"
+                         NavigateUri="https://tor4kichi.github.io/VoiClo/updates" />
+      </StackPanel>
+    </ContentDialog>
+
+    <ContentDialog x:Name="ContentDialog_StoreUpdateError"
+                   Title="{i18n:Localize Key=AppUpdate_Title}"
+                   PrimaryButtonText="{i18n:Localize Key=Close}"
+                   DefaultButton="Primary"
+                   x:Load="True">
+      <TextBlock x:Name="TextBlock_StoreUpdateError" TextWrapping="Wrap" />
+    </ContentDialog>
 
     <ContentDialog x:Name="ContentDialog_ConfirmClosing"
                    PrimaryButtonText="{i18n:Localize Key=ConfirmCloseApplication_PrimaryButtonText}"

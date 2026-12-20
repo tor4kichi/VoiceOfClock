@@ -24,6 +24,7 @@ public sealed class ApplicationSettings : SettingsBase
         _dontShowWindowCloseConfirmDialog = Read(false, nameof(DontShowWindowCloseConfirmDialog));
         _allowResidentExecution = Read(false, nameof(AllowResidentExecution));
         _hasShownStartupTaskPrompt = Read(false, nameof(HasShownStartupTaskPrompt));
+        _lastStoreAppUpdateCheckUtcTicks = Read(0L, nameof(LastStoreAppUpdateCheckUtcTicks));
     }
 
     private ApplicationTheme _themeName;
@@ -68,6 +69,13 @@ public sealed class ApplicationSettings : SettingsBase
     {
         get => _hasShownStartupTaskPrompt;
         set => SetProperty(ref _hasShownStartupTaskPrompt, value);
+    }
+
+    private long _lastStoreAppUpdateCheckUtcTicks;
+    public long LastStoreAppUpdateCheckUtcTicks
+    {
+        get => _lastStoreAppUpdateCheckUtcTicks;
+        set => SetProperty(ref _lastStoreAppUpdateCheckUtcTicks, value);
     }
 
 }
