@@ -18,6 +18,8 @@ SoundSource_Parameter_System = 声音类型
 SoundSource_Parameter_Tts = 要阅读的文本
 SoundSource_Parameter_TtsWithSsml = SSML 读取
 NotificationSound_Title = 通知声音
+AudioPreparationSettings_LeadTime_Label = 音频文件预访问时间
+AudioPreparationSettings_LeadTime_Description = 在触发前读取音频文件（0–60 秒；0 表示禁用预访问）。
 
 
 

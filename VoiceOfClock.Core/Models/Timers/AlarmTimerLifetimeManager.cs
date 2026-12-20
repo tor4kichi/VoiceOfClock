@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -25,6 +26,7 @@ public sealed partial class AlarmTimerLifetimeManager
     private readonly ILocalizationService _localizationService;
     private readonly ISoundContentPlayerService _soundContentPlayerService;
     private readonly ITimeTriggerService _timeTriggerService;
+    private readonly TimerSettings _timerSettings;
     private readonly IToastNotificationService _toastNotificationService;
     private readonly AlarmTimerRepository _alarmTimerRepository;
 
@@ -35,6 +37,7 @@ public sealed partial class AlarmTimerLifetimeManager
         , ILocalizationService localizationService
         , ISoundContentPlayerService soundContentPlayerService       
         , ITimeTriggerService timeTriggerService
+        , TimerSettings timerSettings
         , IToastNotificationService toastNotificationService
         , AlarmTimerRepository alarmTimerRepository
         )
@@ -43,10 +46,13 @@ public sealed partial class AlarmTimerLifetimeManager
         _localizationService = localizationService;
         _soundContentPlayerService = soundContentPlayerService;
         _timeTriggerService = timeTriggerService;
+        _timerSettings = timerSettings;
         _toastNotificationService = toastNotificationService;
         _alarmTimerRepository = alarmTimerRepository;
 
         _timeTriggerService.TimeTriggered += OnTimeTriggered;
+        _timeTriggerService.TimePreparing += OnTimePreparing;
+        _timerSettings.PropertyChanged += OnTimerSettingsPropertyChanged;
     }
 
     void IRecipient<ToastNotificationActivatedMessage>.Receive(ToastNotificationActivatedMessage message)
@@ -78,9 +84,22 @@ public sealed partial class AlarmTimerLifetimeManager
         else if (args.ContainsKey(TimersToastNotificationConstants.ArgumentKey_SnoozeAgain))
         {
             TimeSpan snooze = TimeSpan.Parse((string)props[TimersToastNotificationConstants.PropsKey_SnoozeTimeComboBox_Id]);
-            _timeTriggerService.SetTimeTrigger(timer.Id, DateTime.Now + snooze, TimeTriggerGroupId);
+            SetAlarmTimeTrigger(timer, DateTime.Now + snooze);
             e.IsHandled = true;
             return;
+        }
+    }
+
+    private void OnTimerSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(TimerSettings.AudioFilePreparationLeadSeconds)) { return; }
+
+        foreach (var timer in GetAlarmTimers())
+        {
+            if (_timeTriggerService.GetTimeTrigger(timer.Id) is { } triggerTime)
+            {
+                SetAlarmTimeTrigger(timer, triggerTime);
+            }
         }
     }
 
@@ -103,6 +122,23 @@ public sealed partial class AlarmTimerLifetimeManager
         }
 
         PlayTimerSound(timer);
+    }
+
+    private async void OnTimePreparing(object? sender, TimeTriggeredEventArgs e)
+    {
+        if (e.GroupId != TimeTriggerGroupId) { return; }
+
+        var timer = _alarmTimerRepository.FindById(e.Id);
+        if (timer is null || timer.SoundSourceType != SoundSourceType.AudioFile) { return; }
+
+        try
+        {
+            await _soundContentPlayerService.PrepareSoundContentAsync(timer.SoundSourceType, timer.SoundContent);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Failed to prepare alarm audio for {timer.Id}: {ex}");
+        }
     }
 
 
@@ -193,7 +229,7 @@ public sealed partial class AlarmTimerLifetimeManager
         if (timer.IsEnabled && timer.EnabledDayOfWeeks.Any())
         {
             var nextAlarmTime = CulcNextTime(timer);
-            _timeTriggerService.SetTimeTrigger(timer.Id, nextAlarmTime, TimeTriggerGroupId);
+            SetAlarmTimeTrigger(timer, nextAlarmTime);
         }
 
         CancelTimerPlayingAudio(timer, NotifyAudioEndedReason.CancelledByUser);
@@ -205,7 +241,7 @@ public sealed partial class AlarmTimerLifetimeManager
         CancelTimerPlayingAudio(timer, NotifyAudioEndedReason.CancelledByUser);
         _toastNotificationService.HideNotify(timer);
         var nextAlarmTime = DateTime.Now + timer.Snooze ?? throw new InvalidOperationException();
-        _timeTriggerService.SetTimeTrigger(timer.Id, nextAlarmTime, TimeTriggerGroupId);
+        SetAlarmTimeTrigger(timer, nextAlarmTime);
         return nextAlarmTime;
     }    
    
@@ -238,7 +274,7 @@ public sealed partial class AlarmTimerLifetimeManager
 
         if (newEntity.IsEnabled && newEntity.EnabledDayOfWeeks.Any())
         {
-            _timeTriggerService.SetTimeTrigger(newEntity.Id, CulcNextTime(newEntity), TimeTriggerGroupId);
+            SetAlarmTimeTrigger(newEntity, CulcNextTime(newEntity));
         }
 
         return newEntity;
@@ -260,12 +296,21 @@ public sealed partial class AlarmTimerLifetimeManager
        
         if (entity.IsEnabled)
         {
-            _timeTriggerService.SetTimeTrigger(entity.Id, CulcNextTime(entity), TimeTriggerGroupId);
+            SetAlarmTimeTrigger(entity, CulcNextTime(entity));
         }
         else
         {
             _timeTriggerService.DeleteTimeTrigger(entity.Id);
         }        
+    }
+
+    private void SetAlarmTimeTrigger(AlarmTimerEntity timer, DateTime triggerTime)
+    {
+        TimeSpan? preparationLeadTime = timer.SoundSourceType == SoundSourceType.AudioFile && _timerSettings.AudioFilePreparationLeadSeconds > 0
+            ? TimeSpan.FromSeconds(_timerSettings.AudioFilePreparationLeadSeconds)
+            : null;
+
+        _timeTriggerService.SetTimeTrigger(timer.Id, triggerTime, TimeTriggerGroupId, preparationLeadTime);
     }
 
 }

@@ -129,6 +129,16 @@ public sealed class SoundContentPlayerService : ISoundContentPlayerService
             }
         });
     }
+
+    public Task PrepareSoundContentAsync(SoundSourceType soundSourceType, string soundParameter, CancellationToken cancellationToken = default)
+    {
+        if (soundSourceType != SoundSourceType.AudioFile)
+        {
+            return Task.CompletedTask;
+        }
+
+        return _audioSoundSourcePlayer.PrepareAsync(int.Parse(soundParameter), cancellationToken);
+    }
     
     public Task PlayTimeOfDayAsync(DateTime time, IVoice? voice = null, CancellationToken cancellationToken = default)
     {

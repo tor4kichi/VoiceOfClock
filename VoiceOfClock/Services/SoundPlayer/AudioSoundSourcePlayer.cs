@@ -11,6 +11,7 @@ using VoiceOfClock.Core.Models;
 using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.Storage;
+using Windows.Storage.Streams;
 
 namespace VoiceOfClock.Services.SoundPlayer;
 
@@ -45,6 +46,24 @@ public sealed class AudioSoundSourcePlayer : ISoundPlayer
         }
 
         await PlayAsync(mediaPlayer, audio.FilePath, audio.SoundVolume, audio.AudioSpan, cancellationToken);        
+    }
+
+    public async Task PrepareAsync(int soundId, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var audio = _audioSoundSourceRepository.FindById(soundId);
+        if (audio == null)
+        {
+            throw new ArgumentException($"not found soundId: {soundId}");
+        }
+
+        var file = await StorageFile.GetFileFromPathAsync(audio.FilePath);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var stream = await file.OpenAsync(FileAccessMode.Read);
+        var buffer = new Windows.Storage.Streams.Buffer(4096);
+        await stream.ReadAsync(buffer, buffer.Capacity, InputStreamOptions.None);
     }
 
     public async Task PlayAsync(MediaPlayer mediaPlayer, string filePath, double volume = 1.0, AudioSpan? audioSpan = null, CancellationToken cancellationToken = default)

@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.Messaging;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
@@ -25,6 +26,7 @@ public sealed class OneShotTimerLifetimeManager
     private readonly IToastNotificationService _toastNotificationService;
     private readonly OneShotTimerRepository _oneShotTimerRepository;
     private readonly OneShotTimerRunningRepository _oneShotTimerRunningRepository;
+    private readonly TimerSettings _timerSettings;
     private readonly IMessenger _messenger;
 
     private const string TimeTriggerGroupId = "OneShot";
@@ -35,7 +37,8 @@ public sealed class OneShotTimerLifetimeManager
         ISoundContentPlayerService soundContentPlayerService,
         IToastNotificationService toastNotificationService,
         OneShotTimerRepository oneShotTimerRepository,
-        OneShotTimerRunningRepository oneShotTimerRunningRepository        
+        OneShotTimerRunningRepository oneShotTimerRunningRepository,
+        TimerSettings timerSettings
         )
     {
         _messenger = messenger;
@@ -43,8 +46,11 @@ public sealed class OneShotTimerLifetimeManager
         _soundContentPlayerService = soundContentPlayerService;
         _toastNotificationService = toastNotificationService;
         _oneShotTimerRepository = oneShotTimerRepository;
-        _oneShotTimerRunningRepository = oneShotTimerRunningRepository;        
+        _oneShotTimerRunningRepository = oneShotTimerRunningRepository;
+        _timerSettings = timerSettings;
         _timeTriggerService.TimeTriggered += OnTimeTriggered;
+        _timeTriggerService.TimePreparing += OnTimePreparing;
+        _timerSettings.PropertyChanged += OnTimerSettingsPropertyChanged;
 
         InstantOneShotTimer = _oneShotTimerRepository.GetInstantTimer() ?? new OneShotTimerEntity()
         {
@@ -81,6 +87,36 @@ public sealed class OneShotTimerLifetimeManager
             _messenger.Send(new OneShotTimerCheckedMessage(entity));
 
             e.IsHandled = true;
+        }
+    }
+
+    private void OnTimerSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(TimerSettings.AudioFilePreparationLeadSeconds)) { return; }
+
+        foreach (var entity in GetOneShotTimers().Append(InstantOneShotTimer))
+        {
+            if (_timeTriggerService.GetTimeTrigger(entity.Id) is { } triggerTime)
+            {
+                SetOneShotTimeTrigger(entity, triggerTime);
+            }
+        }
+    }
+
+    private async void OnTimePreparing(object? sender, TimeTriggeredEventArgs e)
+    {
+        if (e.GroupId != TimeTriggerGroupId) { return; }
+
+        var entity = e.Id == InstantOneShotTimer.Id ? InstantOneShotTimer : _oneShotTimerRepository.FindById(e.Id);
+        if (entity is null || entity.SoundSourceType != SoundSourceType.AudioFile) { return; }
+
+        try
+        {
+            await _soundContentPlayerService.PrepareSoundContentAsync(entity.SoundSourceType, entity.SoundContent);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Failed to prepare one-shot timer audio for {entity.Id}: {ex}");
         }
     }
 
@@ -253,7 +289,7 @@ public sealed class OneShotTimerLifetimeManager
             _oneShotTimerRunningRepository.UpdateItem(runningEntity);
         }
 
-        _timeTriggerService.SetTimeTrigger(entity.Id, DateTime.Now + timerDuration, TimeTriggerGroupId);
+        SetOneShotTimeTrigger(entity, DateTime.Now + timerDuration);
     }
 
     public void PauseTimer(OneShotTimerEntity entity)
@@ -293,14 +329,24 @@ public sealed class OneShotTimerLifetimeManager
             runningEntity.Time = entity.Time;
             runningEntity.IsRunning = true;
             _oneShotTimerRunningRepository.UpdateItem(runningEntity);
-            _timeTriggerService.SetTimeTrigger(entity.Id, DateTime.Now + entity.Time, TimeTriggerGroupId);
+            SetOneShotTimeTrigger(entity, DateTime.Now + entity.Time);
         }
+
         else
         {
             _oneShotTimerRunningRepository.DeleteItem(entity.Id);
             _timeTriggerService.DeleteTimeTrigger(entity.Id, TimeTriggerGroupId);
         }
 
+    }
+
+    private void SetOneShotTimeTrigger(OneShotTimerEntity entity, DateTime triggerTime)
+    {
+        TimeSpan? preparationLeadTime = entity.SoundSourceType == SoundSourceType.AudioFile && _timerSettings.AudioFilePreparationLeadSeconds > 0
+            ? TimeSpan.FromSeconds(_timerSettings.AudioFilePreparationLeadSeconds)
+            : null;
+
+        _timeTriggerService.SetTimeTrigger(entity.Id, triggerTime, TimeTriggerGroupId, preparationLeadTime);
     }
 
 

@@ -18,6 +18,8 @@ SoundSource_Parameter_System = Type of sound
 SoundSource_Parameter_Tts = Text to read
 SoundSource_Parameter_TtsWithSsml = SSML to read
 NotificationSound_Title = notification sound
+AudioPreparationSettings_LeadTime_Label = Audio file pre-access time
+AudioPreparationSettings_LeadTime_Description = Read the audio file before the trigger (0–60 seconds; 0 disables pre-access).
 
 
 

@@ -150,6 +150,18 @@
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.SliderSettingContent>
 
+      <local:SettingContentDataTemplateSelector.NumberBoxSettingContent>
+        <DataTemplate x:DataType="viewModels:NumberBoxSettingContent">
+          <NumberBox Value="{x:Bind Value, Mode=TwoWay}"
+                     Minimum="{Binding MinValue}"
+                     Maximum="{Binding MaxValue}"
+                     SmallChange="1"
+                     SpinButtonPlacementMode="Inline"
+                     Width="140"
+                     HorizontalAlignment="Right" />
+        </DataTemplate>
+      </local:SettingContentDataTemplateSelector.NumberBoxSettingContent>
+
       <local:SettingContentDataTemplateSelector.ComboBoxSettingContent>
         <DataTemplate x:DataType="viewModels:ComboBoxSettingContent">
           

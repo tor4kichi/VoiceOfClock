@@ -135,6 +135,7 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
     private ObservableCollection<ISettingContent>? _items;
 
     private ComboBoxSettingContentItem[]? _allVoices;
+
     private IEnumerable<ISettingContent> CreateSpeechSettingContent()
     {
         yield return new SettingHeader("Speech".Translate());
@@ -322,6 +323,13 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
             _startupTaskSettingContent,
             "StartupTaskSetting_Title".Translate(),
             "StartupTaskSetting_Description".Translate());
+        yield return CreateNumberBoxContent(
+            _timerSettings.AudioFilePreparationLeadSeconds,
+            value => _timerSettings.AudioFilePreparationLeadSeconds = value,
+            TimerSettings.MinAudioFilePreparationLeadSeconds,
+            TimerSettings.MaxAudioFilePreparationLeadSeconds,
+            label: "AudioPreparationSettings_LeadTime_Label".Translate(),
+            description: "AudioPreparationSettings_LeadTime_Description".Translate());
     }
 
     private async Task RefreshStartupTaskSettingContentAsync()
@@ -358,6 +366,11 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
     static ISettingContent CreateSliderContent(double firstValue, Action<double> valueChanged, double minValue, double maxValue, IValueConverter converter, string label = "", string description = "", string? id = null)
     {
         return new SettingContentWithHeader(new SliderSettingContent(firstValue, valueChanged, minValue, maxValue, converter, id), label, description, id);
+    }
+
+    static ISettingContent CreateNumberBoxContent(int firstValue, Action<int> valueChanged, int minValue, int maxValue, string label = "", string description = "", string? id = null)
+    {
+        return new SettingContentWithHeader(new NumberBoxSettingContent(firstValue, valueChanged, minValue, maxValue, id), label, description, id);
     }
 
     static ISettingContent CreateButtonContent(string buttonLabel, Action<ButtonSettingContent> clickAction, string label = "", string description = "", string? id = null)
@@ -552,6 +565,45 @@ public sealed partial class SliderSettingContent : ObservableObject, ISettingCon
     {            
         return ValueConverter.Convert(value, typeof(string), null, null).ToString() ?? string.Empty;
     }
+}
+
+public sealed partial class NumberBoxSettingContent : ObservableObject, ISettingContent
+{
+    private readonly Action<int> _valueChanged;
+
+    public NumberBoxSettingContent(int firstValue, Action<int> valueChanged, int minValue, int maxValue, string? id = null)
+    {
+        _valueChanged = valueChanged;
+        MinValue = minValue;
+        MaxValue = maxValue;
+        Id = id;
+        _value = firstValue;
+    }
+
+    [ObservableProperty]
+    private double _value;
+
+    partial void OnValueChanged(double value)
+    {
+        if (!double.IsFinite(value))
+        {
+            Value = MinValue;
+            return;
+        }
+
+        int seconds = (int)Math.Round(Math.Clamp(value, MinValue, MaxValue), MidpointRounding.AwayFromZero);
+        if (value != seconds)
+        {
+            Value = seconds;
+            return;
+        }
+
+        _valueChanged(seconds);
+    }
+
+    public int MinValue { get; }
+    public int MaxValue { get; }
+    public string? Id { get; }
 }
 
 public sealed class ValueConverter : IValueConverter

@@ -19,6 +19,15 @@ public sealed class TimeTriggerEntity
 
     public DateTime TriggerTime { get; set; }
 
+    public DateTime? PreparationTime { get; set; }
+
+    public bool IsPrepared { get; set; }
+
+    [BsonIgnore]
+    public DateTime NextTriggerTime => PreparationTime is { } preparationTime && !IsPrepared
+        ? preparationTime
+        : TriggerTime;
+
     public string? GroupId { get; set; }
 }
 
@@ -33,7 +42,7 @@ public sealed class TimeTriggerRepository : Core.Infrastructure.LiteDBRepository
 
     public TimeTriggerEntity? GetNextTrigger()
     {
-        return _collection.Query().OrderBy(x => x.TriggerTime).FirstOrDefault();
+        return _collection.FindAll().OrderBy(x => x.NextTriggerTime).FirstOrDefault();
     }
 }
 
@@ -47,6 +56,7 @@ public sealed class TimeTriggerService
     private readonly TimeTriggerRepository _timeTriggerRepository;
 
     public event EventHandler<TimeTriggeredEventArgs>? TimeTriggered;
+    public event EventHandler<TimeTriggeredEventArgs>? TimePreparing;
 
 
     public TimeTriggerService(
@@ -70,6 +80,25 @@ public sealed class TimeTriggerService
         if (entity == null)
         {
             throw new InvalidOperationException();
+        }
+
+        if (e.TriggerTime != entity.NextTriggerTime)
+        {
+            return;
+        }
+
+        if (entity.PreparationTime.HasValue && !entity.IsPrepared && DateTime.Now < entity.TriggerTime)
+        {
+            entity.IsPrepared = true;
+            _timeTriggerRepository.UpdateItem(entity);
+            UpdateNextTrigger();
+            TimePreparing?.Invoke(this, new TimeTriggeredEventArgs()
+            {
+                Id = entity.Id,
+                TriggerTime = entity.TriggerTime,
+                GroupId = entity.GroupId,
+            });
+            return;
         }
 
         _timeTriggerRepository.DeleteItem(entity.Id);
@@ -101,14 +130,25 @@ public sealed class TimeTriggerService
     }
 
 
-    public void SetTimeTrigger(Guid id, DateTime triggerTime, string? groud_id = null)
+    public void SetTimeTrigger(Guid id, DateTime triggerTime, string? groud_id = null, TimeSpan? preparationLeadTime = null)
     {
+        if (preparationLeadTime is { } leadTime && leadTime <= TimeSpan.Zero)
+        {
+            throw new ArgumentOutOfRangeException(nameof(preparationLeadTime), "Preparation lead time must be positive.");
+        }
+
         if (_timeTriggerRepository.Exists(x => x.Id == id))
         {
             _timeTriggerRepository.DeleteItem(id);
         }
 
-        _timeTriggerRepository.CreateItem(new TimeTriggerEntity { Id = id, TriggerTime = triggerTime, GroupId = groud_id });
+        _timeTriggerRepository.CreateItem(new TimeTriggerEntity
+        {
+            Id = id,
+            TriggerTime = triggerTime,
+            PreparationTime = preparationLeadTime.HasValue ? triggerTime - preparationLeadTime.Value : null,
+            GroupId = groud_id,
+        });
 
         UpdateNextTrigger();
     }
@@ -133,7 +173,7 @@ public sealed class TimeTriggerService
         var nextTrigger = _timeTriggerRepository.GetNextTrigger();
         if (nextTrigger != null)
         {
-            _timeTrigger.SetTimeTrigger(nextTrigger.TriggerTime, nextTrigger.Id);
+            _timeTrigger.SetTimeTrigger(nextTrigger.NextTriggerTime, nextTrigger.Id);
         }
         else
         {

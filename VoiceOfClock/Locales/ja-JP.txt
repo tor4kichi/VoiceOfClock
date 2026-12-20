@@ -18,7 +18,8 @@ SoundSource_Parameter_System = 音の種類
 SoundSource_Parameter_Tts = 読み上げるテキスト
 SoundSource_Parameter_TtsWithSsml = 読み上げるSSML
 NotificationSound_Title = 通知音
-
+AudioPreparationSettings_LeadTime_Label = 音声ファイルのアクセス準備時間
+AudioPreparationSettings_LeadTime_Description = 音声ファイルをトリガー前に読み込みます（0〜60秒、0で無効）
 
 
 #### Generic

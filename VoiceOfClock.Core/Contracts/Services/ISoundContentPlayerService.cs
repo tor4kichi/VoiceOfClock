@@ -9,6 +9,7 @@ public interface ISoundContentPlayerService
     IVoice? GetVoice(string voiceId);
     Task PlaySoundContentAsync(in SoundSourceToken token, CancellationToken cancellationToken = default);
     Task PlaySoundContentAsync(SoundSourceType soundSourceType, string soundParameter, CancellationToken cancellationToken = default);
+    Task PrepareSoundContentAsync(SoundSourceType soundSourceType, string soundParameter, CancellationToken cancellationToken = default);
     Task PlayTextAsync(string text, IVoice? voice = null, CancellationToken cancellationToken = default);
     Task PlayTextWithSsmlAsync(string ssml, IVoice? voice = null, CancellationToken cancellationToken = default);
     Task PlayTimeOfDayAsync(DateTime time, IVoice? voice = null, CancellationToken cancellationToken = default);

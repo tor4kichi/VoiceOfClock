@@ -86,6 +86,7 @@ public sealed class SettingContentDataTemplateSelector : DataTemplateSelector
     public DataTemplate? ExpanderSettingContent { get; set; }
     public DataTemplate? SettingContentWithHeader { get; set; }
     public DataTemplate? SliderSettingContent { get; set; }
+    public DataTemplate? NumberBoxSettingContent { get; set; }
     public DataTemplate? ButtonSettingContent { get; set; }
     public DataTemplate? ComboBoxSettingContent { get; set; }
     public DataTemplate? ToggleSwitchSettingContent { get; set; }
@@ -104,6 +105,7 @@ public sealed class SettingContentDataTemplateSelector : DataTemplateSelector
             ViewModels.ExpanderSettingContent => ExpanderSettingContent ?? base.SelectTemplateCore(item, container),
             ViewModels.SettingContentWithHeader => SettingContentWithHeader ?? base.SelectTemplateCore(item, container),
             ViewModels.SliderSettingContent => SliderSettingContent ?? base.SelectTemplateCore(item, container),
+            ViewModels.NumberBoxSettingContent => NumberBoxSettingContent ?? base.SelectTemplateCore(item, container),
             ViewModels.ButtonSettingContent => ButtonSettingContent ?? base.SelectTemplateCore(item, container),
             ViewModels.ComboBoxSettingContent => ComboBoxSettingContent ?? base.SelectTemplateCore(item, container),
             ViewModels.ToggleSwitchSettingContent => ToggleSwitchSettingContent ?? base.SelectTemplateCore(item, container),

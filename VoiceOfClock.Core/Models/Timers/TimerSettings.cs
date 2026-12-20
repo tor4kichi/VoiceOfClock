@@ -27,6 +27,7 @@ public sealed class TimerSettings : SettingsBase
         _firstDayOfWeek = Read(CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek, nameof(FirstDayOfWeek));
 
         _instantOneShotTimerInterval = Read(TimeSpan.FromMinutes(3), nameof(InstantOneShotTimerInterval));
+        _audioFilePreparationLeadSeconds = Math.Clamp(Read(DefaultAudioFilePreparationLeadSeconds, nameof(AudioFilePreparationLeadSeconds)), MinAudioFilePreparationLeadSeconds, MaxAudioFilePreparationLeadSeconds);
     }
 
     #region Timer Generic Settings
@@ -175,6 +176,22 @@ public sealed class TimerSettings : SettingsBase
     }
 
     #endregion TimeZone
+
+
+    #region Audio Preparation Settings
+
+    public const int DefaultAudioFilePreparationLeadSeconds = 5;
+    public const int MinAudioFilePreparationLeadSeconds = 0;
+    public const int MaxAudioFilePreparationLeadSeconds = 60;
+
+    private int _audioFilePreparationLeadSeconds;
+    public int AudioFilePreparationLeadSeconds
+    {
+        get => _audioFilePreparationLeadSeconds;
+        set => SetProperty(ref _audioFilePreparationLeadSeconds, Math.Clamp(value, MinAudioFilePreparationLeadSeconds, MaxAudioFilePreparationLeadSeconds));
+    }
+
+    #endregion Audio Preparation Settings
 
 
     #region Periodic Timer Settings
