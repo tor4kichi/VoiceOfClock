@@ -87,7 +87,7 @@
         
       </StackPanel>
 
-      <myControls:ContentWithIcon ToolTipService.ToolTip="{i18n:Localize Key=AlarmTimer_Snooze}">
+      <myControls:ContentWithIcon ToolTipService.ToolTip="{i18n:Localize Key=AlarmTimer_SnoozeTime}">
         <myControls:ContentWithIcon.Icon>
           <SymbolIcon Symbol="Clock" Margin="0 0 8 0" />
         </myControls:ContentWithIcon.Icon>
