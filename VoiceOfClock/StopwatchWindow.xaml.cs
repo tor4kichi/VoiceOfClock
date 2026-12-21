@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using VoiceOfClock.Core.Models;
 using Windows.Graphics;
 
@@ -29,6 +30,7 @@ public sealed partial class StopwatchWindow : Window
     private long _lastFrameTimestamp;
     private CanvasDevice? _digitalTextDevice;
     private float _digitalTextFontSize;
+    private string _digitalTextCharacters = string.Empty;
     private string _digitalTime = "00:00:00.00";
     private PointInt32? _positionToShow;
     private bool _hasRenderedInitialFrame;
@@ -277,9 +279,10 @@ public sealed partial class StopwatchWindow : Window
 
     private static string FormatTime(TimeSpan value)
     {
+        var decimalSeparator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
         return value.TotalHours >= 1
-            ? $"{(long)value.TotalHours}:{value.Minutes:00}:{value.Seconds:00}.{value.Milliseconds / 10:00}"
-            : $"{value.Minutes:00}:{value.Seconds:00}.{value.Milliseconds / 10:00}";
+            ? $"{(long)value.TotalHours}:{value.Minutes:00}:{value.Seconds:00}{decimalSeparator}{value.Milliseconds / 10:00}"
+            : $"{value.Minutes:00}:{value.Seconds:00}{decimalSeparator}{value.Milliseconds / 10:00}";
     }
 
     private void InvalidateHandCanvases()
@@ -397,7 +400,8 @@ public sealed partial class StopwatchWindow : Window
 
     private void EnsureDigitalTextLayouts(CanvasDevice device, float fontSize)
     {
-        if (ReferenceEquals(_digitalTextDevice, device) && _digitalTextFontSize == fontSize)
+        var characters = "0123456789:." + CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+        if (ReferenceEquals(_digitalTextDevice, device) && _digitalTextFontSize == fontSize && _digitalTextCharacters == characters)
         {
             return;
         }
@@ -405,6 +409,7 @@ public sealed partial class StopwatchWindow : Window
         DisposeDigitalTextLayouts();
         _digitalTextDevice = device;
         _digitalTextFontSize = fontSize;
+        _digitalTextCharacters = characters;
 
         var characterWidth = fontSize * 0.72f;
         var lineHeight = fontSize * 1.4f;
@@ -416,8 +421,13 @@ public sealed partial class StopwatchWindow : Window
             VerticalAlignment = CanvasVerticalAlignment.Center,
         };
 
-        foreach (var character in "0123456789:.")
+        foreach (var character in characters)
         {
+            if (_digitalTextLayouts.ContainsKey(character))
+            {
+                continue;
+            }
+
             _digitalTextLayouts.Add(
                 character,
                 new CanvasTextLayout(device, character.ToString(), format, characterWidth, lineHeight));
@@ -434,5 +444,6 @@ public sealed partial class StopwatchWindow : Window
         _digitalTextLayouts.Clear();
         _digitalTextDevice = null;
         _digitalTextFontSize = 0;
+        _digitalTextCharacters = string.Empty;
     }
 }
