@@ -22,11 +22,13 @@ public static class SsmlHelpers
             case >= 2.0: pitchStr = "x-high"; break;
         };
        
+        string ratePercent = (rate * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+
         return $@"<speak version=""1.0""
 xmlns='http://www.w3.org/2001/10/synthesis'
 xml:lang=""{lang}""
 >
-    <prosody rate=""{rate:P0}"" pitch=""{pitchStr}"">
+    <prosody rate=""{ratePercent}"" pitch=""{pitchStr}"">
         {content}
     </prosody>
 </speak>
@@ -36,11 +38,13 @@ xml:lang=""{lang}""
     public static string ToSsml1_1Format(string content, double rate, double pitch, string lang)
     {
         string pitchPositiveSign = (pitch - 1) > 0.0 ? "+" : "";
+        string ratePercent = ((rate - 1) * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+        string pitchPercent = ((pitch - 1) * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
         return $@"<speak version=""1.0"" 
 xmlns=""http://www.w3.org/2001/10/synthesis""
 xml:lang=""{lang}""
 >
-    <prosody rate=""{rate-1:P0}"" pitch=""{pitchPositiveSign}{pitch-1:P0}"">
+    <prosody rate=""{ratePercent}"" pitch=""{pitchPositiveSign}{pitchPercent}"">
         {content}
     </prosody>
 </speak>
