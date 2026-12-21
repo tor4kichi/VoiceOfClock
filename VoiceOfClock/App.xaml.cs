@@ -349,10 +349,10 @@ public partial class App : Application
         if (_stopwatchWindow is null)
         {
             _stopwatchWindow = new StopwatchWindow();
-            _stopwatchWindow.Closed += (_, _) => _stopwatchWindow = null;
+            _stopwatchWindow.Closed += (_, _) => _stopwatchWindow = null;                       
         }
 
-        _stopwatchWindow.Activate();
+        _stopwatchWindow.ShowWhenReady();
     }
 
     private void TrayIconService_ExitRequested(object? sender, EventArgs e)

@@ -8,7 +8,7 @@
         xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
   xmlns:i18nExt="using:I18NPortable.Xaml.Extensions"
   Title="{i18nExt:Localize Key=StopwatchMenuTitle}">
-  <Grid x:Name="LayoutRoot" Background="{ThemeResource ApplicationContentBackgroundBrush}">
+  <Grid x:Name="LayoutRoot" Background="{ThemeResource SystemControlAcrylicWindowBrush}">
     <VisualStateManager.VisualStateGroups>
       <VisualStateGroup x:Name="OrientationStates">
         <VisualState x:Name="PortraitState">

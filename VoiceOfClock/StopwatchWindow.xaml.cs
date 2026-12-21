@@ -30,6 +30,10 @@ public sealed partial class StopwatchWindow : Window
     private CanvasDevice? _digitalTextDevice;
     private float _digitalTextFontSize;
     private string _digitalTime = "00:00:00.00";
+    private PointInt32? _positionToShow;
+    private bool _hasRenderedInitialFrame;
+    private bool _isPreparingForFirstRender;
+    private bool _hasBeenShown;
 
     public ObservableCollection<string> LapTimes { get; } = new();
 
@@ -37,6 +41,7 @@ public sealed partial class StopwatchWindow : Window
     {
         _settings = Ioc.Default.GetRequiredService<ApplicationSettings>();
         InitializeComponent();
+
         LayoutRoot.RequestedTheme = _settings.Theme switch
         {
             VoiceOfClock.Core.Models.ApplicationTheme.Default => ElementTheme.Default,
@@ -72,8 +77,51 @@ public sealed partial class StopwatchWindow : Window
         Closed += (_, _) =>
         {
             CompositionTarget.Rendering -= CompositionTarget_Rendering;
+            CompositionTarget.Rendering -= InitialRender_Rendering;
             DisposeDigitalTextLayouts();
-        };
+        };        
+    }
+
+    internal void ShowWhenReady()
+    {
+        if (_isPreparingForFirstRender)
+        {
+            return;
+        }
+
+        if (_hasBeenShown)
+        {
+            Activate();
+            return;
+        }
+
+        _isPreparingForFirstRender = true;
+        _positionToShow = AppWindow.Position;
+
+        var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        AppWindow.Move(new PointInt32(workArea.X + workArea.Width + 100_000, workArea.Y));
+
+        CompositionTarget.Rendering += InitialRender_Rendering;
+        AppWindow.Show(false);
+    }
+
+    private void InitialRender_Rendering(object? sender, object e)
+    {
+        if (!_hasRenderedInitialFrame)
+        {
+            return;
+        }
+
+        CompositionTarget.Rendering -= InitialRender_Rendering;
+        if (_positionToShow is PointInt32 position)
+        {
+            AppWindow.Move(position);
+            _positionToShow = null;
+        }
+
+        _isPreparingForFirstRender = false;
+        _hasBeenShown = true;
+        Activate();
     }
 
     private void UpdateTitleBarTheme()
@@ -109,7 +157,7 @@ public sealed partial class StopwatchWindow : Window
 
     private void SaveWindowBounds()
     {
-        var position = AppWindow.Position;
+        var position = _positionToShow ?? AppWindow.Position;
         var size = AppWindow.Size;
         _settings.StopwatchWindowLeft = position.X;
         _settings.StopwatchWindowTop = position.Y;
@@ -310,6 +358,8 @@ public sealed partial class StopwatchWindow : Window
             var textColor = GetPrimaryDrawingColor();
             DrawDigitalTime(sender, args.DrawingSession, centerX, centerY, textColor);
         }
+
+        _hasRenderedInitialFrame = true;
     }
 
     private Windows.UI.Color GetPrimaryDrawingColor()
