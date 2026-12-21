@@ -253,20 +253,11 @@ public partial class App : Application
             presenter.PreferredMinimumWidth = 500;
             presenter.PreferredMinimumHeight = 360;
             _window.Closed += (_, _) => Exit();
-            if (pageType is null)
-            {
-                _window.NavigateFirstPage();
-            }
-            else
-            {
-                _window.Navigate(pageType, null);
-            }
-            _window.Activate();            
 
             // Additionally we show using our helper, since if activated via a toast, it doesn't
             // activate the window correctly
+            await _window.LoadInitialPageAsync(pageType);
             ShowMainWindow(_window);
-
             if (args != null)
             {
                 SystemInformation.Instance.TrackAppUse(args.UWPLaunchActivatedEventArgs, _window.Content.XamlRoot);
@@ -278,25 +269,25 @@ public partial class App : Application
                     await Container.Resolve<IStartupTaskDialogService>().ShowAsync();
                 }
 
-                if (PurchaseItemsConstants.IsTrialLimitationEnabled
-                    && SystemInformation.Instance.IsFirstRun is false 
-                    && SystemInformation.Instance.IsAppUpdated                    
-                    )
-                {
-                    var storeLisenceService = Ioc.Default.GetRequiredService<StoreLisenceService>();
-                    await storeLisenceService.EnsureInitializeAsync();
-                    if (storeLisenceService.IsTrial.Value && !storeLisenceService.IsTrialOwnedByThisUser.Value)
-                    {
-                        await Task.Delay(TimeSpan.FromSeconds(2))
-                        .ContinueWith(_ =>
-                        {
-                            DispatcherQueue.TryEnqueue(() =>
-                            {
-                                _ = storeLisenceService.RequestPurchaiceLisenceAsync("PurchaseDialog_TitleOnRecommended".Translate());
-                            });
-                        });
-                    }                                    
-                }
+                //if (PurchaseItemsConstants.IsTrialLimitationEnabled
+                //    && SystemInformation.Instance.IsFirstRun is false 
+                //    && SystemInformation.Instance.IsAppUpdated                    
+                //    )
+                //{
+                //    var storeLisenceService = Ioc.Default.GetRequiredService<StoreLisenceService>();
+                //    await storeLisenceService.EnsureInitializeAsync();
+                //    if (storeLisenceService.IsTrial.Value && !storeLisenceService.IsTrialOwnedByThisUser.Value)
+                //    {
+                //        await Task.Delay(TimeSpan.FromSeconds(2))
+                //        .ContinueWith(_ =>
+                //        {
+                //            DispatcherQueue.TryEnqueue(() =>
+                //            {
+                //                _ = storeLisenceService.RequestPurchaiceLisenceAsync("PurchaseDialog_TitleOnRecommended".Translate());
+                //            });
+                //        });
+                //    }                                    
+                //}
             }            
         }
         else
@@ -360,7 +351,7 @@ public partial class App : Application
         RequestExit();
     }
 
-    private void RequestExit()
+    internal void RequestExit()
     {
         _isExitRequested = true;
         if (_window is null)
@@ -398,7 +389,6 @@ public partial class App : Application
     internal static void ShowMainWindow(MainWindow window)
     {
         window.Show(disableEfficiencyMode: false);
-        window.Activate();
     }
 
     private UIElement WindowContent => _window is not null ? _window.Content : throw new NullReferenceException();

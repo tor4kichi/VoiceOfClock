@@ -24,7 +24,7 @@ public sealed partial class AlarmTimerLifetimeManager
 {
     private readonly IMessenger _messenger;
     private readonly ILocalizationService _localizationService;
-    private readonly ISoundContentPlayerService _soundContentPlayerService;
+    private readonly Lazy<ISoundContentPlayerService> _soundContentPlayerService;
     private readonly ITimeTriggerService _timeTriggerService;
     private readonly TimerSettings _timerSettings;
     private readonly IToastNotificationService _toastNotificationService;
@@ -35,7 +35,7 @@ public sealed partial class AlarmTimerLifetimeManager
     public AlarmTimerLifetimeManager(    
         IMessenger messenger
         , ILocalizationService localizationService
-        , ISoundContentPlayerService soundContentPlayerService       
+        , Lazy<ISoundContentPlayerService> soundContentPlayerService       
         , ITimeTriggerService timeTriggerService
         , TimerSettings timerSettings
         , IToastNotificationService toastNotificationService
@@ -133,7 +133,7 @@ public sealed partial class AlarmTimerLifetimeManager
 
         try
         {
-            await _soundContentPlayerService.PrepareSoundContentAsync(timer.SoundSourceType, timer.SoundContent);
+            await _soundContentPlayerService.Value.PrepareSoundContentAsync(timer.SoundSourceType, timer.SoundContent);
         }
         catch (Exception ex)
         {
@@ -186,7 +186,7 @@ public sealed partial class AlarmTimerLifetimeManager
         try
         {
             _messenger.Send(new NotifyAudioStartingMessage(entity));
-            await _soundContentPlayerService.PlaySoundContentAsync(entity.SoundSourceType, entity.SoundContent, cancellationToken: ct);
+            await _soundContentPlayerService.Value.PlaySoundContentAsync(entity.SoundSourceType, entity.SoundContent, cancellationToken: ct);
             if (_playCancelMap.TryGetValue(entity.Id, out var currentCts) && ReferenceEquals(currentCts, cts))
             {
                 CancelTimerPlayingAudio(entity, NotifyAudioEndedReason.Completed);

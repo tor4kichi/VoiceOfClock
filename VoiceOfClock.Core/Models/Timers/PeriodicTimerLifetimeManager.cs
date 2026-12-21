@@ -23,7 +23,7 @@ public sealed class PeriodicTimerLifetimeManager
     , IRecipient<ActiveTimerCollectionRequestMessage>
 {
     private readonly IMessenger _messenger;
-    private readonly ISoundContentPlayerService _soundContentPlayerService;
+    private readonly Lazy<ISoundContentPlayerService> _soundContentPlayerService;
     private readonly ITimeTriggerService _timeTriggerService;
     private readonly PeriodicTimerRepository _periodicTimerRepository;
 
@@ -33,7 +33,7 @@ public sealed class PeriodicTimerLifetimeManager
 
     public PeriodicTimerLifetimeManager(
         IMessenger messenger,
-        ISoundContentPlayerService soundContentPlayerService,
+        Lazy<ISoundContentPlayerService> soundContentPlayerService,
         ITimeTriggerService timeTriggerService,
         PeriodicTimerRepository periodicTimerRepository
         )
@@ -117,7 +117,7 @@ public sealed class PeriodicTimerLifetimeManager
         try
         {
             _messenger.Send(new NotifyAudioStartingMessage(entity));
-            await _soundContentPlayerService.PlayTimeOfDayAsync(time, cancellationToken: cts.Token);
+            await _soundContentPlayerService.Value.PlayTimeOfDayAsync(time, cancellationToken: cts.Token);
             CancelTimerPlayingVoice(entity, NotifyAudioEndedReason.Completed);
             _lastTimeVoiceTriggerdTime = DateTime.UtcNow;
         }

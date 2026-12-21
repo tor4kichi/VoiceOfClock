@@ -21,20 +21,16 @@ public sealed class OneShotTimerRepository : LiteDBRepositoryBase<OneShotTimerEn
     
     public OneShotTimerEntity? GetInstantTimer()
     {
-        if (_fileStorage.Exists("InstantOneShotTimer") is false)
-        {
-            return null;
-        }
+        // Note: 遅い
+        //if (_fileStorage.Exists("InstantOneShotTimer") is false)
+        //{
+        //    return null;
+        //}
 
         try
         {
-            using (MemoryStream stream = new MemoryStream())
-            {
-                _fileStorage.Download("InstantOneShotTimer", stream);
-                stream.Position = 0;
-
-                return System.Text.Json.JsonSerializer.Deserialize<OneShotTimerEntity>(stream);
-            }
+            var file = _fileStorage.FindById("InstantOneShotTimer");
+            return System.Text.Json.JsonSerializer.Deserialize<OneShotTimerEntity>(file.OpenRead());
         }
         catch
         {

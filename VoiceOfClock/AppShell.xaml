@@ -1,0 +1,122 @@
+<UserControl
+  x:Class="VoiceOfClock.AppShell"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="using:VoiceOfClock"
+  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+  mc:Ignorable="d"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:i="using:Microsoft.Xaml.Interactivity"
+  xmlns:core="using:Microsoft.Xaml.Interactions.Core"
+  xmlns:i18n="using:I18NPortable.Xaml.Extensions"
+  xmlns:tkTiggers="using:CommunityToolkit.WinUI.UI.Triggers"
+  xmlns:tkControls="using:CommunityToolkit.WinUI.UI.Controls"
+  xmlns:winui="using:CommunityToolkit.WinUI.UI">
+  <Grid>
+    <Grid.Resources>
+      <ResourceDictionary>
+        <ResourceDictionary.ThemeDictionaries>
+          <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="{ThemeResource SolidBackgroundFillColorBase}" Opacity="0.5" />
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SolidBackgroundFillColorBase}" Opacity="0.5" />
+          </ResourceDictionary>
+          <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="NavigationViewTopPaneBackground" Color="{ThemeResource SolidBackgroundFillColorBase}" Opacity="0.5" />
+            <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="{ThemeResource SolidBackgroundFillColorBase}" Opacity="0.2" />
+          </ResourceDictionary>
+        </ResourceDictionary.ThemeDictionaries>
+        <CornerRadius x:Key="NavigationViewContentGridCornerRadius">0</CornerRadius>
+        <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
+      </ResourceDictionary>
+    </Grid.Resources>
+
+    <NavigationView
+      x:Name="MyNavigationView"
+      Grid.Row="1"
+      IsBackButtonVisible="Collapsed"
+      CornerRadius="0"
+      OpenPaneLength="248"
+      IsPaneToggleButtonVisible="True"
+      PaneDisplayMode="Auto"
+      DisplayModeChanged="MyNavigationView_DisplayModeChanged"
+      IsSettingsVisible="False">
+      <NavigationView.PaneHeader>
+        <Border x:Name="PaneContent" Margin="0 32 0 0" />
+      </NavigationView.PaneHeader>
+      <NavigationView.MenuItems>
+        <NavigationViewItem x:Name="NVI_Alerm" Content="{i18n:Localize Key=AlermMenuTitle}" Tapped="NVI_Alerm_Tapped" FlowDirection="RightToLeft">
+          <NavigationViewItem.Icon>
+            <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xea8f;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Name="NVI_OneShotTimer" Content="{i18n:Localize Key=OneShotTimerMenuTitle}" Tapped="NVI_OneShotTimer_Tapped" FlowDirection="RightToLeft">
+          <NavigationViewItem.Icon>
+            <SymbolIcon Symbol="Clock" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Name="NVI_PeriodicTimer" Content="{i18n:Localize Key=PeriodicTimerMenuTitle}" Tapped="NVI_PeriodicTimer_Tapped" FlowDirection="RightToLeft">
+          <NavigationViewItem.Icon>
+            <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE994;" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+        <NavigationViewItem x:Name="NVI_Stopwatch" Content="{i18n:Localize Key=StopwatchMenuTitle}" Tapped="NVI_Stopwatch_Tapped" FlowDirection="RightToLeft">
+          <NavigationViewItem.Icon>
+            <SymbolIcon Symbol="Clock" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
+      </NavigationView.MenuItems>
+      <NavigationView.FooterMenuItems>
+        <NavigationViewItem x:Name="NVI_PurchaceLisence" Icon="Favorite" Content="{i18n:Localize Key=PurchaceLisence}" Tapped="NVI_PurchaceLisence_Tapped" Visibility="Visible" FlowDirection="RightToLeft" />
+        <NavigationViewItem x:Name="NVI_AudioSoundSource" Icon="MusicInfo" Content="{i18n:Localize Key=AudioSoundSourceMenuTitle}" Tapped="NVI_AudioSoundSource_Tapped" Visibility="Visible" FlowDirection="RightToLeft" />
+        <NavigationViewItem x:Name="NVI_Settings" Icon="Setting" Content="{i18n:Localize Key=Settings}" Tapped="NVI_Settings_Tapped" FlowDirection="RightToLeft" />
+      </NavigationView.FooterMenuItems>
+      <NavigationView.Content>
+        <Frame x:Name="ContentFrame" CacheSize="5" Margin="0 32 0 0" />
+      </NavigationView.Content>
+    </NavigationView>
+
+    <tkControls:DockPanel x:Name="AppTitleBar" Height="48" VerticalAlignment="Top" tkControls:DockPanel.Dock="Top" Grid.Row="0">
+      <Button x:Name="Button_ToggleNavigationMenu" tkControls:DockPanel.Dock="Left" Click="Button_ToggleNavigationMenu_Click" Background="Transparent" BorderThickness="0" Height="28" Width="40" Margin="3 2" Padding="0" Visibility="Collapsed">
+        <SymbolIcon Symbol="GlobalNavigationButton" RenderTransformOrigin="0.5,0.5">
+          <SymbolIcon.RenderTransform>
+            <ScaleTransform ScaleX="0.8" ScaleY="0.8" />
+          </SymbolIcon.RenderTransform>
+        </SymbolIcon>
+      </Button>
+      <Button x:Name="Button_StoreUpdate" tkControls:DockPanel.Dock="Right" Click="Button_StoreUpdate_Click" Height="32" Width="40" Margin="0 0 140 0" Padding="0" Visibility="Collapsed" Style="{ThemeResource AccentButtonStyle}" ToolTipService.ToolTip="{i18n:Localize Key=AppUpdate_ButtonToolTip}" AutomationProperties.Name="{i18n:Localize Key=AppUpdate_ButtonToolTip}">
+        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE72C;" />
+      </Button>
+      <Grid x:Name="AppTitleBarDraggableArea">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="8" x:Name="AppTitleBarInfoPanel" Height="32">
+          <Button Padding="0" Background="Transparent" BorderThickness="0">
+            <Image Source="/Assets/Square44x44Logo.png" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuFlyoutItem Text="{i18n:Localize Key=Tray_ExitApplication}" Click="MenuFlyoutItem_ExitApplication_Click" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <TextBlock x:Name="TextBlock_AppTitle" FontSize="13" VerticalAlignment="Center" TextLineBounds="TrimToCapHeight" />
+        </StackPanel>
+      </Grid>
+    </tkControls:DockPanel>
+
+    <ContentDialog x:Name="ContentDialog_ConfirmStoreUpdate" Title="{i18n:Localize Key=AppUpdate_Title}" PrimaryButtonText="{i18n:Localize Key=AppUpdate_UpdateButton}" SecondaryButtonText="{i18n:Localize Key=Cancel}" DefaultButton="Primary" x:Load="{x:Bind IsConfirmStoreUpdateDialogLoaded, Mode=OneWay}">
+      <StackPanel Spacing="8">
+        <TextBlock x:Name="TextBlock_StoreUpdateVersion" TextWrapping="Wrap" />
+        <HyperlinkButton Content="{i18n:Localize Key=AppUpdate_ReleaseNotes}" NavigateUri="https://tor4kichi.github.io/VoiClo/updates" />
+      </StackPanel>
+    </ContentDialog>
+    <ContentDialog x:Name="ContentDialog_StoreUpdateError" Title="{i18n:Localize Key=AppUpdate_Title}" PrimaryButtonText="{i18n:Localize Key=Close}" DefaultButton="Primary" x:Load="{x:Bind IsStoreUpdateErrorDialogLoaded, Mode=OneWay}">
+      <TextBlock x:Name="TextBlock_StoreUpdateError" TextWrapping="Wrap" />
+    </ContentDialog>
+    <ContentDialog x:Name="ContentDialog_ConfirmClosing" PrimaryButtonText="{i18n:Localize Key=ConfirmCloseApplication_PrimaryButtonText}" SecondaryButtonText="{i18n:Localize Key=Cancel}" Title="{i18n:Localize Key=ConfirmCloseApplication_Title}" x:Load="{x:Bind IsConfirmClosingDialogLoaded, Mode=OneWay}">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{i18n:Localize Key=ConfirmCloseAppliction_Description}" />
+        <CheckBox x:Name="CheckBox_DontShowAgain" IsChecked="False">
+          <TextBlock Text="{i18n:Localize Key=ConfirmCloseApplication_DontShowAgain}" VerticalAlignment="Center" />
+        </CheckBox>
+      </StackPanel>
+    </ContentDialog>
+  </Grid>
+</UserControl>

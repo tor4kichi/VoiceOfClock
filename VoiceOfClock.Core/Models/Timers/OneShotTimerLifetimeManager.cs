@@ -22,7 +22,7 @@ public sealed class OneShotTimerLifetimeManager
     , IRecipient<ToastNotificationActivatedMessage>
 { 
     private readonly ITimeTriggerService _timeTriggerService;
-    private readonly ISoundContentPlayerService _soundContentPlayerService;
+    private readonly Lazy<ISoundContentPlayerService> _soundContentPlayerService;
     private readonly IToastNotificationService _toastNotificationService;
     private readonly OneShotTimerRepository _oneShotTimerRepository;
     private readonly OneShotTimerRunningRepository _oneShotTimerRunningRepository;
@@ -34,7 +34,7 @@ public sealed class OneShotTimerLifetimeManager
     public OneShotTimerLifetimeManager(
         IMessenger messenger,
         ITimeTriggerService timeTriggerService,
-        ISoundContentPlayerService soundContentPlayerService,
+        Lazy<ISoundContentPlayerService> soundContentPlayerService,
         IToastNotificationService toastNotificationService,
         OneShotTimerRepository oneShotTimerRepository,
         OneShotTimerRunningRepository oneShotTimerRunningRepository,
@@ -112,7 +112,7 @@ public sealed class OneShotTimerLifetimeManager
 
         try
         {
-            await _soundContentPlayerService.PrepareSoundContentAsync(entity.SoundSourceType, entity.SoundContent);
+            await _soundContentPlayerService.Value.PrepareSoundContentAsync(entity.SoundSourceType, entity.SoundContent);
         }
         catch (Exception ex)
         {
@@ -168,7 +168,7 @@ public sealed class OneShotTimerLifetimeManager
         try
         {
             _messenger.Send(new NotifyAudioStartingMessage(entity));
-            await _soundContentPlayerService.PlaySoundContentAsync(entity.SoundSourceType, entity.SoundContent, cancellationToken: ct);
+            await _soundContentPlayerService.Value.PlaySoundContentAsync(entity.SoundSourceType, entity.SoundContent, cancellationToken: ct);
             CancelTimerPlayingAudio(entity, NotifyAudioEndedReason.Completed);
         }
         catch (OperationCanceledException) { }

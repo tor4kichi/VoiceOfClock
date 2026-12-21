@@ -38,6 +38,7 @@ public sealed class TimeTriggerRepository : Core.Infrastructure.LiteDBRepository
          : base(database)
     {
         _collection.EnsureIndex(x => x.TriggerTime);
+        _collection.EnsureIndex(x => x.GroupId);
     }
 
     public TimeTriggerEntity? GetNextTrigger()
