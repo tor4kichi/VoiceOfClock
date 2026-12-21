@@ -206,6 +206,7 @@ public partial class App : Application
         _trayIconService.OpenAlarmRequested += TrayIconService_OpenAlarmRequested;
         _trayIconService.OpenTimerRequested += TrayIconService_OpenTimerRequested;
         _trayIconService.OpenTimeSpeechRequested += TrayIconService_OpenTimeSpeechRequested;
+        _trayIconService.OpenStopwatchRequested += TrayIconService_OpenStopwatchRequested;
         _trayIconService.ExitRequested += TrayIconService_ExitRequested;
     }
 
@@ -315,7 +316,8 @@ public partial class App : Application
         LaunchAndBringToForegroundIfNeeded();
     }
 
-    private MainWindow? _window;    
+    private MainWindow? _window;
+    private StopwatchWindow? _stopwatchWindow;
 
     private void TrayIconService_OpenWindowRequested(object? sender, EventArgs e)
     {
@@ -335,6 +337,22 @@ public partial class App : Application
     private void TrayIconService_OpenTimeSpeechRequested(object? sender, EventArgs e)
     {
         LaunchAndBringToForegroundIfNeeded(pageType: typeof(Views.PeriodicTimerPage));
+    }
+
+    private void TrayIconService_OpenStopwatchRequested(object? sender, EventArgs e)
+    {
+        ShowStopwatchWindow();
+    }
+
+    internal void ShowStopwatchWindow()
+    {
+        if (_stopwatchWindow is null)
+        {
+            _stopwatchWindow = new StopwatchWindow();
+            _stopwatchWindow.Closed += (_, _) => _stopwatchWindow = null;
+        }
+
+        _stopwatchWindow.Activate();
     }
 
     private void TrayIconService_ExitRequested(object? sender, EventArgs e)
@@ -365,6 +383,7 @@ public partial class App : Application
     internal void PrepareForExit()
     {
         _isExitRequested = true;
+        _stopwatchWindow?.Close();
         _trayIconService.Dispose();
     }
 

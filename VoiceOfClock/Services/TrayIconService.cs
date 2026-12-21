@@ -26,6 +26,7 @@ public sealed class TrayIconService : ITrayIconService
     public event EventHandler? OpenAlarmRequested;
     public event EventHandler? OpenTimerRequested;
     public event EventHandler? OpenTimeSpeechRequested;
+    public event EventHandler? OpenStopwatchRequested;
     public event EventHandler? ExitRequested;
 
     public void SetEnabled(bool enabled)
@@ -72,6 +73,13 @@ public sealed class TrayIconService : ITrayIconService
         };
         openTimeSpeechMenuItem.Click += (_, _) => RaiseEventAfterCurrentDispatch(OpenTimeSpeechRequested);
         contextFlyout.Items.Add(openTimeSpeechMenuItem);
+
+        var openStopwatchMenuItem = new MenuFlyoutItem
+        {
+            Text = "Tray_OpenStopwatch".Translate(),
+        };
+        openStopwatchMenuItem.Click += (_, _) => RaiseEventAfterCurrentDispatch(OpenStopwatchRequested);
+        contextFlyout.Items.Add(openStopwatchMenuItem);
         contextFlyout.Items.Add(new MenuFlyoutSeparator());
 
         var exitMenuItem = new MenuFlyoutItem

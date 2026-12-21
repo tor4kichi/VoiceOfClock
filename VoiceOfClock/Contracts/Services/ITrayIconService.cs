@@ -8,6 +8,7 @@ public interface ITrayIconService : IDisposable
     event EventHandler? OpenAlarmRequested;
     event EventHandler? OpenTimerRequested;
     event EventHandler? OpenTimeSpeechRequested;
+    event EventHandler? OpenStopwatchRequested;
     event EventHandler? ExitRequested;
 
     void SetEnabled(bool enabled);

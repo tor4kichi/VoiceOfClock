@@ -54,12 +54,15 @@ public sealed partial class MainWindow : Window
     {
         this.InitializeComponent();        
         _applicationSettings = Ioc.Default.GetRequiredService<ApplicationSettings>();
-        (this.Content as FrameworkElement)!.RequestedTheme = _applicationSettings.Theme switch
+        var root = (FrameworkElement)this.Content!;
+        root.RequestedTheme = _applicationSettings.Theme switch
         {
             Core.Models.ApplicationTheme.Default => ElementTheme.Default,
             Core.Models.ApplicationTheme.Dark => ElementTheme.Dark,
             Core.Models.ApplicationTheme.Light => ElementTheme.Light,
         };
+        root.ActualThemeChanged += (_, _) => UpdateTitleBarTheme(root);
+        UpdateTitleBarTheme(root);
         TextBlock_AppTitle.Text = SystemInformation.Instance.ApplicationName;
 
         ExtendsContentIntoTitleBar = true;
@@ -98,6 +101,16 @@ public sealed partial class MainWindow : Window
 
         Activated += MainWindow_Activated;
         AppWindow.Closing += AppWindow_Closing;
+    }
+
+    private void UpdateTitleBarTheme(FrameworkElement root)
+    {
+        AppWindow.TitleBar.PreferredTheme = root.ActualTheme switch
+        {
+            ElementTheme.Dark => TitleBarTheme.Dark,
+            ElementTheme.Light => TitleBarTheme.Light,
+            _ => TitleBarTheme.UseDefaultAppMode,
+        };
     }
 
     private async void MainWindow_Activated(object sender, WindowActivatedEventArgs args)
@@ -222,6 +235,11 @@ public sealed partial class MainWindow : Window
     private void NVI_PeriodicTimer_Tapped(object sender, TappedRoutedEventArgs e)
     {
         Navigate(typeof(Views.PeriodicTimerPage), null);
+    }
+
+    private void NVI_Stopwatch_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        App.Current.ShowStopwatchWindow();
     }
 
 

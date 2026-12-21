@@ -72,6 +72,12 @@
             <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE994;" />
           </NavigationViewItem.Icon>
         </NavigationViewItem>
+        <NavigationViewItem x:Name="NVI_Stopwatch" Content="{i18n:Localize Key=StopwatchMenuTitle}" Tapped="NVI_Stopwatch_Tapped"
+                            FlowDirection="RightToLeft">
+          <NavigationViewItem.Icon>
+            <SymbolIcon Symbol="Clock" />
+          </NavigationViewItem.Icon>
+        </NavigationViewItem>
       </NavigationView.MenuItems>
 
       <NavigationView.FooterMenuItems>

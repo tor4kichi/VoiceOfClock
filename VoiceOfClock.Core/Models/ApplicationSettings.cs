@@ -15,6 +15,13 @@ public enum ApplicationTheme
     Dark,
 }
 
+public enum StopwatchViewMode
+{
+    AnalogAndDigital,
+    AnalogOnly,
+    DigitalOnly,
+}
+
 public sealed class ApplicationSettings : SettingsBase
 {
     public ApplicationSettings()
@@ -25,6 +32,13 @@ public sealed class ApplicationSettings : SettingsBase
         _allowResidentExecution = Read(false, nameof(AllowResidentExecution));
         _hasShownStartupTaskPrompt = Read(false, nameof(HasShownStartupTaskPrompt));
         _lastStoreAppUpdateCheckUtcTicks = Read(0L, nameof(LastStoreAppUpdateCheckUtcTicks));
+        _stopwatchFrameRate = Read(0, nameof(StopwatchFrameRate));
+        _stopwatchViewMode = Enum.Parse<StopwatchViewMode>(Read(StopwatchViewMode.AnalogAndDigital.ToString(), nameof(StopwatchViewMode))!);
+        _showStopwatchLaps = Read(true, nameof(ShowStopwatchLaps));
+        _stopwatchWindowLeft = Read(int.MinValue, nameof(StopwatchWindowLeft));
+        _stopwatchWindowTop = Read(int.MinValue, nameof(StopwatchWindowTop));
+        _stopwatchWindowWidth = Read(360, nameof(StopwatchWindowWidth));
+        _stopwatchWindowHeight = Read(360, nameof(StopwatchWindowHeight));
     }
 
     private ApplicationTheme _themeName;
@@ -76,6 +90,64 @@ public sealed class ApplicationSettings : SettingsBase
     {
         get => _lastStoreAppUpdateCheckUtcTicks;
         set => SetProperty(ref _lastStoreAppUpdateCheckUtcTicks, value);
+    }
+
+    private int _stopwatchFrameRate;
+    public int StopwatchFrameRate
+    {
+        get => _stopwatchFrameRate;
+        set => SetProperty(ref _stopwatchFrameRate, value);
+    }
+
+    private StopwatchViewMode _stopwatchViewMode;
+    public StopwatchViewMode StopwatchViewMode
+    {
+        get => _stopwatchViewMode;
+        set
+        {
+            if (_stopwatchViewMode != value)
+            {
+                OnPropertyChanging();
+                _stopwatchViewMode = value;
+                Save(_stopwatchViewMode.ToString());
+                OnPropertyChanged();
+            }
+        }
+    }
+
+    private bool _showStopwatchLaps;
+    public bool ShowStopwatchLaps
+    {
+        get => _showStopwatchLaps;
+        set => SetProperty(ref _showStopwatchLaps, value);
+    }
+
+    private int _stopwatchWindowLeft;
+    public int StopwatchWindowLeft
+    {
+        get => _stopwatchWindowLeft;
+        set => SetProperty(ref _stopwatchWindowLeft, value);
+    }
+
+    private int _stopwatchWindowTop;
+    public int StopwatchWindowTop
+    {
+        get => _stopwatchWindowTop;
+        set => SetProperty(ref _stopwatchWindowTop, value);
+    }
+
+    private int _stopwatchWindowWidth;
+    public int StopwatchWindowWidth
+    {
+        get => _stopwatchWindowWidth;
+        set => SetProperty(ref _stopwatchWindowWidth, value);
+    }
+
+    private int _stopwatchWindowHeight;
+    public int StopwatchWindowHeight
+    {
+        get => _stopwatchWindowHeight;
+        set => SetProperty(ref _stopwatchWindowHeight, value);
     }
 
 }
