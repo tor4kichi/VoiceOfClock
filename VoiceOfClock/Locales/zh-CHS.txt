@@ -161,24 +161,6 @@ Tray_OpenAlarm = 打开闹钟
 Tray_OpenTimer = 打开计时器
 Tray_OpenTimeSpeech = 打开报时
 Tray_OpenStopwatch = 打开秒表
-Stopwatch_Start = 开始
-Stopwatch_Pause = 暂停
-Stopwatch_Stop = 停止
-Stopwatch_Lap = 计圈
-Stopwatch_Reset = 重置
-Stopwatch_FrameRate = 帧率
-Stopwatch_Unlimited = 不限
-Stopwatch_DisplayMode = 显示方式
-Stopwatch_Display_AnalogAndDigital = 模拟 + 数字
-Stopwatch_Display_AnalogOnly = 仅模拟
-Stopwatch_Display_DigitalOnly = 仅数字
-Stopwatch_FractionalSecondsFormat = 秒的小数部分
-Stopwatch_FrameFormat = 帧
-Stopwatch_DecimalFormat = 小数
-Stopwatch_ShowLaps = 显示圈速
-Stopwatch_HideLaps = 隐藏圈速
-Stopwatch_Laps = 圈速
-Stopwatch_ClearLaps = 清除
 Tray_ExitApplication = 退出应用程序
 AppUpdate_ButtonToolTip = 更新应用程序
 AppUpdate_CheckButton = 检查更新
@@ -249,6 +231,26 @@ OneShotTimerAddDialog_Title = 添加计时器
 OneShotTimer_ToastNotificationTitle = 计时器
 OneShotTimer_TemporaryTitle = 定时器（{0}）
 OneShotTimer_CautionWhenActive = 计时器只会在应用程序运行时响起。
+
+#### 秒表
+Stopwatch_Start = 开始
+Stopwatch_Pause = 暂停
+Stopwatch_Stop = 停止
+Stopwatch_Lap = 计圈
+Stopwatch_Reset = 重置
+Stopwatch_FrameRate = 帧率
+Stopwatch_Unlimited = 不限
+Stopwatch_DisplayMode = 显示方式
+Stopwatch_Display_AnalogAndDigital = 模拟 + 数字
+Stopwatch_Display_AnalogOnly = 仅模拟
+Stopwatch_Display_DigitalOnly = 仅数字
+Stopwatch_FractionalSecondsFormat = 秒的小数部分
+Stopwatch_FrameFormat = 帧
+Stopwatch_DecimalFormat = 小数
+Stopwatch_ShowLaps = 显示圈速
+Stopwatch_HideLaps = 隐藏圈速
+Stopwatch_Laps = 圈速
+Stopwatch_ClearLaps = 清除
 
 
 

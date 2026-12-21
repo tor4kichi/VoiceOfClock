@@ -155,24 +155,6 @@ Tray_OpenAlarm = Abrir alarmes
 Tray_OpenTimer = Abrir temporizador
 Tray_OpenTimeSpeech = Abrir avisos de hora
 Tray_OpenStopwatch = Abrir cronômetro
-Stopwatch_Start = Iniciar
-Stopwatch_Pause = Pausar
-Stopwatch_Stop = Parar
-Stopwatch_Lap = Volta
-Stopwatch_Reset = Redefinir
-Stopwatch_FrameRate = Taxa de quadros
-Stopwatch_Unlimited = Ilimitada
-Stopwatch_DisplayMode = Exibição
-Stopwatch_Display_AnalogAndDigital = Analógico + digital
-Stopwatch_Display_AnalogOnly = Somente analógico
-Stopwatch_Display_DigitalOnly = Somente digital
-Stopwatch_FractionalSecondsFormat = Frações de segundo
-Stopwatch_FrameFormat = Quadros
-Stopwatch_DecimalFormat = Decimal
-Stopwatch_ShowLaps = Mostrar tempos de volta
-Stopwatch_HideLaps = Ocultar tempos de volta
-Stopwatch_Laps = Tempos de volta
-Stopwatch_ClearLaps = Limpar
 Tray_ExitApplication = Sair do aplicativo
 AppUpdate_ButtonToolTip = Atualizar aplicativo
 AppUpdate_CheckButton = Verificar atualizações
@@ -240,6 +222,26 @@ OneShotTimerAddDialog_Title = Adicionar temporizador
 OneShotTimer_ToastNotificationTitle = Temporizador
 OneShotTimer_TemporaryTitle = Temporizador ({0})
 OneShotTimer_CautionWhenActive = O temporizador só tocará enquanto o aplicativo estiver em execução.
+
+#### Cronômetro
+Stopwatch_Start = Iniciar
+Stopwatch_Pause = Pausar
+Stopwatch_Stop = Parar
+Stopwatch_Lap = Volta
+Stopwatch_Reset = Redefinir
+Stopwatch_FrameRate = Taxa de quadros
+Stopwatch_Unlimited = Ilimitada
+Stopwatch_DisplayMode = Exibição
+Stopwatch_Display_AnalogAndDigital = Analógico + digital
+Stopwatch_Display_AnalogOnly = Somente analógico
+Stopwatch_Display_DigitalOnly = Somente digital
+Stopwatch_FractionalSecondsFormat = Frações de segundo
+Stopwatch_FrameFormat = Quadros
+Stopwatch_DecimalFormat = Decimal
+Stopwatch_ShowLaps = Mostrar tempos de volta
+Stopwatch_HideLaps = Ocultar tempos de volta
+Stopwatch_Laps = Tempos de volta
+Stopwatch_ClearLaps = Limpar
 
 
 #### Sons de notificação
