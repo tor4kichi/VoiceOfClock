@@ -245,14 +245,14 @@ public sealed partial class StopwatchWindow : Window
 
     private void ShowLapsToggle_Toggled(object sender, RoutedEventArgs e)
     {
-        _settings.ShowStopwatchLaps = ShowLapsToggle.IsOn;
         UpdateControls();
     }
 
     private void UpdateControls()
     {
-        var runningLabel = _settings.ShowStopwatchLaps ? "Stopwatch_Pause" : "Stopwatch_Stop";
-        StartPauseButton.Content = (_stopwatch.IsRunning ? runningLabel : "Stopwatch_Start").Translate();
+        StartPauseButton_Icon.Symbol = (_stopwatch.IsRunning 
+                ? (_settings.ShowStopwatchLaps ? Symbol.Pause : Symbol.Stop) 
+            : Symbol.Play);
         LapButton.IsEnabled = _stopwatch.IsRunning;
     }
 

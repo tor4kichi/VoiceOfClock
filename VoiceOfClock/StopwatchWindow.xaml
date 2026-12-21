@@ -8,236 +8,268 @@
         xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
   xmlns:i18nExt="using:I18NPortable.Xaml.Extensions"
   Title="{i18nExt:Localize Key=StopwatchMenuTitle}">
-  <Grid x:Name="LayoutRoot" Background="{ThemeResource SystemControlAcrylicWindowBrush}">
-    <VisualStateManager.VisualStateGroups>
-      <VisualStateGroup x:Name="OrientationStates">
-        <VisualState x:Name="PortraitState">
-          <VisualState.StateTriggers>
-            <local:StopwatchOrientationStateTrigger TargetElement="{x:Bind LayoutRoot}"
-                                                    Orientation="Portrait" />
-          </VisualState.StateTriggers>
-          <VisualState.Setters>
-            <Setter Target="PortraitLayout.Visibility" Value="Visible" />
-            <Setter Target="LandscapeLayout.Visibility" Value="Collapsed" />
-          </VisualState.Setters>
-        </VisualState>
-        <VisualState x:Name="LandscapeState">
-          <VisualState.StateTriggers>
-            <local:StopwatchOrientationStateTrigger TargetElement="{x:Bind LayoutRoot}"
-                                                    Orientation="Landscape" />
-          </VisualState.StateTriggers>
-          <VisualState.Setters>
-            <Setter Target="PortraitLayout.Visibility" Value="Collapsed" />
-            <Setter Target="LandscapeLayout.Visibility" Value="Visible" />
-          </VisualState.Setters>
-        </VisualState>
-      </VisualStateGroup>
-      <VisualStateGroup x:Name="DisplayModeStates">
-        <VisualState x:Name="AnalogAndDigitalState">
-          <VisualState.StateTriggers>
-            <stateTriggers:CompareStateTrigger Comparison="Equal"
-                                               Value="{x:Bind DisplayModeComboBox.SelectedIndex, Mode=OneWay}"
-                                               To="0" />
-          </VisualState.StateTriggers>
-        </VisualState>
-        <VisualState x:Name="AnalogOnlyState">
-          <VisualState.StateTriggers>
-            <stateTriggers:CompareStateTrigger Comparison="Equal"
-                                               Value="{x:Bind DisplayModeComboBox.SelectedIndex, Mode=OneWay}"
-                                               To="1" />
-          </VisualState.StateTriggers>
-        </VisualState>
-        <VisualState x:Name="DigitalOnlyState">
-          <VisualState.StateTriggers>
-            <stateTriggers:CompareStateTrigger Comparison="Equal"
-                                               Value="{x:Bind DisplayModeComboBox.SelectedIndex, Mode=OneWay}"
-                                               To="2" />
-          </VisualState.StateTriggers>
-          <VisualState.Setters>
-            <Setter Target="DialCanvas.Visibility" Value="Collapsed" />
-          </VisualState.Setters>
-        </VisualState>
-      </VisualStateGroup>
-      <VisualStateGroup x:Name="LapVisibilityStates">
-        <VisualState x:Name="LapsVisibleState">
-          <VisualState.StateTriggers>
-            <StateTrigger IsActive="{x:Bind _settings.ShowStopwatchLaps, Mode=OneWay}" />
-          </VisualState.StateTriggers>
-          <VisualState.Setters>
-            <Setter Target="PortraitLapPanel.Visibility" Value="Visible" />
-            <Setter Target="PortraitClearLapsButton.Visibility" Value="Visible" />
-            <Setter Target="LandscapeLapPanel.Visibility" Value="Visible" />
-            <Setter Target="LandscapeClearLapsButton.Visibility" Value="Visible" />
-            <Setter Target="LapButton.Visibility" Value="Visible" />
-          </VisualState.Setters>
-        </VisualState>
-      </VisualStateGroup>
-    </VisualStateManager.VisualStateGroups>
+  <UserControl>
+    <Grid x:Name="LayoutRoot"
+          Background="{ThemeResource ApplicationContentBackgroundBrush}">
+      <VisualStateManager.VisualStateGroups>
+        <VisualStateGroup x:Name="OrientationStates">
+          <VisualState x:Name="PortraitState">
+            <VisualState.StateTriggers>
+              <local:StopwatchOrientationStateTrigger TargetElement="{x:Bind LayoutRoot}"
+                                                      Orientation="Portrait" />
+            </VisualState.StateTriggers>
+            <VisualState.Setters>
+              <Setter Target="PortraitLayout.Visibility"
+                      Value="Visible" />
+              <Setter Target="LandscapeLayout.Visibility"
+                      Value="Collapsed" />
+            </VisualState.Setters>
+          </VisualState>
+          <VisualState x:Name="LandscapeState">
+            <VisualState.StateTriggers>
+              <local:StopwatchOrientationStateTrigger TargetElement="{x:Bind LayoutRoot}"
+                                                      Orientation="Landscape" />
+            </VisualState.StateTriggers>
+            <VisualState.Setters>
+              <Setter Target="PortraitLayout.Visibility"
+                      Value="Collapsed" />
+              <Setter Target="LandscapeLayout.Visibility"
+                      Value="Visible" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+        <VisualStateGroup x:Name="DisplayModeStates">
+          <VisualState x:Name="AnalogAndDigitalState">
+            <VisualState.StateTriggers>
+              <stateTriggers:CompareStateTrigger Comparison="Equal"
+                                                 Value="{x:Bind DisplayModeComboBox.SelectedIndex, Mode=OneWay}"
+                                                 To="0" />
+            </VisualState.StateTriggers>
+          </VisualState>
+          <VisualState x:Name="AnalogOnlyState">
+            <VisualState.StateTriggers>
+              <stateTriggers:CompareStateTrigger Comparison="Equal"
+                                                 Value="{x:Bind DisplayModeComboBox.SelectedIndex, Mode=OneWay}"
+                                                 To="1" />
+            </VisualState.StateTriggers>
+          </VisualState>
+          <VisualState x:Name="DigitalOnlyState">
+            <VisualState.StateTriggers>
+              <stateTriggers:CompareStateTrigger Comparison="Equal"
+                                                 Value="{x:Bind DisplayModeComboBox.SelectedIndex, Mode=OneWay}"
+                                                 To="2" />
+            </VisualState.StateTriggers>
+            <VisualState.Setters>
+              <Setter Target="DialCanvas.Visibility"
+                      Value="Collapsed" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+        <VisualStateGroup x:Name="LapVisibilityStates">
+          <VisualState x:Name="LapsVisibleState">
+            <VisualState.StateTriggers>
+              <StateTrigger IsActive="{x:Bind _settings.ShowStopwatchLaps, Mode=OneWay}" />
+            </VisualState.StateTriggers>
+            <VisualState.Setters>
+              <Setter Target="PortraitLapPanel.Visibility"
+                      Value="Visible" />
+              <Setter Target="LandscapeLapPanel.Visibility"
+                      Value="Visible" />
+              <Setter Target="LapButton.Visibility"
+                      Value="Visible" />
+            </VisualState.Setters>
+          </VisualState>
+        </VisualStateGroup>
+      </VisualStateManager.VisualStateGroups>
 
-    <Grid.RowDefinitions>
-      <RowDefinition Height="32" />
-      <RowDefinition Height="*" />
-      <RowDefinition Height="Auto" />
-    </Grid.RowDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="32" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
 
-    <TextBlock x:Name="ThemePrimaryColorSource"
-               Foreground="{ThemeResource TextFillColorPrimaryBrush}"
-               Visibility="Collapsed" />
-    <TextBlock x:Name="ThemeAccentColorSource"
-               Foreground="{ThemeResource AccentFillColorDefaultBrush}"
-               Visibility="Collapsed" />
+      <TextBlock x:Name="ThemePrimaryColorSource"
+                 Foreground="{ThemeResource TextFillColorPrimaryBrush}"
+                 Visibility="Collapsed" />
+      <TextBlock x:Name="ThemeAccentColorSource"
+                 Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                 Visibility="Collapsed" />
 
-    <Border Grid.Row="0"
-            BorderBrush="{ThemeResource SystemBaseLowColor}"
-            BorderThickness="0 0 0 1"
-            Padding="8 0 0 0">
-      <StackPanel Orientation="Horizontal" Spacing="4">
-        <Image Source="/Assets/Square44x44Logo.png" Height="24" />
-        <TextBlock Text="{i18nExt:Localize Key=StopwatchMenuTitle}"
-                   VerticalAlignment="Center"/>
-      </StackPanel>
-    </Border>
+      <Border Grid.Row="0"
+              BorderBrush="{ThemeResource SystemBaseLowColor}"
+              BorderThickness="0 0 0 1"
+              Padding="8 0 0 0">
+        <StackPanel Orientation="Horizontal"
+                    Spacing="4">
+          <Image Source="/Assets/Square44x44Logo.png"
+                 Height="24" />
+          <TextBlock Text="{i18nExt:Localize Key=StopwatchMenuTitle}"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
 
-    <Grid Grid.Row="1">
-      <controls:DockPanel>
-        <Grid x:Name="PortraitLayout"
-              Visibility="Visible"
-              controls:DockPanel.Dock="Bottom">
-          <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-          </Grid.RowDefinitions>
-          <StackPanel x:Name="PortraitLapPanel"
-                      Grid.Row="1"
-                      Spacing="4"
-                      Padding="8,0,8,8"
-                      Visibility="Collapsed">
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <TextBlock x:Name="PortraitLapTitle"
-                         Text="{i18nExt:Localize Key=Stopwatch_Laps}"
-                         VerticalAlignment="Center" />
-              <Button x:Name="PortraitClearLapsButton"
-                      Grid.Column="1"
-                      Content="{i18nExt:Localize Key=Stopwatch_ClearLaps}"
-                      Click="ClearLaps_Click"
-                      Visibility="Collapsed" />
-            </Grid>
-            <ListView ItemsSource="{x:Bind LapTimes, Mode=OneWay}"
-                      MaxHeight="100"
-                      SelectionMode="None">
-              <ListView.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock Text="{Binding}" />
-                </DataTemplate>
-              </ListView.ItemTemplate>
-            </ListView>
-          </StackPanel>
-        </Grid>
-
-        <Grid x:Name="LandscapeLayout"
-              Visibility="Collapsed"
-              controls:DockPanel.Dock="Right">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="Auto" />
-          </Grid.ColumnDefinitions>
-          
-          <StackPanel x:Name="LandscapeLapPanel"
-                      Grid.Column="1"
-                      Width="130"
-                      Spacing="4"
-                      Padding="8,0,8,8"
-                      Visibility="Collapsed">
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-              </Grid.ColumnDefinitions>
-              <TextBlock x:Name="LandscapeLapTitle"
-                         Text="{i18nExt:Localize Key=Stopwatch_Laps}"
-                         VerticalAlignment="Center" />
-              <Button x:Name="LandscapeClearLapsButton"
-                      Grid.Column="1"
-                      Content="{i18nExt:Localize Key=Stopwatch_ClearLaps}"
-                      Click="ClearLaps_Click"
-                      Visibility="Collapsed" />
-            </Grid>
-            <ListView ItemsSource="{x:Bind LapTimes, Mode=OneWay}"
-                      SelectionMode="None">
-              <ListView.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock Text="{Binding}" />
-                </DataTemplate>
-              </ListView.ItemTemplate>
-            </ListView>
-          </StackPanel>
-        </Grid>
-        <Grid x:Name="FaceArea"
-              Grid.Row="0">
-          <canvas:CanvasControl x:Name="DialCanvas"
-                                Draw="DialCanvas_Draw" />
-          <canvas:CanvasControl x:Name="HandCanvas"
-                                Draw="HandCanvas_Draw" />
-        </Grid>
-      </controls:DockPanel>
-    </Grid>
-
-    <Grid Grid.Row="2" Padding="8">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto" />
-        <ColumnDefinition Width="*" />
-        <ColumnDefinition Width="Auto" />
-      </Grid.ColumnDefinitions>
-      <StackPanel Orientation="Horizontal" Spacing="8">
-        <Button x:Name="StartPauseButton"
-                Content="{i18nExt:Localize Key=Stopwatch_Start}"
-                Click="StartPause_Click" />
-        <Button x:Name="LapButton"
-                Content="{i18nExt:Localize Key=Stopwatch_Lap}"
-                Click="Lap_Click"
-                Visibility="Collapsed" />
-        <Button x:Name="ResetButton"
-                Content="{i18nExt:Localize Key=Stopwatch_Reset}"
-                Click="Reset_Click" />
-      </StackPanel>
-      <Button x:Name="SettingsButton"
-              Grid.Column="2"
-              Content="&#xE713;"
-              ToolTipService.ToolTip="{i18nExt:Localize Key=Settings}"
-              AutomationProperties.Name="{i18nExt:Localize Key=Settings}"
-              FontFamily="Segoe Fluent Icons">
-        <Button.Flyout>
-          <Flyout Placement="TopEdgeAlignedRight">
-            <StackPanel MinWidth="220" Spacing="8">
-              <TextBlock x:Name="FrameRateLabel"
-                         Text="{i18nExt:Localize Key=Stopwatch_FrameRate}" />
-              <ComboBox x:Name="FrameRateComboBox" SelectionChanged="FrameRateComboBox_SelectionChanged">
-                <ComboBoxItem Tag="0" Content="{i18nExt:Localize Key=Stopwatch_Unlimited}" />
-                <ComboBoxItem Tag="60" Content="60 FPS" />
-                <ComboBoxItem Tag="48" Content="48 FPS" />
-                <ComboBoxItem Tag="30" Content="30 FPS" />
-                <ComboBoxItem Tag="24" Content="24 FPS" />
-              </ComboBox>
-              <TextBlock x:Name="DisplayModeLabel"
-                         Text="{i18nExt:Localize Key=Stopwatch_DisplayMode}" />
-              <ComboBox x:Name="DisplayModeComboBox" SelectionChanged="DisplayModeComboBox_SelectionChanged">
-                <ComboBoxItem Tag="0" Content="{i18nExt:Localize Key=Stopwatch_Display_AnalogAndDigital}" />
-                <ComboBoxItem Tag="1" Content="{i18nExt:Localize Key=Stopwatch_Display_AnalogOnly}" />
-                <ComboBoxItem Tag="2" Content="{i18nExt:Localize Key=Stopwatch_Display_DigitalOnly}" />
-              </ComboBox>
-              <ToggleSwitch x:Name="ShowLapsToggle"
-                            Header="{i18nExt:Localize Key=Stopwatch_ShowLaps}"
-                            OnContent="{i18nExt:Localize Key=Stopwatch_ShowLaps}"
-                            OffContent="{i18nExt:Localize Key=Stopwatch_HideLaps}"
-                            Toggled="ShowLapsToggle_Toggled" />
+      <Grid Grid.Row="1">
+        <controls:DockPanel>
+          <Grid x:Name="PortraitLayout"
+                Visibility="Collapsed"
+                controls:DockPanel.Dock="Bottom"
+                BorderBrush="{ThemeResource SystemBaseLowColor}"
+                BorderThickness="0 1 0 0">
+            <StackPanel x:Name="PortraitLapPanel"
+                        Grid.Row="1"
+                        Spacing="4"
+                        Padding="8,4,8,8"
+                        MaxWidth="250"
+                        Visibility="Collapsed">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="PortraitLapTitle"
+                           Text="{i18nExt:Localize Key=Stopwatch_Laps}"
+                           VerticalAlignment="Center" />
+                <Button x:Name="PortraitClearLapsButton"
+                        Grid.Column="1"
+                        ToolTipService.ToolTip="{i18nExt:Localize Key=Stopwatch_ClearLaps}"
+                        Click="ClearLaps_Click">
+                  <SymbolIcon Symbol="Delete" />
+                </Button>
+              </Grid>
+              <ListView ItemsSource="{x:Bind LapTimes, Mode=OneWay}"
+                        MinHeight="100"
+                        MaxHeight="100"
+                        SelectionMode="None">
+                <ListView.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" />
+                  </DataTemplate>
+                </ListView.ItemTemplate>
+              </ListView>
             </StackPanel>
-          </Flyout>
-        </Button.Flyout>
-      </Button>
+          </Grid>
+
+          <Grid x:Name="LandscapeLayout"
+                Visibility="Collapsed"
+                controls:DockPanel.Dock="Right"
+                BorderBrush="{ThemeResource SystemBaseLowColor}"
+                BorderThickness="1 0 0 0">
+            <StackPanel x:Name="LandscapeLapPanel"
+                        Spacing="4"
+                        Padding="8,0,8,8"
+                        Visibility="Collapsed">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="LandscapeLapTitle"
+                           Text="{i18nExt:Localize Key=Stopwatch_Laps}"
+                           VerticalAlignment="Center" />
+                <Button x:Name="LandscapeClearLapsButton"
+                        Grid.Column="1"
+                        ToolTipService.ToolTip="{i18nExt:Localize Key=Stopwatch_ClearLaps}"
+                        Click="ClearLaps_Click">
+                  <SymbolIcon Symbol="Delete" />
+                </Button>
+              </Grid>
+              <ListView ItemsSource="{x:Bind LapTimes, Mode=OneWay}"
+                        SelectionMode="None">
+                <ListView.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" />
+                  </DataTemplate>
+                </ListView.ItemTemplate>
+              </ListView>
+            </StackPanel>
+          </Grid>
+          <Grid Grid.Row="2"
+                Padding="8"
+                controls:DockPanel.Dock="Bottom">
+            <StackPanel Orientation="Horizontal"
+                        Spacing="8"
+                        HorizontalAlignment="Center">
+              <Button x:Name="LapButton"
+                      ToolTipService.ToolTip="{i18nExt:Localize Key=Stopwatch_Lap}"
+                      Click="Lap_Click"
+                      Visibility="Collapsed"
+                      Margin="0 0 8 0">
+                <SymbolIcon Symbol="Flag" />
+              </Button>
+              <Button x:Name="StartPauseButton"
+                      ToolTipService.ToolTip="{i18nExt:Localize Key=Stopwatch_Start}"
+                      Click="StartPause_Click"
+                      Style="{ThemeResource AccentButtonStyle}">
+                <SymbolIcon x:Name="StartPauseButton_Icon"
+                            Symbol="Play" />
+              </Button>
+              <Button x:Name="ResetButton"
+                      ToolTipService.ToolTip="{i18nExt:Localize Key=Stopwatch_Reset}"
+                      Click="Reset_Click">
+                <SymbolIcon Symbol="Refresh" />
+              </Button>
+            </StackPanel>
+          </Grid>
+          <Grid x:Name="FaceArea"
+                Grid.Row="0">
+            <canvas:CanvasControl x:Name="DialCanvas"
+                                  Draw="DialCanvas_Draw" />
+            <canvas:CanvasControl x:Name="HandCanvas"
+                                  Draw="HandCanvas_Draw" />
+
+            <Button x:Name="SettingsButton"
+                    ToolTipService.ToolTip="{i18nExt:Localize Key=Settings}"
+                    AutomationProperties.Name="{i18nExt:Localize Key=Settings}"
+                    Height="34"
+                    Width="48"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="8">
+              <SymbolIcon Symbol="More" />
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <StackPanel MinWidth="120"
+                              Spacing="8">
+                    <TextBlock x:Name="FrameRateLabel"
+                               Text="{i18nExt:Localize Key=Stopwatch_FrameRate}"
+                               HorizontalAlignment="Left" />
+                    <ComboBox x:Name="FrameRateComboBox"
+                              SelectionChanged="FrameRateComboBox_SelectionChanged">
+                      <ComboBoxItem Tag="0"
+                                    Content="{i18nExt:Localize Key=Stopwatch_Unlimited}" />
+                      <ComboBoxItem Tag="60"
+                                    Content="60 FPS" />
+                      <ComboBoxItem Tag="48"
+                                    Content="48 FPS" />
+                      <ComboBoxItem Tag="30"
+                                    Content="30 FPS" />
+                      <ComboBoxItem Tag="24"
+                                    Content="24 FPS" />
+                    </ComboBox>
+                    <TextBlock x:Name="DisplayModeLabel"
+                               Text="{i18nExt:Localize Key=Stopwatch_DisplayMode}" />
+                    <ComboBox x:Name="DisplayModeComboBox"
+                              SelectionChanged="DisplayModeComboBox_SelectionChanged">
+                      <ComboBoxItem Tag="0"
+                                    Content="{i18nExt:Localize Key=Stopwatch_Display_AnalogAndDigital}" />
+                      <ComboBoxItem Tag="1"
+                                    Content="{i18nExt:Localize Key=Stopwatch_Display_AnalogOnly}" />
+                      <ComboBoxItem Tag="2"
+                                    Content="{i18nExt:Localize Key=Stopwatch_Display_DigitalOnly}" />
+                    </ComboBox>
+                    <ToggleSwitch x:Name="ShowLapsToggle"
+                                  Header="{i18nExt:Localize Key=Stopwatch_ShowLaps}"
+                                  OnContent="{i18nExt:Localize Key=Stopwatch_ShowLaps}"
+                                  OffContent="{i18nExt:Localize Key=Stopwatch_HideLaps}"
+                                  IsOn="{x:Bind _settings.ShowStopwatchLaps, Mode=TwoWay}"
+                                  Toggled="ShowLapsToggle_Toggled" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+
+          </Grid>
+        </controls:DockPanel>
+      </Grid>
     </Grid>
-  </Grid>
+  </UserControl>
 </Window>
