@@ -34,6 +34,7 @@ public sealed class ApplicationSettings : SettingsBase
         _lastStoreAppUpdateCheckUtcTicks = Read(0L, nameof(LastStoreAppUpdateCheckUtcTicks));
         _stopwatchFrameRate = Read(0, nameof(StopwatchFrameRate));
         _stopwatchViewMode = Enum.Parse<StopwatchViewMode>(Read(StopwatchViewMode.AnalogAndDigital.ToString(), nameof(StopwatchViewMode))!);
+        _stopwatchUseFrameTime = Read(false, nameof(StopwatchUseFrameTime));
         _showStopwatchLaps = Read(true, nameof(ShowStopwatchLaps));
         _stopwatchWindowLeft = Read(int.MinValue, nameof(StopwatchWindowLeft));
         _stopwatchWindowTop = Read(int.MinValue, nameof(StopwatchWindowTop));
@@ -113,6 +114,13 @@ public sealed class ApplicationSettings : SettingsBase
                 OnPropertyChanged();
             }
         }
+    }
+
+    private bool _stopwatchUseFrameTime;
+    public bool StopwatchUseFrameTime
+    {
+        get => _stopwatchUseFrameTime;
+        set => SetProperty(ref _stopwatchUseFrameTime, value);
     }
 
     private bool _showStopwatchLaps;

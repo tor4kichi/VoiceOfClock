@@ -232,7 +232,17 @@ public sealed partial class StopwatchWindow : Window
         {
             _settings.StopwatchFrameRate = frameRate;
             _lastFrameTimestamp = 0;
+            FrameDisplayToggle.IsEnabled = frameRate > 0;
+            UpdateDisplay();
+            InvalidateHandCanvases();
         }
+    }
+
+    private void FrameDisplayToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        _settings.StopwatchUseFrameTime = FrameDisplayToggle.IsOn;
+        UpdateDisplay();
+        InvalidateHandCanvases();
     }
 
     private void DisplayModeComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -247,6 +257,7 @@ public sealed partial class StopwatchWindow : Window
 
     private void ShowLapsToggle_Toggled(object sender, RoutedEventArgs e)
     {
+        _settings.ShowStopwatchLaps = ShowLapsToggle.IsOn;
         UpdateControls();
     }
 
@@ -255,6 +266,7 @@ public sealed partial class StopwatchWindow : Window
         StartPauseButton_Icon.Symbol = (_stopwatch.IsRunning 
                 ? (_settings.ShowStopwatchLaps ? Symbol.Pause : Symbol.Stop) 
             : Symbol.Play);
+        ToolTipService.SetToolTip(StartPauseButton, (_stopwatch.IsRunning ? "Stopwatch_Pause" : "Stopwatch_Start").Translate());
         LapButton.IsEnabled = _stopwatch.IsRunning;
     }
 
@@ -277,8 +289,20 @@ public sealed partial class StopwatchWindow : Window
         _digitalTime = FormatTime(_stopwatch.Elapsed);
     }
 
-    private static string FormatTime(TimeSpan value)
+    private string FormatTime(TimeSpan value)
     {
+        if (_settings.StopwatchUseFrameTime && _settings.StopwatchFrameRate > 0)
+        {
+            var frameRate = _settings.StopwatchFrameRate;
+            var fractionalTicks = value.Ticks % TimeSpan.TicksPerSecond;
+            var frame = Math.Min(
+                (fractionalTicks * frameRate + TimeSpan.TicksPerSecond / 2) / TimeSpan.TicksPerSecond,
+                frameRate - 1);
+            return value.TotalHours >= 1
+                ? $"{(long)value.TotalHours}:{value.Minutes:00}:{value.Seconds:00}+{frame:00}"
+                : $"{value.Minutes:00}:{value.Seconds:00}+{frame:00}";
+        }
+
         var decimalSeparator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
         return value.TotalHours >= 1
             ? $"{(long)value.TotalHours}:{value.Minutes:00}:{value.Seconds:00}{decimalSeparator}{value.Milliseconds / 10:00}"
@@ -400,7 +424,7 @@ public sealed partial class StopwatchWindow : Window
 
     private void EnsureDigitalTextLayouts(CanvasDevice device, float fontSize)
     {
-        var characters = "0123456789:." + CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+        var characters = "0123456789:.+" + CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
         if (ReferenceEquals(_digitalTextDevice, device) && _digitalTextFontSize == fontSize && _digitalTextCharacters == characters)
         {
             return;

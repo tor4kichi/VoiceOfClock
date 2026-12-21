@@ -226,7 +226,8 @@
                     Margin="8">
               <SymbolIcon Symbol="More" />
               <Button.Flyout>
-                <Flyout Placement="BottomEdgeAlignedLeft">
+                <Flyout Placement="RightEdgeAlignedTop"
+                        ShouldConstrainToRootBounds="False">
                   <StackPanel MinWidth="120"
                               Spacing="8">
                     <TextBlock x:Name="FrameRateLabel"
@@ -245,6 +246,12 @@
                       <ComboBoxItem Tag="24"
                                     Content="24 FPS" />
                     </ComboBox>
+                    <ToggleSwitch x:Name="FrameDisplayToggle"
+                                  Header="{i18nExt:Localize Key=Stopwatch_FractionalSecondsFormat}"
+                                  OnContent="{i18nExt:Localize Key=Stopwatch_FrameFormat}"
+                                  OffContent="{i18nExt:Localize Key=Stopwatch_DecimalFormat}"
+                                  IsOn="{x:Bind _settings.StopwatchUseFrameTime, Mode=TwoWay}"
+                                  Toggled="FrameDisplayToggle_Toggled" />
                     <TextBlock x:Name="DisplayModeLabel"
                                Text="{i18nExt:Localize Key=Stopwatch_DisplayMode}" />
                     <ComboBox x:Name="DisplayModeComboBox"
