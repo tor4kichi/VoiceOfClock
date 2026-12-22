@@ -84,7 +84,7 @@
     <local:NullOrContentStyleSelector x:Key="NullOrSoundSourceVMStyleSelector">
       <local:NullOrContentStyleSelector.Null>
         <Style TargetType="GridViewItem" BasedOn="{StaticResource GridViewItemMicaStyle}">
-          <Setter Property="Background" Value="{ThemeResource AccentAcrylicBackgroundFillColorDefaultBrush}" />
+          <Setter Property="Background" Value="{ThemeResource SystemAccentColorLight3}" />
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />
           <Setter Property="VerticalContentAlignment" Value="Stretch" />
           <Setter Property="MaxWidth" Value="420" />

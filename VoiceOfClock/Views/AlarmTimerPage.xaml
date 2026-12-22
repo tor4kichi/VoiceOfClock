@@ -1,18 +1,17 @@
-﻿<Page
-  x:Class="VoiceOfClock.Views.AlarmTimerPage"
-  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-  xmlns:local="using:VoiceOfClock.Views"
-  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  mc:Ignorable="d"
-  xmlns:viewModels="using:VoiceOfClock.ViewModels" 
-  xmlns:i18n="using:I18NPortable.Xaml.Extensions" 
-  xmlns:sys="using:System"
-  xmlns:globalization="using:System.Globalization"
-    >
+﻿<Page x:Class="VoiceOfClock.Views.AlarmTimerPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="using:VoiceOfClock.Views"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      mc:Ignorable="d"
+      xmlns:viewModels="using:VoiceOfClock.ViewModels"
+      xmlns:i18n="using:I18NPortable.Xaml.Extensions"
+      xmlns:sys="using:System"
+      xmlns:globalization="using:System.Globalization">
   <Page.Resources>
-    <DataTemplate x:Key="AlarmTimerTemplate" x:DataType="viewModels:AlarmTimerViewModel">
+    <DataTemplate x:Key="AlarmTimerTemplate"
+                  x:DataType="viewModels:AlarmTimerViewModel">
       <UserControl>
         <Grid x:Name="Grid_Container"
               CornerRadius="6"
@@ -203,95 +202,139 @@
   <Grid>
     <GridView ItemsSource="{x:Bind _vm.Timers}"
               ItemTemplate="{StaticResource AlarmTimerTemplate}"
-              Margin="8"
+              Padding="16"
               ItemClick="GridView_ItemClick"
               IsItemClickEnabled="True"
               SelectionMode="None">
       <GridView.ItemsPanel>
         <ItemsPanelTemplate>
-          <ItemsWrapGrid ItemWidth="320" Orientation="Horizontal" />
+          <ItemsWrapGrid ItemWidth="320"
+                         Orientation="Horizontal" />
         </ItemsPanelTemplate>
       </GridView.ItemsPanel>
       <GridView.ItemContainerStyle>
-        <Style TargetType="GridViewItem" BasedOn="{StaticResource GridViewItemMicaStyle}">
-          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-          <Setter Property="VerticalContentAlignment" Value="Stretch" />
-          <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
-          <Setter Property="MaxWidth" Value="320" />
-          <Setter Property="Margin" Value="6" />
-          <Setter Property="CornerRadius" Value="6" />
-          <Setter Property="BorderThickness" Value="0.5" />
-          <Setter Property="BorderBrush" Value="{ThemeResource  SystemControlBackgroundBaseLowBrush}" />
+        <Style TargetType="GridViewItem"
+               BasedOn="{StaticResource GridViewItemMicaStyle}">
+          <Setter Property="HorizontalContentAlignment"
+                  Value="Stretch" />
+          <Setter Property="VerticalContentAlignment"
+                  Value="Stretch" />
+          <Setter Property="BackgroundSizing"
+                  Value="OuterBorderEdge" />
+          <Setter Property="MaxWidth"
+                  Value="320" />
+          <Setter Property="Margin"
+                  Value="6" />
+          <Setter Property="CornerRadius"
+                  Value="6" />
+          <Setter Property="BorderThickness"
+                  Value="0.5" />
+          <Setter Property="BorderBrush"
+                  Value="{ThemeResource  SystemControlBackgroundBaseLowBrush}" />
           <Setter Property="ContextFlyout">
             <Setter.Value>
-              <MenuFlyout x:Name="MenuFlyout_TimerItem" Opening="MenuFlyout_TimerItem_Opening">
-                <MenuFlyoutItem x:Name="MenuFlyoutItem_TimerEdit" Text="{i18n:Localize Key=Edit}" Icon="Edit" Command="{x:Bind _vm.EditTimerCommand}" CommandParameter="{Binding}" />
-                <MenuFlyoutItem x:Name="MenuFlyoutItem_TimerDelete" Text="{i18n:Localize Key=Delete}" Icon="Delete" Command="{x:Bind _vm.DeleteTimerCommand}" CommandParameter="{Binding}" />
+              <MenuFlyout x:Name="MenuFlyout_TimerItem"
+                          Opening="MenuFlyout_TimerItem_Opening">
+                <MenuFlyoutItem x:Name="MenuFlyoutItem_TimerEdit"
+                                Text="{i18n:Localize Key=Edit}"
+                                Icon="Edit"
+                                Command="{x:Bind _vm.EditTimerCommand}"
+                                CommandParameter="{Binding}" />
+                <MenuFlyoutItem x:Name="MenuFlyoutItem_TimerDelete"
+                                Text="{i18n:Localize Key=Delete}"
+                                Icon="Delete"
+                                Command="{x:Bind _vm.DeleteTimerCommand}"
+                                CommandParameter="{Binding}" />
               </MenuFlyout>
             </Setter.Value>
           </Setter>
         </Style>
       </GridView.ItemContainerStyle>
-
       <GridView.Header>
         <StackPanel>
-          <TextBlock Text="{i18n:Localize Key=ScheduledPeriodicTimer}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="8 0"
+          <TextBlock Text="{i18n:Localize Key=ScheduledPeriodicTimer}"
+                     Style="{StaticResource SubtitleTextBlockStyle}"
+                     Margin="8 0"
                      x:Name="TextBlock_ScheduleTitle"
-                     Visibility="Collapsed"
-                     />
+                     Visibility="Collapsed" />
         </StackPanel>
       </GridView.Header>
     </GridView>
-
     <StackPanel VerticalAlignment="Bottom">
-
-
-      <Grid x:Name="Grid_PageActions" HorizontalAlignment="Right"  Margin="24"
-          Background="{ThemeResource MicaBackgroundBrush}" Padding="4"
-          BorderBrush="{ThemeResource MicaBorderBrush}"
-          BorderThickness="1"
-          CornerRadius="6"
-          Translation="0, 0, 8"             
-          >
+      <Grid x:Name="Grid_PageActions"
+            HorizontalAlignment="Right"
+            Margin="24"
+            Background="{ThemeResource MicaBackgroundBrush}"
+            Padding="4"
+            BorderBrush="{ThemeResource MicaBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="6"
+            Translation="0, 0, 8">
         <Grid.Shadow>
-          <ThemeShadow  />
+          <ThemeShadow />
         </Grid.Shadow>
         <Grid.Resources>
-          <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-            <Setter Property="Background" Value="Transparent" />
-            <Setter Property="BorderBrush" Value="Transparent" />
-            <Setter Property="Width" Value="40" />
-            <Setter Property="Height" Value="40" />
-            <Setter Property="Padding" Value="4" />
+          <Style TargetType="Button"
+                 BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="Background"
+                    Value="Transparent" />
+            <Setter Property="BorderBrush"
+                    Value="Transparent" />
+            <Setter Property="Width"
+                    Value="40" />
+            <Setter Property="Height"
+                    Value="40" />
+            <Setter Property="Padding"
+                    Value="4" />
           </Style>
-          <Style TargetType="SymbolIcon" x:Name="ActionButtonIconStyle">
-            <Setter Property="RenderTransformOrigin" Value="0.5, 0.5" />
+          <Style TargetType="SymbolIcon"
+                 x:Name="ActionButtonIconStyle">
+            <Setter Property="RenderTransformOrigin"
+                    Value="0.5, 0.5" />
             <Setter Property="RenderTransform">
               <Setter.Value>
-                <ScaleTransform ScaleX="0.80" ScaleY="0.8" />
+                <ScaleTransform ScaleX="0.80"
+                                ScaleY="0.8" />
               </Setter.Value>
             </Setter>
           </Style>
         </Grid.Resources>
-        <StackPanel Orientation="Horizontal" Spacing="2">
-          <Button x:Name="Button_EditTimers" Command="{x:Bind _vm.DeleteToggleCommand}">
-            <SymbolIcon x:Name="SymbolIcon_Edit" Symbol="Edit" Style="{StaticResource ActionButtonIconStyle}" />
+        <StackPanel Orientation="Horizontal"
+                    Spacing="2">
+          <Button x:Name="Button_EditTimers"
+                  Command="{x:Bind _vm.DeleteToggleCommand}">
+            <SymbolIcon x:Name="SymbolIcon_Edit"
+                        Symbol="Edit"
+                        Style="{StaticResource ActionButtonIconStyle}" />
           </Button>
-          <Button x:Name="Button_AddTimer" Command="{x:Bind _vm.AddTimerCommand}" IsEnabled="{x:Bind _vm.NowEditting, Mode=OneWay, Converter={StaticResource BoolNegationConverter}}">
-            <SymbolIcon Symbol="Add" Style="{StaticResource ActionButtonIconStyle}"  />
+          <Button x:Name="Button_AddTimer"
+                  Command="{x:Bind _vm.AddTimerCommand}"
+                  IsEnabled="{x:Bind _vm.NowEditting, Mode=OneWay, Converter={StaticResource BoolNegationConverter}}">
+            <SymbolIcon Symbol="Add"
+                        Style="{StaticResource ActionButtonIconStyle}" />
           </Button>
         </StackPanel>
       </Grid>
-
-
-      <Grid x:Name="Grid_ActiveAlarmInformation" Background="{ThemeResource SystemFillColorCautionBackgroundBrush}" Height="40" VerticalAlignment="Bottom" Visibility="Collapsed">
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8" >
-          <SymbolIcon Symbol="Important" Foreground="{ThemeResource SystemFillColorCautionBrush}" RenderTransformOrigin="0.5, 0.5">
+      <Grid x:Name="Grid_ActiveAlarmInformation"
+            Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
+            Height="40"
+            VerticalAlignment="Bottom"
+            Visibility="Collapsed">
+        <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Spacing="8">
+          <SymbolIcon Symbol="Important"
+                      Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                      RenderTransformOrigin="0.5, 0.5">
             <SymbolIcon.RenderTransform>
-              <ScaleTransform ScaleX="0.8" ScaleY="0.8" />
+              <ScaleTransform ScaleX="0.8"
+                              ScaleY="0.8" />
             </SymbolIcon.RenderTransform>
           </SymbolIcon>
-          <TextBlock Text="{i18n:Localize Key=AlarmTimer_CautionWhenActive}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+          <TextBlock Text="{i18n:Localize Key=AlarmTimer_CautionWhenActive}"
+                     FontSize="13"
+                     FontWeight="SemiBold"
+                     VerticalAlignment="Center" />
         </StackPanel>
       </Grid>
     </StackPanel>
@@ -303,7 +346,8 @@
             <StateTrigger IsActive="{x:Bind _vm.SomeTimerIsActive.Value, Mode=OneWay}" />
           </VisualState.StateTriggers>
           <VisualState.Setters>
-            <Setter Target="Grid_ActiveAlarmInformation.Visibility" Value="Visible" />
+            <Setter Target="Grid_ActiveAlarmInformation.Visibility"
+                    Value="Visible" />
           </VisualState.Setters>
         </VisualState>
       </VisualStateGroup>

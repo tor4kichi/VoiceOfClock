@@ -38,7 +38,7 @@
       DisplayModeChanged="MyNavigationView_DisplayModeChanged"
       IsSettingsVisible="False">
       <NavigationView.PaneHeader>
-        <Border x:Name="PaneContent" Margin="0 32 0 0" />
+        <Border x:Name="PaneContent" Margin="0 48 0 0" />
       </NavigationView.PaneHeader>
       <NavigationView.MenuItems>
         <NavigationViewItem x:Name="NVI_Alerm" Content="{i18n:Localize Key=AlermMenuTitle}" Tapped="NVI_Alerm_Tapped" FlowDirection="RightToLeft">
@@ -68,7 +68,7 @@
         <NavigationViewItem x:Name="NVI_Settings" Icon="Setting" Content="{i18n:Localize Key=Settings}" Tapped="NVI_Settings_Tapped" FlowDirection="RightToLeft" />
       </NavigationView.FooterMenuItems>
       <NavigationView.Content>
-        <Frame x:Name="ContentFrame" CacheSize="5" Margin="0 32 0 0" />
+        <Frame x:Name="ContentFrame" CacheSize="5" Margin="0 48 0 0" />
       </NavigationView.Content>
     </NavigationView>
 
@@ -83,7 +83,10 @@
       <Button x:Name="Button_StoreUpdate" tkControls:DockPanel.Dock="Right" Click="Button_StoreUpdate_Click" Height="32" Width="40" Margin="0 0 140 0" Padding="0" Visibility="Collapsed" Style="{ThemeResource AccentButtonStyle}" ToolTipService.ToolTip="{i18n:Localize Key=AppUpdate_ButtonToolTip}" AutomationProperties.Name="{i18n:Localize Key=AppUpdate_ButtonToolTip}">
         <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE72C;" />
       </Button>
-      <Grid x:Name="AppTitleBarDraggableArea">
+      <Grid x:Name="AppTitleBarDraggableArea" 
+            Height="48" 
+            BorderBrush="{ThemeResource SystemAltLowColor}" 
+            BorderThickness="0 0 0 1">
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center" Spacing="8" x:Name="AppTitleBarInfoPanel" Height="32">
           <Button Padding="0" Background="Transparent" BorderThickness="0">
             <Image Source="/Assets/Square44x44Logo.png" />
@@ -93,7 +96,7 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <TextBlock x:Name="TextBlock_AppTitle" FontSize="13" VerticalAlignment="Center" TextLineBounds="TrimToCapHeight" />
+          <TextBlock x:Name="TextBlock_AppTitle" VerticalAlignment="Center" TextLineBounds="TrimToCapHeight" Margin="8 0 0 0" />
         </StackPanel>
       </Grid>
     </tkControls:DockPanel>
