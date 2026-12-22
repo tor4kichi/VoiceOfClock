@@ -63,6 +63,7 @@
     <PackageReference Include="CommunityToolkit.WinUI.Controls.HeaderedControls" Version="8.3.261208" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.3.261208" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.RadialGauge" Version="8.3.261208" />
+    <PackageReference Include="CommunityToolkit.WinUI.Controls.Segmented" Version="8.3.261208" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.3.261208" />
     <PackageReference Include="CommunityToolkit.WinUI.Converters" Version="8.3.261208" />
     <PackageReference Include="CommunityToolkit.WinUI.Triggers" Version="8.3.261208" />

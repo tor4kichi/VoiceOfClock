@@ -248,12 +248,13 @@
                         <ComboBoxItem Tag="24"
                                       Content="24 FPS" />
                       </ComboBox>
-                      <ToggleSwitch x:Name="FrameDisplayToggle"
-                                    Header="{i18nExt:Localize Key=Stopwatch_FractionalSecondsFormat}"
-                                    OnContent="{i18nExt:Localize Key=Stopwatch_FrameFormat}"
-                                    OffContent="{i18nExt:Localize Key=Stopwatch_DecimalFormat}"
-                                    IsOn="{x:Bind _settings.StopwatchUseFrameTime, Mode=TwoWay}"
-                                    Toggled="FrameDisplayToggle_Toggled" />
+                      
+                      <TextBlock Text="{i18nExt:Localize Key=Stopwatch_FractionalSecondsFormat}" />
+                      <controls:Segmented x:Name="FrameDisplayToggle"
+                                          SelectionChanged="FrameDisplayToggle_SelectionChanged">
+                        <controls:SegmentedItem Content="{i18nExt:Localize Key=Stopwatch_DecimalFormat}" />
+                        <controls:SegmentedItem Content="{i18nExt:Localize Key=Stopwatch_FrameFormat}" />
+                      </controls:Segmented>
                       <TextBlock x:Name="DisplayModeLabel"
                                  Text="{i18nExt:Localize Key=Stopwatch_DisplayMode}" />
                       <ComboBox x:Name="DisplayModeComboBox"

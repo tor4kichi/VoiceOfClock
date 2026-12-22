@@ -85,6 +85,7 @@ public sealed partial class StopwatchWindow : Window
         AppWindow.Closing += (_, _) => SaveWindowBounds();
 
         FrameRateComboBox.SelectedIndex = GetFrameRateIndex(_settings.StopwatchFrameRate);
+        FrameDisplayToggle.SelectedIndex = _settings.StopwatchUseFrameTime ? 1 : 0;
         DisplayModeComboBox.SelectedIndex = (int)_settings.StopwatchViewMode;
         ShowLapsToggle.IsOn = _settings.ShowStopwatchLaps;
         SpeakElapsedToggle.IsOn = _settings.StopwatchSpeakElapsedTime;
@@ -262,9 +263,14 @@ public sealed partial class StopwatchWindow : Window
         }
     }
 
-    private void FrameDisplayToggle_Toggled(object sender, RoutedEventArgs e)
+    private void FrameDisplayToggle_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        _settings.StopwatchUseFrameTime = FrameDisplayToggle.IsOn;
+        if (FrameDisplayToggle.SelectedIndex is not (0 or 1))
+        {
+            return;
+        }
+
+        _settings.StopwatchUseFrameTime = FrameDisplayToggle.SelectedIndex == 1;
         UpdateDisplay();
         InvalidateHandCanvases();
     }
@@ -567,7 +573,7 @@ public sealed partial class StopwatchWindow : Window
             return;
         }
 
-        var fontSize = Math.Clamp(Math.Min((float)sender.ActualWidth, (float)sender.ActualHeight) * 0.085f, 16f, 34f)
+        var fontSize = Math.Clamp(Math.Min((float)sender.ActualWidth, (float)sender.ActualHeight) * 0.085f, 24f, 38f)
             * (_settings.StopwatchViewMode is StopwatchViewMode.DigitalOnly ? 1.5f : 1f);
         EnsureDigitalTextLayouts(sender.Device, fontSize);
 
