@@ -1,19 +1,16 @@
-﻿<Page
-    x:Class="VoiceOfClock.Views.SettingsPage"
-    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:local="using:VoiceOfClock.Views"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  xmlns:tkControls="using:CommunityToolkit.WinUI.Controls"
-  xmlns:viewModels="using:VoiceOfClock.ViewModels"
-  xmlns:i18n="using:I18NPortable.Xaml.Extensions"
-  mc:Ignorable="d"    
-    >
-
+﻿<Page x:Class="VoiceOfClock.Views.SettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:local="using:VoiceOfClock.Views"
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+      xmlns:tkControls="using:CommunityToolkit.WinUI.Controls"
+      xmlns:viewModels="using:VoiceOfClock.ViewModels"
+      xmlns:i18n="using:I18NPortable.Xaml.Extensions"
+      mc:Ignorable="d">
   <Page.Resources>
-
-    <DataTemplate x:DataType="viewModels:ExpanderSettingContent" x:Key="ExpanderSettingContentTemplate">
+    <DataTemplate x:DataType="viewModels:ExpanderSettingContent"
+                  x:Key="ExpanderSettingContentTemplate">
       <tkControls:SettingsExpander Header="{x:Bind Label}"
                                    Description="{x:Bind Description}"
                                    IsExpanded="{x:Bind IsOpen, Mode=TwoWay}"
@@ -27,8 +24,8 @@
         </tkControls:SettingsExpander.Content>
       </tkControls:SettingsExpander>
     </DataTemplate>
-
-    <DataTemplate x:DataType="viewModels:SettingContentWithHeader" x:Key="SettingContentWithHeaderTemplate">
+    <DataTemplate x:DataType="viewModels:SettingContentWithHeader"
+                  x:Key="SettingContentWithHeaderTemplate">
       <tkControls:SettingsCard Header="{x:Bind Label}"
                                Description="{x:Bind Description}">
         <tkControls:SettingsCard.Content>
@@ -40,12 +37,9 @@
         </tkControls:SettingsCard.Content>
       </tkControls:SettingsCard>
     </DataTemplate>
-      
     <local:SettingContentDataTemplateSelector x:Key="SettingContentDataTemplateSelector"
                                               ExpanderSettingContent="{StaticResource ExpanderSettingContentTemplate}"
-                                              SettingContentWithHeader="{StaticResource SettingContentWithHeaderTemplate}"
-                                              >
-
+                                              SettingContentWithHeader="{StaticResource SettingContentWithHeaderTemplate}">
       <local:SettingContentDataTemplateSelector.SettingHeader>
         <DataTemplate x:DataType="viewModels:SettingHeader">
           <TextBlock Text="{x:Bind Title}"
@@ -53,37 +47,39 @@
                      Margin="0 16 0 8" />
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.SettingHeader>
-
       <local:SettingContentDataTemplateSelector.ButtonSettingContent>
         <DataTemplate x:DataType="viewModels:ButtonSettingContent">
-          <Button Content="{x:Bind Label, Mode=OneWay}" Command="{x:Bind DoActionCommand}"
-                  HorizontalAlignment="Right"
-                  />
+          <Button Content="{x:Bind Label, Mode=OneWay}"
+                  Command="{x:Bind DoActionCommand}"
+                  HorizontalAlignment="Right" />
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.ButtonSettingContent>
-
       <local:SettingContentDataTemplateSelector.SliderSettingContent>
         <DataTemplate x:DataType="viewModels:SliderSettingContent">
-          <StackPanel Orientation="Horizontal" Spacing="8">
+          <StackPanel Orientation="Horizontal"
+                      Spacing="8">
             <TextBlock Text="{x:Bind ConvertToString(Value), Mode=OneWay}"
-                       VerticalAlignment="Center"                       
-                       />
-            <Slider x:Name="Slider" Value="{x:Bind Value, Mode=TwoWay}"
-                  Minimum="{Binding MinValue}" Maximum="{Binding MaxValue}"
+                       VerticalAlignment="Center" />
+            <Slider x:Name="Slider"
+                    Value="{x:Bind Value, Mode=TwoWay}"
+                    Minimum="{Binding MinValue}"
+                    Maximum="{Binding MaxValue}"
                     ThumbToolTipValueConverter="{x:Bind ValueConverter}"
-                  TickFrequency="0.01"
-                  StepFrequency="0.01"
-                  MaxWidth="240" MinWidth="200" Padding="0" Margin="0" VerticalAlignment="Center"                                    
-                  HorizontalAlignment="Right"
-                    DataContext="{x:Bind}"
-                  >
+                    TickFrequency="0.01"
+                    StepFrequency="0.01"
+                    MaxWidth="240"
+                    MinWidth="200"
+                    Padding="0"
+                    Margin="0"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Right"
+                    DataContext="{x:Bind}">
 
             </Slider>
 
           </StackPanel>
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.SliderSettingContent>
-
       <local:SettingContentDataTemplateSelector.NumberBoxSettingContent>
         <DataTemplate x:DataType="viewModels:NumberBoxSettingContent">
           <NumberBox Value="{x:Bind Value, Mode=TwoWay}"
@@ -98,75 +94,67 @@
 
       <local:SettingContentDataTemplateSelector.ComboBoxSettingContent>
         <DataTemplate x:DataType="viewModels:ComboBoxSettingContent">
-          
-          <ComboBox ItemsSource="{x:Bind Items}"    
+
+          <ComboBox ItemsSource="{x:Bind Items}"
                     SelectedItem="{x:Bind FirstSelect, Mode=OneTime}"
                     SelectionChanged="{x:Bind ComboBoxSelectionChanged}"
                     HorizontalAlignment="Right"
-                    Header="{x:Bind Description, Mode=OneWay}"
-                    >
+                    Header="{x:Bind Description, Mode=OneWay}">
             <ComboBox.ItemTemplate>
               <DataTemplate x:DataType="viewModels:ComboBoxSettingContentItem">
                 <TextBlock Text="{x:Bind Label}" />
               </DataTemplate>
             </ComboBox.ItemTemplate>
-            
+
           </ComboBox>
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.ComboBoxSettingContent>
-
       <local:SettingContentDataTemplateSelector.ToggleSwitchSettingContent>
         <DataTemplate x:DataType="viewModels:ToggleSwitchSettingContent">
           <ToggleSwitch IsOn="{x:Bind Value, Mode=TwoWay}"
                         OnContent="{x:Bind OnContent}"
                         OffContent="{x:Bind OffContent}"
-                        Style="{StaticResource SettingsToggleSwitch}"            
-                        HorizontalAlignment="Right"
-                        
-            />
+                        Style="{StaticResource SettingsToggleSwitch}"
+                        HorizontalAlignment="Right" />
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.ToggleSwitchSettingContent>
 
       <local:SettingContentDataTemplateSelector.TextSettingContent>
         <DataTemplate x:DataType="viewModels:TextSettingContent">
-          <TextBlock Text="{x:Bind Text, Mode=OneWay}" Opacity="0.7" VerticalAlignment="Center" />
+          <TextBlock Text="{x:Bind Text, Mode=OneWay}"
+                     Opacity="0.7"
+                     VerticalAlignment="Center" />
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.TextSettingContent>
     </local:SettingContentDataTemplateSelector>
-
-    
-    
   </Page.Resources>
   <Grid>
-
     <tkControls:DockPanel>
-
-      <Border MaxWidth="1200" tkControls:DockPanel.Dock="Top"
+      <Border MaxWidth="1200"
+              tkControls:DockPanel.Dock="Top"
               BorderBrush="{ThemeResource SystemBaseLowColor}"
               BorderThickness="0 0 0 1">
-        <Border MaxWidth="1080"
-                >
+        <Border MaxWidth="1080">
           <TextBlock x:Name="TextBlock_PageHeader"
                      Text="{i18n:Localize Key=Settings}"
                      Style="{StaticResource SubheaderTextBlockStyle}"
                      TextLineBounds="Tight"
-                     Margin="16 0 16 16" />
+                     Margin="16 8 16 8" />
         </Border>
       </Border>
-
-      <ScrollViewer x:Name="ScrollViewer" MaxWidth="1200">
-
-        <Grid x:Name="Grid_ContentContainer" Margin="48 0 48 48" HorizontalAlignment="Stretch" >
+      <ScrollViewer x:Name="ScrollViewer"
+                    MaxWidth="1200">
+        <Grid x:Name="Grid_ContentContainer"
+              Margin="48 0 48 48"
+              HorizontalAlignment="Stretch">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
-
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-
           <ItemsRepeater x:Name="ItemsControl_SettingItems"
                          ItemsSource="{x:Bind _vm.Items}"
                          ItemTemplate="{StaticResource SettingContentDataTemplateSelector}"
@@ -177,21 +165,21 @@
                          MaxWidth="720"
                          Margin="0 0 0 16">
           </ItemsRepeater>
-
           <StackPanel x:Name="StackPanel_OtherInformationContainer"
-                      tkControls:DockPanel.Dock="Right" 
-                      Margin="48 40 0 48"                                            
-                        Spacing="16"
-                        MinWidth="160"
+                      tkControls:DockPanel.Dock="Right"
+                      Margin="48 40 0 48"
+                      Spacing="16"
+                      MinWidth="160"
                       Grid.Column="1"
-                        Grid.ColumnSpan="1"
-                        Grid.Row="0"
-                        Grid.RowSpan="2"
-                      >
+                      Grid.ColumnSpan="1"
+                      Grid.Row="0"
+                      Grid.RowSpan="2">
             <StackPanel>
               <TextBlock Text="{i18n:Localize Key=AboutThiApplication}" />
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <TextBlock IsTextSelectionEnabled="True" VerticalAlignment="Center">
+              <StackPanel Orientation="Horizontal"
+                          Spacing="8">
+                <TextBlock IsTextSelectionEnabled="True"
+                           VerticalAlignment="Center">
                   <Run Text="{x:Bind _vm.AppName}" /> <Run Text="{x:Bind _vm.AppVersion}" />
                 </TextBlock>
                 <Button Content="{i18n:Localize Key=AppUpdate_CheckButton}"
@@ -199,34 +187,54 @@
                         Padding="8,4" />
               </StackPanel>
             </StackPanel>
-
-            <HyperlinkButton Content="{i18n:Localize Key=AppUpdate_ReleaseNotes}" Margin="0" Padding="0" NavigateUri="https://tor4kichi.github.io/VoiClo/updates" />
-            <HyperlinkButton Content="{i18n:Localize Key=SendReview}" Margin="0" Padding="0" Click="HyperlinkButton_SendReview_Click" />
-            <HyperlinkButton Content="{i18n:Localize Key=OpenStoreAppPage}" Margin="0" Padding="0" Click="HyperlinkButton_OpenStoreAppPage_Click" />
-
-            <HyperlinkButton Content="{i18n:Localize Key=Privacy-Policy}" Margin="0" Padding="0" NavigateUri="https://tor4kichi.github.io/VoiClo/privacy-policy" />
-
-            <HyperlinkButton Content="{i18n:Localize Key=Third-Party-Library-Notice}" Margin="0" Padding="0" NavigateUri="https://tor4kichi.github.io/VoiClo/Third-Party-Library-Notice" />
-
-            <Button Content="{i18n:Localize Key=SendFeedback}" IsEnabled="False" Visibility="Collapsed">
-              
-            </Button>
+            <HyperlinkButton Content="{i18n:Localize Key=AppUpdate_ReleaseNotes}"
+                             Margin="0"
+                             Padding="0"
+                             NavigateUri="https://tor4kichi.github.io/VoiClo/updates" />
+            <HyperlinkButton Content="{i18n:Localize Key=SendReview}"
+                             Margin="0"
+                             Padding="0"
+                             Click="HyperlinkButton_SendReview_Click" />
+            <HyperlinkButton Content="{i18n:Localize Key=OpenStoreAppPage}"
+                             Margin="0"
+                             Padding="0"
+                             Click="HyperlinkButton_OpenStoreAppPage_Click" />
+            <HyperlinkButton Content="{i18n:Localize Key=Privacy-Policy}"
+                             Margin="0"
+                             Padding="0"
+                             NavigateUri="https://tor4kichi.github.io/VoiClo/privacy-policy" />
+            <HyperlinkButton Content="{i18n:Localize Key=Third-Party-Library-Notice}"
+                             Margin="0"
+                             Padding="0"
+                             NavigateUri="https://tor4kichi.github.io/VoiClo/Third-Party-Library-Notice" />
+            <Button Content="{i18n:Localize Key=SendFeedback}"
+                    IsEnabled="False"
+                    Visibility="Collapsed" />
             <!-- ms-settings uri scheme : https://learn.microsoft.com/en-us/windows/uwp/launch-resume/launch-settings-app -->
-            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsClockSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:dateandtime" />
-            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsSoundSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:sound" />
-            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsNotificationSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:notifications" />
+            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsClockSettings}"
+                             Margin="0"
+                             Padding="0"
+                             Command="{x:Bind OpenUriCommand}"
+                             CommandParameter="ms-settings:dateandtime" />
+            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsSoundSettings}"
+                             Margin="0"
+                             Padding="0"
+                             Command="{x:Bind OpenUriCommand}"
+                             CommandParameter="ms-settings:sound" />
+            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsNotificationSettings}"
+                             Margin="0"
+                             Padding="0"
+                             Command="{x:Bind OpenUriCommand}"
+                             CommandParameter="ms-settings:notifications" />
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsStartupSettings}"
                              Margin="0"
                              Padding="0"
                              Command="{x:Bind OpenUriCommand}"
                              CommandParameter="ms-settings:startupapps" />
-            
           </StackPanel>
-          
         </Grid>
       </ScrollViewer>
     </tkControls:DockPanel>
-
     <VisualStateManager.VisualStateGroups>
       <VisualStateGroup>
         <VisualState>
@@ -240,16 +248,26 @@
             <AdaptiveTrigger MinWindowWidth="520" />
           </VisualState.StateTriggers>
           <VisualState.Setters>
-            <Setter Target="TextBlock_PageHeader.Margin" Value="32 24 32 16" />
-            <Setter Target="Grid_ContentContainer.Margin" Value="32 0 32 48" />
-            <Setter Target="ItemsControl_SettingItems.Margin" Value="0" />
-            <Setter Target="StackPanel_OtherInformationContainer.Margin" Value="0 16 0 0" />
-            <Setter Target="ItemsControl_SettingItems.(Grid.RowSpan)" Value="1" />
-            <Setter Target="ItemsControl_SettingItems.(Grid.ColumnSpan)" Value="2" />
-            <Setter Target="StackPanel_OtherInformationContainer.(Grid.Row)" Value="1" />
-            <Setter Target="StackPanel_OtherInformationContainer.(Grid.RowSpan)" Value="1" />
-            <Setter Target="StackPanel_OtherInformationContainer.(Grid.Column)" Value="0" />
-            <Setter Target="StackPanel_OtherInformationContainer.(Grid.ColumnSpan)" Value="2" />
+            <Setter Target="TextBlock_PageHeader.Margin"
+                    Value="32 24 32 16" />
+            <Setter Target="Grid_ContentContainer.Margin"
+                    Value="32 0 32 48" />
+            <Setter Target="ItemsControl_SettingItems.Margin"
+                    Value="0" />
+            <Setter Target="StackPanel_OtherInformationContainer.Margin"
+                    Value="0 16 0 0" />
+            <Setter Target="ItemsControl_SettingItems.(Grid.RowSpan)"
+                    Value="1" />
+            <Setter Target="ItemsControl_SettingItems.(Grid.ColumnSpan)"
+                    Value="2" />
+            <Setter Target="StackPanel_OtherInformationContainer.(Grid.Row)"
+                    Value="1" />
+            <Setter Target="StackPanel_OtherInformationContainer.(Grid.RowSpan)"
+                    Value="1" />
+            <Setter Target="StackPanel_OtherInformationContainer.(Grid.Column)"
+                    Value="0" />
+            <Setter Target="StackPanel_OtherInformationContainer.(Grid.ColumnSpan)"
+                    Value="2" />
           </VisualState.Setters>
         </VisualState>
         <VisualState>
@@ -257,15 +275,24 @@
             <AdaptiveTrigger MinWindowWidth="0" />
           </VisualState.StateTriggers>
           <VisualState.Setters>
-            <Setter Target="TextBlock_PageHeader.Margin" Value="16 24 16 16" />
-            <Setter Target="Grid_ContentContainer.Margin" Value="16 0 16 48" />
-            <Setter Target="StackPanel_OtherInformationContainer.Margin" Value="0 16 0 0" />
-            <Setter Target="ItemsControl_SettingItems.(Grid.RowSpan)" Value="1" />
-            <Setter Target="ItemsControl_SettingItems.(Grid.ColumnSpan)" Value="2" />
-            <Setter Target="StackPanel_OtherInformationContainer.(Grid.Row)" Value="1" />
-            <Setter Target="StackPanel_OtherInformationContainer.(Grid.RowSpan)" Value="1" />
-            <Setter Target="StackPanel_OtherInformationContainer.(Grid.Column)" Value="0" />
-            <Setter Target="StackPanel_OtherInformationContainer.(Grid.ColumnSpan)" Value="2" />
+            <Setter Target="TextBlock_PageHeader.Margin"
+                    Value="16 24 16 16" />
+            <Setter Target="Grid_ContentContainer.Margin"
+                    Value="16 0 16 48" />
+            <Setter Target="StackPanel_OtherInformationContainer.Margin"
+                    Value="0 16 0 0" />
+            <Setter Target="ItemsControl_SettingItems.(Grid.RowSpan)"
+                    Value="1" />
+            <Setter Target="ItemsControl_SettingItems.(Grid.ColumnSpan)"
+                    Value="2" />
+            <Setter Target="StackPanel_OtherInformationContainer.(Grid.Row)"
+                    Value="1" />
+            <Setter Target="StackPanel_OtherInformationContainer.(Grid.RowSpan)"
+                    Value="1" />
+            <Setter Target="StackPanel_OtherInformationContainer.(Grid.Column)"
+                    Value="0" />
+            <Setter Target="StackPanel_OtherInformationContainer.(Grid.ColumnSpan)"
+                    Value="2" />
           </VisualState.Setters>
         </VisualState>
       </VisualStateGroup>
