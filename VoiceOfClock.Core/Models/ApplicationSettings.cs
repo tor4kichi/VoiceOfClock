@@ -24,6 +24,10 @@ public enum StopwatchViewMode
 
 public sealed class ApplicationSettings : SettingsBase
 {
+    private const int MinimumStopwatchSpeechIntervalSeconds = 5;
+    private const int MaximumStopwatchSpeechIntervalSeconds = int.MaxValue - int.MaxValue % 5;
+    private const int MaximumStopwatchSpeechTextLength = 100;
+
     public ApplicationSettings()
     {
         _themeName = Enum.Parse<ApplicationTheme>(Read(ApplicationTheme.Default.ToString(), nameof(Theme))!);
@@ -36,6 +40,10 @@ public sealed class ApplicationSettings : SettingsBase
         _stopwatchViewMode = Enum.Parse<StopwatchViewMode>(Read(StopwatchViewMode.AnalogAndDigital.ToString(), nameof(StopwatchViewMode))!);
         _stopwatchUseFrameTime = Read(false, nameof(StopwatchUseFrameTime));
         _showStopwatchLaps = Read(true, nameof(ShowStopwatchLaps));
+        _stopwatchSpeakElapsedTime = Read(false, nameof(StopwatchSpeakElapsedTime));
+        _stopwatchSpeechIntervalSeconds = NormalizeStopwatchSpeechInterval(Read(5, nameof(StopwatchSpeechIntervalSeconds)));
+        _stopwatchSpeechPrefix = NormalizeStopwatchSpeechText(Read(string.Empty, nameof(StopwatchSpeechPrefix)));
+        _stopwatchSpeechSuffix = NormalizeStopwatchSpeechText(Read(string.Empty, nameof(StopwatchSpeechSuffix)));
         _stopwatchWindowLeft = Read(int.MinValue, nameof(StopwatchWindowLeft));
         _stopwatchWindowTop = Read(int.MinValue, nameof(StopwatchWindowTop));
         _stopwatchWindowWidth = Read(360, nameof(StopwatchWindowWidth));
@@ -128,6 +136,51 @@ public sealed class ApplicationSettings : SettingsBase
     {
         get => _showStopwatchLaps;
         set => SetProperty(ref _showStopwatchLaps, value);
+    }
+
+    private bool _stopwatchSpeakElapsedTime;
+    public bool StopwatchSpeakElapsedTime
+    {
+        get => _stopwatchSpeakElapsedTime;
+        set => SetProperty(ref _stopwatchSpeakElapsedTime, value);
+    }
+
+    private int _stopwatchSpeechIntervalSeconds;
+    public int StopwatchSpeechIntervalSeconds
+    {
+        get => _stopwatchSpeechIntervalSeconds;
+        set => SetProperty(ref _stopwatchSpeechIntervalSeconds, NormalizeStopwatchSpeechInterval(value));
+    }
+
+    private string _stopwatchSpeechPrefix = string.Empty;
+    public string StopwatchSpeechPrefix
+    {
+        get => _stopwatchSpeechPrefix;
+        set => SetProperty(ref _stopwatchSpeechPrefix, NormalizeStopwatchSpeechText(value));
+    }
+
+    private string _stopwatchSpeechSuffix = string.Empty;
+    public string StopwatchSpeechSuffix
+    {
+        get => _stopwatchSpeechSuffix;
+        set => SetProperty(ref _stopwatchSpeechSuffix, NormalizeStopwatchSpeechText(value));
+    }
+
+    private static int NormalizeStopwatchSpeechInterval(int value)
+    {
+        var intervalSeconds = Math.Round(value / 5d, MidpointRounding.AwayFromZero) * 5;
+        return (int)Math.Clamp(
+            intervalSeconds,
+            MinimumStopwatchSpeechIntervalSeconds,
+            MaximumStopwatchSpeechIntervalSeconds);
+    }
+
+    private static string NormalizeStopwatchSpeechText(string? value)
+    {
+        value ??= string.Empty;
+        return value.Length > MaximumStopwatchSpeechTextLength
+            ? value[..MaximumStopwatchSpeechTextLength]
+            : value;
     }
 
     private int _stopwatchWindowLeft;

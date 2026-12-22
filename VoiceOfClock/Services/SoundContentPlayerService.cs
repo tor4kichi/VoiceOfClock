@@ -146,6 +146,12 @@ public sealed class SoundContentPlayerService : ISoundContentPlayerService
         return _voicePlayer.PlayTimeOfDayAsync(_mediaPlayer, time, cancellationToken);
     }
 
+    public Task PlayTimeSpanAsync(TimeSpan timeSpan, string prefix = "", string suffix = "", IVoice? voice = null, CancellationToken cancellationToken = default)
+    {
+        ResetMediaPlayerParameter();
+        return _voicePlayer.PlayTimeSpanAsync(_mediaPlayer, timeSpan, prefix, suffix, cancellationToken, voice);
+    }
+
     public Task PlayTextAsync(string text, IVoice? voice = null, CancellationToken cancellationToken = default)
     {
         ResetMediaPlayerParameter();

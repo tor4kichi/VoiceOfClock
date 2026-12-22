@@ -11,16 +11,16 @@ public static class TimeTranslationHelper
 {
     public static string TranslateTimeSpan(this TimeSpan timeSpan)
     {
-        bool hasHour = timeSpan.Hours >= 1;
+        bool hasHour = timeSpan.TotalHours >= 1;
         bool hasMinutes = timeSpan.Minutes >= 1;
         bool hasSeconds = timeSpan.Seconds >= 1;
         if (hasHour && hasMinutes && hasSeconds)
         {
-            return "Time_HoursAndMinutesAndSeconds".Translate(timeSpan.Seconds, timeSpan.Minutes, timeSpan.Hours);
+            return "Time_HoursAndMinutesAndSeconds".Translate(timeSpan.Seconds, timeSpan.Minutes, (long)timeSpan.TotalHours);
         }
         else if (hasHour && hasMinutes && !hasSeconds)
         {
-            return "Time_HoursAndMinutes".Translate(timeSpan.Minutes, timeSpan.Hours);
+            return "Time_HoursAndMinutes".Translate(timeSpan.Minutes, (long)timeSpan.TotalHours);
         }
         else if (hasMinutes && hasSeconds && !hasHour)
         {
@@ -28,11 +28,11 @@ public static class TimeTranslationHelper
         }
         else if (hasHour && hasSeconds && !hasMinutes)
         {
-            return "Time_HoursAndSeconds".Translate(timeSpan.Seconds, timeSpan.Hours);
+            return "Time_HoursAndSeconds".Translate(timeSpan.Seconds, (long)timeSpan.TotalHours);
         }
         else if (hasHour && !hasMinutes && !hasSeconds)
         {
-            return "Time_Hours".Translate(timeSpan.Hours);
+            return "Time_Hours".Translate((long)timeSpan.TotalHours);
         }
         else if (hasMinutes && !hasHour && !hasSeconds)
         {

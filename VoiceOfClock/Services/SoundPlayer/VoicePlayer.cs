@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Reactive.Linq;
+using System.Security;
 using System.Speech.Synthesis;
 using System.Text;
 using System.Threading;
@@ -16,6 +17,7 @@ using VoiceOfClock.Core.Contracts.Services;
 using VoiceOfClock.Core.Infrastructure;
 using VoiceOfClock.Core.Models;
 using VoiceOfClock.Core.Models.Timers;
+using VoiceOfClock.Services;
 using Windows.Media.Core;
 using Windows.Media.Playback;
 using Windows.Media.SpeechSynthesis;
@@ -170,6 +172,50 @@ public sealed class VoicePlayer : ISoundPlayer
             string speechData = _translationProcesser.Translate("TimeOfDayToSpeechText", _translationProcesser.TranslateTimeOfDay(time, _timerSettings.IsTimeSpeechWith24h));
             return voicePlayer.PlayVoiceWithTextAsync(mediaPlayer, selectedVoice, speechData, _timerSettings.SpeechRate, _timerSettings.SpeechPitch, _timerSettings.SpeechVolume, ct);
         }
+    }
+
+    public Task<bool> PlayTimeSpanAsync(
+        MediaPlayer mediaPlayer,
+        TimeSpan timeSpan,
+        string prefix,
+        string suffix,
+        CancellationToken ct,
+        IVoice? voice = null)
+    {
+        var (voicePlayer, selectedVoice) = GetEnsureVoiceAndPlayer(voice);
+        string voiceLanguage = selectedVoice.Language;
+        _translationProcesser.SetLocale(voiceLanguage);
+
+        var speechText = string.Concat(prefix, _translationProcesser.TranslateTimeSpan(timeSpan), suffix);
+        if (_timerSettings.UseSsml)
+        {
+            var escapedSpeechText = SecurityElement.Escape(speechText)
+                ?? throw new InvalidOperationException("Unable to escape time-span speech text for SSML.");
+            string speechData;
+            if (voicePlayer is SystemVoicePlayer)
+            {
+                speechData = SsmlHelpers.ToSsml1_0Format(escapedSpeechText, _timerSettings.SpeechRate, _timerSettings.SpeechPitch, voiceLanguage);
+            }
+            else if (voicePlayer is WindowsVoicePlayer)
+            {
+                speechData = SsmlHelpers.ToSsml1_1Format(escapedSpeechText, _timerSettings.SpeechRate, _timerSettings.SpeechPitch, voiceLanguage);
+            }
+            else
+            {
+                throw new NotSupportedException("VoicePlayer not found.");
+            }
+
+            return voicePlayer.PlayVoiceWithSsmlAsync(mediaPlayer, selectedVoice, speechData, speechVolume: _timerSettings.SpeechVolume, ct: ct);
+        }
+
+        return voicePlayer.PlayVoiceWithTextAsync(
+            mediaPlayer,
+            selectedVoice,
+            speechText,
+            _timerSettings.SpeechRate,
+            _timerSettings.SpeechPitch,
+            _timerSettings.SpeechVolume,
+            ct);
     }
 
     (IVoicePlayer voicePlayer, IVoice voice) GetEnsureVoiceAndPlayer(IVoice? voice)

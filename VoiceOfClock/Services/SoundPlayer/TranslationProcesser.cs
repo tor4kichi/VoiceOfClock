@@ -49,6 +49,41 @@ public sealed class TranslationProcesser
         }
     }
 
+    public string TranslateTimeSpan(TimeSpan timeSpan)
+    {
+        bool hasHour = timeSpan.TotalHours >= 1;
+        bool hasMinutes = timeSpan.Minutes >= 1;
+        bool hasSeconds = timeSpan.Seconds >= 1;
+        if (hasHour && hasMinutes && hasSeconds)
+        {
+            return _localize.Translate("Time_HoursAndMinutesAndSeconds", timeSpan.Seconds, timeSpan.Minutes, (long)timeSpan.TotalHours);
+        }
+        else if (hasHour && hasMinutes && !hasSeconds)
+        {
+            return _localize.Translate("Time_HoursAndMinutes", timeSpan.Minutes, (long)timeSpan.TotalHours);
+        }
+        else if (hasMinutes && hasSeconds && !hasHour)
+        {
+            return _localize.Translate("Time_MinutesAndSeconds", timeSpan.Seconds, timeSpan.Minutes);
+        }
+        else if (hasHour && hasSeconds && !hasMinutes)
+        {
+            return _localize.Translate("Time_HoursAndSeconds", timeSpan.Seconds, (long)timeSpan.TotalHours);
+        }
+        else if (hasHour && !hasMinutes && !hasSeconds)
+        {
+            return _localize.Translate("Time_Hours", (long)timeSpan.TotalHours);
+        }
+        else if (hasMinutes && !hasHour && !hasSeconds)
+        {
+            return _localize.Translate("Time_Minutes", timeSpan.Minutes);
+        }
+        else
+        {
+            return _localize.Translate("Time_Seconds", timeSpan.Seconds);
+        }
+    }
+
     public (string TimeText, string AMPMText) TranslateAMPM(DateTime dateTime)
     {
         var cultureInfo = CultureInfo.GetCultureInfo(_localize.Locale);

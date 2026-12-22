@@ -6,8 +6,8 @@
   xmlns:local="using:VoiceOfClock"
   xmlns:stateTriggers="using:CommunityToolkit.WinUI.UI.Triggers"
         xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
-  xmlns:i18nExt="using:I18NPortable.Xaml.Extensions"
-  Title="{i18nExt:Localize Key=StopwatchMenuTitle}">
+  xmlns:i18nExt="using:I18NPortable.Xaml.Extensions"        
+        Title="{i18nExt:Localize Key=StopwatchMenuTitle}">
   <UserControl>
     <Grid x:Name="LayoutRoot"
           Background="{ThemeResource ApplicationContentBackgroundBrush}">
@@ -228,48 +228,70 @@
               <Button.Flyout>
                 <Flyout Placement="RightEdgeAlignedTop"
                         ShouldConstrainToRootBounds="False">
-                  <StackPanel MinWidth="120"
-                              Spacing="8">
-                    <TextBlock x:Name="FrameRateLabel"
-                               Text="{i18nExt:Localize Key=Stopwatch_FrameRate}"
-                               HorizontalAlignment="Left" />
-                    <ComboBox x:Name="FrameRateComboBox"
-                              SelectionChanged="FrameRateComboBox_SelectionChanged">
-                      <ComboBoxItem Tag="0"
-                                    Content="{i18nExt:Localize Key=Stopwatch_Unlimited}" />
-                      <ComboBoxItem Tag="60"
-                                    Content="60 FPS" />
-                      <ComboBoxItem Tag="48"
-                                    Content="48 FPS" />
-                      <ComboBoxItem Tag="30"
-                                    Content="30 FPS" />
-                      <ComboBoxItem Tag="24"
-                                    Content="24 FPS" />
-                    </ComboBox>
-                    <ToggleSwitch x:Name="FrameDisplayToggle"
-                                  Header="{i18nExt:Localize Key=Stopwatch_FractionalSecondsFormat}"
-                                  OnContent="{i18nExt:Localize Key=Stopwatch_FrameFormat}"
-                                  OffContent="{i18nExt:Localize Key=Stopwatch_DecimalFormat}"
-                                  IsOn="{x:Bind _settings.StopwatchUseFrameTime, Mode=TwoWay}"
-                                  Toggled="FrameDisplayToggle_Toggled" />
-                    <TextBlock x:Name="DisplayModeLabel"
-                               Text="{i18nExt:Localize Key=Stopwatch_DisplayMode}" />
-                    <ComboBox x:Name="DisplayModeComboBox"
-                              SelectionChanged="DisplayModeComboBox_SelectionChanged">
-                      <ComboBoxItem Tag="0"
-                                    Content="{i18nExt:Localize Key=Stopwatch_Display_AnalogAndDigital}" />
-                      <ComboBoxItem Tag="1"
-                                    Content="{i18nExt:Localize Key=Stopwatch_Display_AnalogOnly}" />
-                      <ComboBoxItem Tag="2"
-                                    Content="{i18nExt:Localize Key=Stopwatch_Display_DigitalOnly}" />
-                    </ComboBox>
-                    <ToggleSwitch x:Name="ShowLapsToggle"
-                                  Header="{i18nExt:Localize Key=Stopwatch_ShowLaps}"
-                                  OnContent="{i18nExt:Localize Key=Stopwatch_ShowLaps}"
-                                  OffContent="{i18nExt:Localize Key=Stopwatch_HideLaps}"
-                                  IsOn="{x:Bind _settings.ShowStopwatchLaps, Mode=TwoWay}"
-                                  Toggled="ShowLapsToggle_Toggled" />
-                  </StackPanel>
+                  <ScrollViewer MaxHeight="480"
+                                VerticalScrollBarVisibility="Auto">
+                    <StackPanel MinWidth="220"
+                                Spacing="8">
+                      <TextBlock x:Name="FrameRateLabel"
+                                 Text="{i18nExt:Localize Key=Stopwatch_FrameRate}"
+                                 HorizontalAlignment="Left" />
+                      <ComboBox x:Name="FrameRateComboBox"
+                                SelectionChanged="FrameRateComboBox_SelectionChanged">
+                        <ComboBoxItem Tag="0"
+                                      Content="{i18nExt:Localize Key=Stopwatch_Unlimited}" />
+                        <ComboBoxItem Tag="60"
+                                      Content="60 FPS" />
+                        <ComboBoxItem Tag="48"
+                                      Content="48 FPS" />
+                        <ComboBoxItem Tag="30"
+                                      Content="30 FPS" />
+                        <ComboBoxItem Tag="24"
+                                      Content="24 FPS" />
+                      </ComboBox>
+                      <ToggleSwitch x:Name="FrameDisplayToggle"
+                                    Header="{i18nExt:Localize Key=Stopwatch_FractionalSecondsFormat}"
+                                    OnContent="{i18nExt:Localize Key=Stopwatch_FrameFormat}"
+                                    OffContent="{i18nExt:Localize Key=Stopwatch_DecimalFormat}"
+                                    IsOn="{x:Bind _settings.StopwatchUseFrameTime, Mode=TwoWay}"
+                                    Toggled="FrameDisplayToggle_Toggled" />
+                      <TextBlock x:Name="DisplayModeLabel"
+                                 Text="{i18nExt:Localize Key=Stopwatch_DisplayMode}" />
+                      <ComboBox x:Name="DisplayModeComboBox"
+                                SelectionChanged="DisplayModeComboBox_SelectionChanged">
+                        <ComboBoxItem Tag="0"
+                                      Content="{i18nExt:Localize Key=Stopwatch_Display_AnalogAndDigital}" />
+                        <ComboBoxItem Tag="1"
+                                      Content="{i18nExt:Localize Key=Stopwatch_Display_AnalogOnly}" />
+                        <ComboBoxItem Tag="2"
+                                      Content="{i18nExt:Localize Key=Stopwatch_Display_DigitalOnly}" />
+                      </ComboBox>
+                      <ToggleSwitch x:Name="ShowLapsToggle"
+                                    Header="{i18nExt:Localize Key=Stopwatch_ShowLaps}"
+                                    OnContent="{i18nExt:Localize Key=Stopwatch_ShowLaps}"
+                                    OffContent="{i18nExt:Localize Key=Stopwatch_HideLaps}"
+                                    IsOn="{x:Bind _settings.ShowStopwatchLaps, Mode=TwoWay}"
+                                    Toggled="ShowLapsToggle_Toggled" />
+                      <ToggleSwitch x:Name="SpeakElapsedToggle"
+                                    Header="{i18nExt:Localize Key=Stopwatch_SpeakElapsed}"
+                                    Toggled="SpeakElapsedToggle_Toggled" />
+                      <NumberBox x:Name="StopwatchSpeechIntervalNumberBox"
+                                 Header="{i18nExt:Localize Key=Stopwatch_SpeechInterval}"
+                                 Minimum="5"
+                                 Maximum="2147483645"
+                                 SmallChange="5"
+                                 SpinButtonPlacementMode="Inline"
+                                 ValueChanged="StopwatchSpeechIntervalNumberBox_ValueChanged" />
+                      <TextBox x:Name="SpeechPrefixTextBox"
+                               Header="{i18nExt:Localize Key=Stopwatch_SpeechPrefix}"
+                               MaxLength="100"
+                               InputScope="Chat"
+                               TextChanged="SpeechPrefixTextBox_TextChanged" />
+                      <TextBox x:Name="SpeechSuffixTextBox"
+                               MaxLength="100"
+                               Header="{i18nExt:Localize Key=Stopwatch_SpeechSuffix}"
+                               TextChanged="SpeechSuffixTextBox_TextChanged" />
+                    </StackPanel>
+                  </ScrollViewer>
                 </Flyout>
               </Button.Flyout>
             </Button>

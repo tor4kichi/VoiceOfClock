@@ -3,6 +3,7 @@ using I18NPortable;
 using Microsoft.Graphics.Canvas;
 using Microsoft.Graphics.Canvas.Text;
 using Microsoft.Graphics.Canvas.UI.Xaml;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -13,6 +14,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using VoiceOfClock.Core.Contracts.Services;
 using VoiceOfClock.Core.Models;
 using Windows.Graphics;
 
@@ -24,25 +26,37 @@ public sealed partial class StopwatchWindow : Window
     private const int MaximumWindowSize = 520;
 
     private readonly ApplicationSettings _settings;
+    private readonly ISoundContentPlayerService _soundContentPlayerService;
+    private readonly DispatcherQueueTimer _speechTimer;
     private readonly Stopwatch _stopwatch = new();
     private readonly Dictionary<char, CanvasTextLayout> _digitalTextLayouts = new();
     private TimeSpan _lastLapTime;
+    private TimeSpan _nextSpeechTime;
     private long _lastFrameTimestamp;
     private CanvasDevice? _digitalTextDevice;
     private float _digitalTextFontSize;
     private string _digitalTextCharacters = string.Empty;
-    private string _digitalTime = "00:00:00.00";
+    private string _digitalTextDecimalSeparator = string.Empty;
+    private char[] _digitalTimeCharacters = new char[32];
+    private int _digitalTimeLength;
     private PointInt32? _positionToShow;
     private bool _hasRenderedInitialFrame;
     private bool _isPreparingForFirstRender;
     private bool _hasBeenShown;
+    private bool _isSpeakingElapsedTime;
 
     public ObservableCollection<string> LapTimes { get; } = new();
 
     public StopwatchWindow()
     {
         _settings = Ioc.Default.GetRequiredService<ApplicationSettings>();
+        _soundContentPlayerService = Ioc.Default.GetRequiredService<ISoundContentPlayerService>();
         InitializeComponent();
+
+        _speechTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        _speechTimer.IsRepeating = true;
+        _speechTimer.Interval = TimeSpan.FromMilliseconds(100);
+        _speechTimer.Tick += SpeechTimer_Tick;
 
         LayoutRoot.RequestedTheme = _settings.Theme switch
         {
@@ -73,6 +87,11 @@ public sealed partial class StopwatchWindow : Window
         FrameRateComboBox.SelectedIndex = GetFrameRateIndex(_settings.StopwatchFrameRate);
         DisplayModeComboBox.SelectedIndex = (int)_settings.StopwatchViewMode;
         ShowLapsToggle.IsOn = _settings.ShowStopwatchLaps;
+        SpeakElapsedToggle.IsOn = _settings.StopwatchSpeakElapsedTime;
+        StopwatchSpeechIntervalNumberBox.Value = _settings.StopwatchSpeechIntervalSeconds;
+        SpeechPrefixTextBox.Text = _settings.StopwatchSpeechPrefix;
+        SpeechSuffixTextBox.Text = _settings.StopwatchSpeechSuffix;
+        UpdateNextSpeechTime();
         UpdateDisplay();
         UpdateControls();
 
@@ -80,6 +99,8 @@ public sealed partial class StopwatchWindow : Window
         {
             CompositionTarget.Rendering -= CompositionTarget_Rendering;
             CompositionTarget.Rendering -= InitialRender_Rendering;
+            _speechTimer.Stop();
+            _speechTimer.Tick -= SpeechTimer_Tick;
             DisposeDigitalTextLayouts();
         };        
     }
@@ -190,6 +211,7 @@ public sealed partial class StopwatchWindow : Window
             CompositionTarget.Rendering += CompositionTarget_Rendering;
         }
 
+        UpdateSpeechTimerState();
         UpdateControls();
         UpdateDisplay();
         InvalidateHandCanvases();
@@ -213,8 +235,10 @@ public sealed partial class StopwatchWindow : Window
         _stopwatch.Stop();
         _stopwatch.Reset();
         _lastLapTime = TimeSpan.Zero;
+        UpdateNextSpeechTime();
         LapTimes.Clear();
         CompositionTarget.Rendering -= CompositionTarget_Rendering;
+        UpdateSpeechTimerState();
         UpdateControls();
         UpdateDisplay();
         InvalidateHandCanvases();
@@ -261,6 +285,58 @@ public sealed partial class StopwatchWindow : Window
         UpdateControls();
     }
 
+    private void SpeakElapsedToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        _settings.StopwatchSpeakElapsedTime = SpeakElapsedToggle.IsOn;
+        UpdateNextSpeechTime();
+        UpdateSpeechTimerState();
+    }
+
+    private void StopwatchSpeechIntervalNumberBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+    {
+        if (!double.IsFinite(args.NewValue))
+        {
+            sender.Value = _settings.StopwatchSpeechIntervalSeconds;
+            return;
+        }
+
+        const int maximumInterval = int.MaxValue - int.MaxValue % 5;
+        var intervalSeconds = (int)Math.Clamp(Math.Round(args.NewValue / 5, MidpointRounding.AwayFromZero) * 5, 5, maximumInterval);
+        if (sender.Value != intervalSeconds)
+        {
+            sender.Value = intervalSeconds;
+        }
+
+        _settings.StopwatchSpeechIntervalSeconds = intervalSeconds;
+        UpdateNextSpeechTime();
+        UpdateSpeechTimerState();
+    }
+
+    private void SpeechPrefixTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        _settings.StopwatchSpeechPrefix = SpeechPrefixTextBox.Text;
+    }
+
+    private void SpeechSuffixTextBox_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        _settings.StopwatchSpeechSuffix = SpeechSuffixTextBox.Text;
+    }
+
+    private void UpdateNextSpeechTime()
+    {
+        var interval = TimeSpan.FromSeconds(_settings.StopwatchSpeechIntervalSeconds);
+        _nextSpeechTime = interval * (Math.Floor(_stopwatch.Elapsed / interval) + 1);
+    }
+
+    private void UpdateSpeechTimerState()
+    {
+        _speechTimer.Stop();
+        if (_stopwatch.IsRunning && _settings.StopwatchSpeakElapsedTime)
+        {
+            _speechTimer.Start();
+        }
+    }
+
     private void UpdateControls()
     {
         StartPauseButton_Icon.Symbol = (_stopwatch.IsRunning 
@@ -284,9 +360,94 @@ public sealed partial class StopwatchWindow : Window
         InvalidateHandCanvases();
     }
 
+    private async void SpeechTimer_Tick(DispatcherQueueTimer sender, object args)
+    {
+        if (!_stopwatch.IsRunning || !_settings.StopwatchSpeakElapsedTime)
+        {
+            sender.Stop();
+            return;
+        }
+
+        var elapsed = _stopwatch.Elapsed;
+        if (elapsed < _nextSpeechTime)
+        {
+            return;
+        }
+
+        var interval = TimeSpan.FromSeconds(_settings.StopwatchSpeechIntervalSeconds);
+        _nextSpeechTime = interval * (Math.Floor(elapsed / interval) + 1);
+        if (_isSpeakingElapsedTime)
+        {
+            return;
+        }
+
+        _isSpeakingElapsedTime = true;
+        try
+        {
+            await _soundContentPlayerService.PlayTimeSpanAsync(
+                elapsed,
+                _settings.StopwatchSpeechPrefix,
+                _settings.StopwatchSpeechSuffix);
+        }
+        finally
+        {
+            _isSpeakingElapsedTime = false;
+        }
+    }
+
     private void UpdateDisplay()
     {
-        _digitalTime = FormatTime(_stopwatch.Elapsed);
+        var value = _stopwatch.Elapsed;
+        var culture = CultureInfo.CurrentCulture;
+        var useFrameTime = _settings.StopwatchUseFrameTime && _settings.StopwatchFrameRate > 0;
+        var decimalSeparator = useFrameTime ? string.Empty : culture.NumberFormat.NumberDecimalSeparator;
+        EnsureDigitalTimeBufferCapacity(32 + decimalSeparator.Length);
+
+        var length = 0;
+        if (value.TotalHours >= 1)
+        {
+            var totalHours = (long)value.TotalHours;
+            totalHours.TryFormat(_digitalTimeCharacters.AsSpan(length), out var written, provider: culture);
+            length += written;
+            _digitalTimeCharacters[length++] = ':';
+        }
+
+        AppendTwoDigits(value.Minutes, culture, ref length);
+        _digitalTimeCharacters[length++] = ':';
+        AppendTwoDigits(value.Seconds, culture, ref length);
+
+        if (useFrameTime)
+        {
+            var frameRate = _settings.StopwatchFrameRate;
+            var fractionalTicks = value.Ticks % TimeSpan.TicksPerSecond;
+            var frame = Math.Min(
+                (fractionalTicks * frameRate + TimeSpan.TicksPerSecond / 2) / TimeSpan.TicksPerSecond,
+                frameRate - 1);
+            _digitalTimeCharacters[length++] = '+';
+            AppendTwoDigits((int)frame, culture, ref length);
+        }
+        else
+        {
+            decimalSeparator.AsSpan().CopyTo(_digitalTimeCharacters.AsSpan(length));
+            length += decimalSeparator.Length;
+            AppendTwoDigits(value.Milliseconds / 10, culture, ref length);
+        }
+
+        _digitalTimeLength = length;
+    }
+
+    private void AppendTwoDigits(int value, CultureInfo culture, ref int length)
+    {
+        value.TryFormat(_digitalTimeCharacters.AsSpan(length), out var written, "00", culture);
+        length += written;
+    }
+
+    private void EnsureDigitalTimeBufferCapacity(int requiredCapacity)
+    {
+        if (_digitalTimeCharacters.Length < requiredCapacity)
+        {
+            Array.Resize(ref _digitalTimeCharacters, requiredCapacity);
+        }
     }
 
     private string FormatTime(TimeSpan value)
@@ -339,23 +500,23 @@ public sealed partial class StopwatchWindow : Window
                 color,
                 major ? 2 : 1);
 
-            if (major)
-            {
-                var number = (mark == 0 ? 12 : mark / 5).ToString();
-                var textRadius = radius * 0.68f;
-                using var format = new CanvasTextFormat
-                {
-                    FontSize = Math.Max(10, radius * 0.11f),
-                    HorizontalAlignment = CanvasHorizontalAlignment.Center,
-                    VerticalAlignment = CanvasVerticalAlignment.Center,
-                };
-                drawingSession.DrawText(
-                    number,
-                    centerX + (float)(Math.Cos(angle) * textRadius),
-                    centerY + (float)(Math.Sin(angle) * textRadius),
-                    color,
-                    format);
-            }
+            //if (major)
+            //{
+            //    var number = (mark == 0 ? 12 : mark / 5).ToString();
+            //    var textRadius = radius * 0.68f;
+            //    using var format = new CanvasTextFormat
+            //    {
+            //        FontSize = Math.Max(10, radius * 0.11f),
+            //        HorizontalAlignment = CanvasHorizontalAlignment.Center,
+            //        VerticalAlignment = CanvasVerticalAlignment.Center,
+            //    };
+            //    drawingSession.DrawText(
+            //        number,
+            //        centerX + (float)(Math.Cos(angle) * textRadius),
+            //        centerY + (float)(Math.Sin(angle) * textRadius),
+            //        color,
+            //        format);
+            //}
         }
     }
 
@@ -412,11 +573,29 @@ public sealed partial class StopwatchWindow : Window
 
         var characterWidth = fontSize * 0.72f;
         var lineHeight = fontSize * 1.4f;
-        var x = centerX - _digitalTime.Length * characterWidth / 2;
+        var textWidth = _digitalTimeLength * characterWidth;
+        var x = centerX - textWidth / 2;
         var y = centerY - lineHeight / 2;
 
-        foreach (var character in _digitalTime)
+        if (_settings.StopwatchViewMode is StopwatchViewMode.AnalogAndDigital)
         {
+            var padding = fontSize * 0.15f;
+            var backgroundColor = Windows.UI.Color.FromArgb(
+                (byte)(color.A * 0.3f),
+                (byte)(255 - color.R),
+                (byte)(255 - color.G),
+                (byte)(255 - color.B));
+            drawingSession.FillRectangle(
+                x - padding,
+                y - padding,
+                textWidth + padding * 2,
+                lineHeight + padding * 2,
+                backgroundColor);
+        }
+
+        for (var index = 0; index < _digitalTimeLength; index++)
+        {
+            var character = _digitalTimeCharacters[index];
             drawingSession.DrawTextLayout(_digitalTextLayouts[character], x, y, color);
             x += characterWidth;
         }
@@ -424,8 +603,9 @@ public sealed partial class StopwatchWindow : Window
 
     private void EnsureDigitalTextLayouts(CanvasDevice device, float fontSize)
     {
-        var characters = "0123456789:.+" + CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
-        if (ReferenceEquals(_digitalTextDevice, device) && _digitalTextFontSize == fontSize && _digitalTextCharacters == characters)
+        var decimalSeparator = CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator;
+        if (ReferenceEquals(_digitalTextDevice, device) && _digitalTextFontSize == fontSize &&
+            _digitalTextDecimalSeparator == decimalSeparator)
         {
             return;
         }
@@ -433,7 +613,8 @@ public sealed partial class StopwatchWindow : Window
         DisposeDigitalTextLayouts();
         _digitalTextDevice = device;
         _digitalTextFontSize = fontSize;
-        _digitalTextCharacters = characters;
+        _digitalTextDecimalSeparator = decimalSeparator;
+        _digitalTextCharacters = "0123456789:.+" + decimalSeparator;
 
         var characterWidth = fontSize * 0.72f;
         var lineHeight = fontSize * 1.4f;
@@ -445,7 +626,7 @@ public sealed partial class StopwatchWindow : Window
             VerticalAlignment = CanvasVerticalAlignment.Center,
         };
 
-        foreach (var character in characters)
+        foreach (var character in _digitalTextCharacters)
         {
             if (_digitalTextLayouts.ContainsKey(character))
             {
@@ -469,5 +650,6 @@ public sealed partial class StopwatchWindow : Window
         _digitalTextDevice = null;
         _digitalTextFontSize = 0;
         _digitalTextCharacters = string.Empty;
+        _digitalTextDecimalSeparator = string.Empty;
     }
 }

@@ -13,6 +13,7 @@ public interface ISoundContentPlayerService
     Task PlayTextAsync(string text, IVoice? voice = null, CancellationToken cancellationToken = default);
     Task PlayTextWithSsmlAsync(string ssml, IVoice? voice = null, CancellationToken cancellationToken = default);
     Task PlayTimeOfDayAsync(DateTime time, IVoice? voice = null, CancellationToken cancellationToken = default);
+    Task PlayTimeSpanAsync(TimeSpan timeSpan, string prefix = "", string suffix = "", IVoice? voice = null, CancellationToken cancellationToken = default);
     Task PlayAudioFileAsync(string filePath, double volume = 1.0, AudioSpan? audioSpan = null, CancellationToken cancellationToken = default);
     Task PlaySystemSoundAsync(WindowsNotificationSoundType soundType, CancellationToken cancellationToken = default);
 }
