@@ -30,7 +30,7 @@ public sealed class OneShotTimerRepository : LiteDBRepositoryBase<OneShotTimerEn
         try
         {
             var file = _fileStorage.FindById("InstantOneShotTimer");
-            return System.Text.Json.JsonSerializer.Deserialize<OneShotTimerEntity>(file.OpenRead());
+            return System.Text.Json.JsonSerializer.Deserialize<OneShotTimerEntity>(file.OpenRead(), ApplicationJsonSerializerOptions.Default);
         }
         catch
         {
@@ -42,7 +42,7 @@ public sealed class OneShotTimerRepository : LiteDBRepositoryBase<OneShotTimerEn
     {
         using (var stream = new MemoryStream())
         {            
-            System.Text.Json.JsonSerializer.Serialize(stream , entity);
+            System.Text.Json.JsonSerializer.Serialize(stream, entity, ApplicationJsonSerializerOptions.Default);
             stream.Position = 0;
             _fileStorage.Upload("InstantOneShotTimer", "InstantOneShotTimer.json", stream);
         }

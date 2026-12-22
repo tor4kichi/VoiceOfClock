@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using VoiceOfClock.Core.Contracts.Services;
+using VoiceOfClock.Core.Infrastructure;
 using Windows.Storage;
 using Windows.System;
 
@@ -21,9 +22,9 @@ public interface IBytesObjectSerializer
 public class BinaryJsonObjectSerializer : IBytesObjectSerializer
 {
     public static BinaryJsonObjectSerializer Default { get; } = new BinaryJsonObjectSerializer();
-    public byte[] Serialize<T>(T value) => System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(value);
+    public byte[] Serialize<T>(T value) => System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(value, ApplicationJsonSerializerOptions.Default);
 
-    public T? Deserialize<T>(byte[] value) => value == null || value.Length == 0 ? default : System.Text.Json.JsonSerializer.Deserialize<T>(value);
+    public T? Deserialize<T>(byte[] value) => value == null || value.Length == 0 ? default : System.Text.Json.JsonSerializer.Deserialize<T>(value, ApplicationJsonSerializerOptions.Default);
 }
 
 
