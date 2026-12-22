@@ -36,7 +36,7 @@ public sealed class ApplicationSettings : SettingsBase
         _allowResidentExecution = Read(false, nameof(AllowResidentExecution));
         _hasShownStartupTaskPrompt = Read(false, nameof(HasShownStartupTaskPrompt));
         _lastStoreAppUpdateCheckUtcTicks = Read(0L, nameof(LastStoreAppUpdateCheckUtcTicks));
-        _stopwatchFrameRate = Read(0, nameof(StopwatchFrameRate));
+        _stopwatchFrameRate = Read(30, nameof(StopwatchFrameRate));
         _stopwatchViewMode = Enum.Parse<StopwatchViewMode>(Read(StopwatchViewMode.AnalogAndDigital.ToString(), nameof(StopwatchViewMode))!);
         _stopwatchUseFrameTime = Read(false, nameof(StopwatchUseFrameTime));
         _showStopwatchLaps = Read(true, nameof(ShowStopwatchLaps));
