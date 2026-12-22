@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using VoiceOfClock.Core.Contracts.Services;
 using VoiceOfClock.Core.Models;
 using Windows.Graphics;
@@ -52,6 +53,7 @@ public sealed partial class StopwatchWindow : Window
         _settings = Ioc.Default.GetRequiredService<ApplicationSettings>();
         _soundContentPlayerService = Ioc.Default.GetRequiredService<ISoundContentPlayerService>();
         InitializeComponent();
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "App.ico"));
 
         _speechTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _speechTimer.IsRepeating = true;

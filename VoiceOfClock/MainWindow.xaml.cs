@@ -8,6 +8,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using VoiceOfClock.Core.Contracts.Models;
@@ -29,6 +30,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "App.ico"));
         _applicationSettings = Ioc.Default.GetRequiredService<ApplicationSettings>();
         Title = SystemInformation.Instance.ApplicationName;
         ExtendsContentIntoTitleBar = true;
