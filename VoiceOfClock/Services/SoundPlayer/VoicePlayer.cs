@@ -136,12 +136,12 @@ public sealed class VoicePlayer : ISoundPlayer
                     if (ampmPosition == AMPMPosition.Prefix)
                     {
                         var ampm = dateTime.ToString("tt", formatProvider);
-                        return $"<say-as interpret-as=\"time\" format=\"hms12\">{ampm}{dateTime.ToString("H:m", CultureInfo.InvariantCulture)}</say-as>";
+                        return $"<say-as interpret-as=\"time\" format=\"hms12\">{ampm}{dateTime.ToString("h:m", CultureInfo.InvariantCulture)}</say-as>";
                     }
                     else if (ampmPosition == AMPMPosition.Postfix)
                     {
                         var ampm = dateTime.ToString("tt", formatProvider);
-                        return $"<say-as interpret-as=\"time\" format=\"hms12\">{dateTime.ToString("H:m", CultureInfo.InvariantCulture)}{ampm}</say-as>";
+                        return $"<say-as interpret-as=\"time\" format=\"hms12\">{dateTime.ToString("h:m", CultureInfo.InvariantCulture)}{ampm}</say-as>";
                     }
                     else
                     {
