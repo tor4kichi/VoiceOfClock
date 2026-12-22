@@ -146,6 +146,20 @@ public sealed partial class AppShell : UserControl
         MyNavigationView.IsPaneOpen = !MyNavigationView.IsPaneOpen;
     }
 
+    private async void MenuFlyoutItem_RestartApplication_Click(object sender, RoutedEventArgs e)
+    {
+        var failureReason = Microsoft.Windows.AppLifecycle.AppInstance.Restart(string.Empty);
+        var dialog = new ContentDialog
+        {
+            Title = "RestartApp".Translate(),
+            Content = string.Format("RestartApp_Failed".Translate(), failureReason),
+            PrimaryButtonText = "Close".Translate(),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        App.Current.InitializeDialog(dialog);
+        await dialog.ShowAsync();
+    }
+
     private void MenuFlyoutItem_ExitApplication_Click(object sender, RoutedEventArgs e)
     {
         App.Current.RequestExit();

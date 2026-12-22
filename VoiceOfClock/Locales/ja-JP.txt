@@ -147,6 +147,8 @@ StartupTaskDialog_OpenSettings = 設定を開く
 CalenderSettings = カレンダー設定
 Language = 言語
 LanguageApplyRequireRestartApp = 言語変更を適用するにはアプリを再起動します
+RestartApp = 今すぐ再起動
+RestartApp_Failed = アプリを自動的に再起動できませんでした。変更を適用するには、アプリを終了して再度起動してください。（{0}）
 
 
 

@@ -51,6 +51,7 @@
         <DataTemplate x:DataType="viewModels:ButtonSettingContent">
           <Button Content="{x:Bind Label, Mode=OneWay}"
                   Command="{x:Bind DoActionCommand}"
+                  Visibility="{x:Bind ButtonVisibility, Mode=OneWay}"
                   HorizontalAlignment="Right" />
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.ButtonSettingContent>
@@ -135,11 +136,25 @@
               BorderBrush="{ThemeResource SystemBaseLowColor}"
               BorderThickness="0 0 0 1">
         <Border MaxWidth="1080">
-          <TextBlock x:Name="TextBlock_PageHeader"
-                     Text="{i18n:Localize Key=Settings}"
-                     Style="{StaticResource SubheaderTextBlockStyle}"
-                     TextLineBounds="Tight"
-                     Margin="16 8 16 8" />
+          <tkControls:DockPanel>
+
+            <Button x:Name="RestartButton"
+                    Visibility="{x:Bind _vm.IsRequiredRestart(_vm.ApplicationSettings.Theme, _vm.ApplicationSettings.DisplayLanguage), Mode=OneWay}"
+                    tkControls:DockPanel.Dock="Right"
+                    Command="{x:Bind _vm.RestartApplicationCommand}"
+                    Margin="8"
+                    Style="{ThemeResource AccentButtonStyle}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <SymbolIcon Symbol="Refresh" />
+                <TextBlock Text="{i18n:Localize Key=RestartApp}" />
+              </StackPanel>
+            </Button>
+            <TextBlock x:Name="TextBlock_PageHeader"
+                       Text="{i18n:Localize Key=Settings}"
+                       Style="{StaticResource SubheaderTextBlockStyle}"
+                       TextLineBounds="Tight"
+                       Margin="16 8 16 8" />
+          </tkControls:DockPanel>
         </Border>
       </Border>
       <ScrollViewer x:Name="ScrollViewer"

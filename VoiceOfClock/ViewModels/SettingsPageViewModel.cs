@@ -31,13 +31,15 @@ namespace VoiceOfClock.ViewModels;
 public sealed partial class SettingsPageViewModel : ObservableRecipient
 {
     private readonly TimerSettings _timerSettings;
-    private readonly ApplicationSettings _applicationSettings;
+    public ApplicationSettings ApplicationSettings { get; }
     private readonly ISoundContentPlayerService _soundContentPlayerService;
     private readonly ITimeZoneDialogService _timeZoneDialogService;
     private readonly ITrayIconService _trayIconService;
     private readonly IStartupTaskDialogService _startupTaskDialogService;
+    private readonly ApplicationTheme _initialTheme;
+    private readonly string _initialDisplayLanguage;
     private ButtonSettingContent? _startupTaskSettingContent;
-
+    
     public string AppName { get; }
     public string AppVersion { get; }
 
@@ -54,11 +56,13 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         : base(messenger)
     {
         _timerSettings = timerSettings;
-        _applicationSettings = applicationSettings;
+        ApplicationSettings = applicationSettings;
         _soundContentPlayerService = soundContentPlayerService;
         _timeZoneDialogService = timeZoneDialogService;
         _trayIconService = trayIconService;
         _startupTaskDialogService = startupTaskDialogService;
+        _initialTheme = applicationSettings.Theme;
+        _initialDisplayLanguage = I18N.Current.Locale;
         AppName = Package.Current.DisplayName;
         AppVersion = Package.Current.Id.Version.ToFormattedString(4);
     }
@@ -246,12 +250,14 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
             .ToList();
 
             using var themeListener = new ThemeListener();
-            var currentThemeItem = themeItems.First(x => (ApplicationTheme)x.Source == _applicationSettings.Theme);
+            var currentThemeItem = themeItems.First(x => (ApplicationTheme)x.Source == ApplicationSettings.Theme);
 
             void ThemeChanged(ComboBoxSettingContent sender, ComboBoxSettingContentItem selected)
             {
-                _applicationSettings.Theme = (ApplicationTheme)selected.Source;
-                sender.Description = "ThemeApplyRequireRestartApp".Translate();
+                ApplicationSettings.Theme = (ApplicationTheme)selected.Source;
+                sender.Description = ApplicationSettings.Theme == _initialTheme
+                    ? string.Empty
+                    : "ThemeApplyRequireRestartApp".Translate();
             }
 
             yield return CreateComboBoxContent(themeItems, currentThemeItem, ThemeChanged, label: "ColorTheme".Translate());
@@ -262,19 +268,21 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
 
             void LangugageChanged(ComboBoxSettingContent sender, ComboBoxSettingContentItem selected)
             {
-                _applicationSettings.DisplayLanguage = selected.Id ?? throw new NullReferenceException();
-                sender.Description = "LanguageApplyRequireRestartApp".Translate();
+                ApplicationSettings.DisplayLanguage = selected.Id ?? throw new NullReferenceException();
+                sender.Description = ApplicationSettings.DisplayLanguage == _initialDisplayLanguage
+                    ? string.Empty
+                    : "LanguageApplyRequireRestartApp".Translate();
             }
 
             yield return CreateComboBoxContent(items, items.First(x => x.Id == I18N.Current.Locale), LangugageChanged, label: "Language".Translate());
         }
-
+        
         yield return CreateToggleSwitchContent(
-            _applicationSettings.AllowResidentExecution,
+            ApplicationSettings.AllowResidentExecution,
             value =>
             {
                 _trayIconService.SetEnabled(value);
-                _applicationSettings.AllowResidentExecution = value;
+                ApplicationSettings.AllowResidentExecution = value;
             },
             label: "AllowResidentExecution".Translate(),
             description: "AllowResidentExecution_Description".Translate());
@@ -300,6 +308,29 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
             TimerSettings.MaxAudioFilePreparationLeadSeconds,
             label: "AudioPreparationSettings_LeadTime_Label".Translate(),
             description: "AudioPreparationSettings_LeadTime_Description".Translate());
+    }
+
+    public Visibility IsRequiredRestart(ApplicationTheme bindForThem, string bindForLanguage)
+    {
+        return bindForThem != _initialTheme
+            || bindForLanguage != _initialDisplayLanguage
+                ? Visibility.Visible
+                : Visibility.Collapsed;
+    }
+
+    [RelayCommand]
+    private async Task RestartApplicationAsync(ButtonSettingContent button)
+    {
+        var failureReason = Microsoft.Windows.AppLifecycle.AppInstance.Restart(string.Empty);
+        var dialog = new ContentDialog
+        {
+            Title = "RestartApp".Translate(),
+            Content = string.Format("RestartApp_Failed".Translate(), failureReason),
+            PrimaryButtonText = "Close".Translate(),
+            DefaultButton = ContentDialogButton.Primary,
+        };
+        App.Current.InitializeDialog(dialog);
+        await dialog.ShowAsync();
     }
 
     private async Task RefreshStartupTaskSettingContentAsync()
@@ -654,6 +685,9 @@ public sealed partial class ButtonSettingContent : ObservableObject, ISettingCon
 
     [ObservableProperty]
     private string _label;
+
+    [ObservableProperty]
+    private Visibility _buttonVisibility = Visibility.Visible;
 
     [RelayCommand]
     async Task DoAction()

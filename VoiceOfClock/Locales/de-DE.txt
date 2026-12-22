@@ -143,6 +143,8 @@ StartupTaskDialog_OpenSettings = Einstellungen öffnen
 CalenderSettings = Kalendereinstellungen
 Language = Sprache
 LanguageApplyRequireRestartApp = Starten Sie die App neu, um die Sprachänderung zu übernehmen.
+RestartApp = Jetzt neu starten
+RestartApp_Failed = Die App konnte nicht automatisch neu gestartet werden. Schließen Sie sie und starten Sie sie erneut, um die Änderungen zu übernehmen. ({0})
 
 
 #### App-Menü und Fenster

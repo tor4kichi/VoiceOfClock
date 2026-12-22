@@ -143,6 +143,8 @@ StartupTaskDialog_OpenSettings = Abrir configurações
 CalenderSettings = Configurações do calendário
 Language = Idioma
 LanguageApplyRequireRestartApp = Reinicie o aplicativo para aplicar a alteração do idioma.
+RestartApp = Reiniciar agora
+RestartApp_Failed = Não foi possível reiniciar o aplicativo automaticamente. Feche-o e abra-o novamente para aplicar as alterações. ({0})
 
 
 #### Menu e janela do aplicativo

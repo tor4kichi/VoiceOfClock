@@ -148,6 +148,8 @@ StartupTaskDialog_OpenSettings = 打开设置
 CalenderSettings = 日历设置
 Language = 语言
 LanguageApplyRequireRestartApp = 重新启动应用程序以应用语言更改
+RestartApp = 立即重新启动
+RestartApp_Failed = 无法自动重新启动应用。请关闭并重新打开应用以应用更改。（{0}）
 
 
 

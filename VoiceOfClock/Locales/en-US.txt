@@ -148,6 +148,8 @@ StartupTaskDialog_OpenSettings = Open settings
 CalenderSettings = Calendar settings
 Language = Language
 LanguageApplyRequireRestartApp = Restart the app to apply the language change
+RestartApp = Restart now
+RestartApp_Failed = The app could not be restarted automatically. Close and reopen it to apply the changes. ({0})
 
 
 

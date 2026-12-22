@@ -92,6 +92,7 @@
             <Image Source="/Assets/Square44x44Logo.png" />
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuFlyoutItem Text="{i18n:Localize Key=RestartApp}" Click="MenuFlyoutItem_RestartApplication_Click" />
                 <MenuFlyoutItem Text="{i18n:Localize Key=Tray_ExitApplication}" Click="MenuFlyoutItem_ExitApplication_Click" />
               </MenuFlyout>
             </Button.Flyout>
