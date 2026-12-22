@@ -30,6 +30,7 @@ public sealed class OneShotTimerRepository : LiteDBRepositoryBase<OneShotTimerEn
         try
         {
             var file = _fileStorage.FindById("InstantOneShotTimer");
+            if (file == null) { return null; }
             return System.Text.Json.JsonSerializer.Deserialize<OneShotTimerEntity>(file.OpenRead(), ApplicationJsonSerializerOptions.Default);
         }
         catch

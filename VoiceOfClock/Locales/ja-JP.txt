@@ -274,4 +274,4 @@ AudioSoundSource_AudioPlayRange = 再生範囲
 AudioSoundSource_FilePath_Label = 音楽ファイルの場所
 AudioSoundSource_SelectFile = ファイル選択
 AudioSoundSource_TestPlayAudio = 再生
-AudioSoundSource_TestPlayAudioWithRange = 指定範囲を再生
+AudioSoundSource_LoopRangePreview = 範囲をループ

@@ -265,4 +265,4 @@ AudioSoundSource_AudioPlayRange = Plage de lecture
 AudioSoundSource_FilePath_Label = Chemin du fichier audio
 AudioSoundSource_SelectFile = Sélectionner un fichier
 AudioSoundSource_TestPlayAudio = Lire
-AudioSoundSource_TestPlayAudioWithRange = Lire la plage sélectionnée
+AudioSoundSource_LoopRangePreview = Répéter la plage

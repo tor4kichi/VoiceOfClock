@@ -265,4 +265,4 @@ AudioSoundSource_AudioPlayRange = Wiedergabebereich
 AudioSoundSource_FilePath_Label = Pfad der Audiodatei
 AudioSoundSource_SelectFile = Datei auswählen
 AudioSoundSource_TestPlayAudio = Wiedergeben
-AudioSoundSource_TestPlayAudioWithRange = Ausgewählten Bereich wiedergeben
+AudioSoundSource_LoopRangePreview = Bereich wiederholen

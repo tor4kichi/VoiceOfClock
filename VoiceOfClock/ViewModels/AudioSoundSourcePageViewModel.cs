@@ -5,6 +5,7 @@ using I18NPortable;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 
 using System.Text;
@@ -78,13 +79,16 @@ public sealed partial class AudioSoundSourcePageViewModel : ObservableRecipient
                 , musicProps.Duration
                 )
             {
-                Title = musicProps.Title,
+                Title = string.IsNullOrWhiteSpace(musicProps.Title)
+                    ? Path.GetFileNameWithoutExtension(file.Name)
+                    : musicProps.Title,
                 AudioSpan = new AudioSpan(TimeSpan.Zero, musicProps.Duration),
                 SoundVolume = 1.0,
             });
 
         var itemVM = new AudioSoundSourceViewModel(newEntity, _audioSoundSourceRepository);
         _items.Add(itemVM);
+        await EditAudioSoundSource(itemVM);
     }
 
     [RelayCommand]

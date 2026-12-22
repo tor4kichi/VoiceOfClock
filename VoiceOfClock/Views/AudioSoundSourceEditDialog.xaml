@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:myControls="using:VoiceOfClock.Views.Controls"
     xmlns:i18nExt="using:I18NPortable.Xaml.Extensions"
+    xmlns:shapes="using:Microsoft.UI.Xaml.Shapes"
     mc:Ignorable="d"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -47,9 +48,18 @@
                 StepFrequency="0.01" />
       </myControls:ContentWithIcon>
 
-      <TextBlock Text="{i18nExt:Localize Key=AudioSoundSource_AudioPlayRange}"
-                 Style="{StaticResource SubtitleTextBlockStyle}" />
-
+      <controls:DockPanel>
+        <CheckBox x:Name="CheckBox_LoopRangePreview"
+                  IsChecked="False"
+                  Checked="CheckBox_LoopRangePreview_Changed"
+                  Unchecked="CheckBox_LoopRangePreview_Changed"
+                  HorizontalAlignment="Center"
+                  controls:DockPanel.Dock="Right">
+          <TextBlock Text="{i18nExt:Localize Key=AudioSoundSource_LoopRangePreview}" />
+        </CheckBox>
+        <TextBlock Text="{i18nExt:Localize Key=AudioSoundSource_AudioPlayRange}"
+                   Style="{StaticResource SubtitleTextBlockStyle}" />
+      </controls:DockPanel>
       <myControls:ContentWithIcon>
         <StackPanel>
           <Grid>
@@ -66,17 +76,38 @@
                     Maximum="{x:Bind Duration, Converter={StaticResource TimeSpanToSecondsConverter}, Mode=OneWay}"
                     StepFrequency="0.1"
                     TickPlacement="Inline" />
+            <Canvas x:Name="Canvas_AudioRangeMarkers"
+                    Margin="10,0"
+                    IsHitTestVisible="False"
+                    SizeChanged="Canvas_AudioRangeMarkers_SizeChanged">
+              <shapes:Line x:Name="Line_AudioRangeBegin"
+                           Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                           StrokeThickness="2" />
+              <shapes:Line x:Name="Line_AudioRangeEnd"
+                           Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                           StrokeThickness="2" />
+            </Canvas>
           </Grid>
-          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16">
-            <Button x:Name="Button_AudioMovePreview" Tapped="Button_AudioMovePreview_Tapped">
+          <StackPanel Orientation="Horizontal"
+                      HorizontalAlignment="Center"
+                      Spacing="16">
+            <Button x:Name="Button_RewindToStart"
+                    Margin="0 0 8 0"
+                    Tapped="Button_RewindToStart_Tapped">
+              <SymbolIcon Symbol="Refresh" />
+            </Button>
+            <Button x:Name="Button_AudioMovePreview"
+                    Tapped="Button_AudioMovePreview_Tapped">
               <SymbolIcon Symbol="Previous" />
             </Button>
             <Button x:Name="Button_AudioPlayPauseToggle"
                     Tapped="Button_AudioPlayPauseToggle_Tapped">
-              <SymbolIcon Symbol="Play" />
+              <SymbolIcon Symbol="Play"
+                          x:Name="SymbolIcon_AudioPlayPauseToggle" />
             </Button>
 
-            <Button x:Name="Button_AudioMoveNext" Tapped="Button_AudioMoveNext_Tapped">
+            <Button x:Name="Button_AudioMoveNext"
+                    Tapped="Button_AudioMoveNext_Tapped">
               <SymbolIcon Symbol="Next" />
             </Button>
           </StackPanel>
@@ -131,11 +162,6 @@
                    Text="{x:Bind AudioRangeDuration, Converter={StaticResource TimeSpanToSecondsConverter}, Mode=OneWay}"
                    HorizontalAlignment="Center"
                    Opacity="0.7" />
-        <Button x:Name="Button_AudioRangedPlayPauseToggle"
-                Content="{i18nExt:Localize Key=AudioSoundSource_TestPlayAudioWithRange}"
-                Tapped="Button_AudioRangedPlayPauseToggle_Tapped"
-                HorizontalAlignment="Stretch"
-                Style="{ThemeResource AccentButtonStyle}" />
       </StackPanel>
 
     </StackPanel>

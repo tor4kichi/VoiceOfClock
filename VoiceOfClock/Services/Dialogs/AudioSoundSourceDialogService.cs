@@ -1,6 +1,7 @@
 ﻿#nullable enable
 using Microsoft.UI.Xaml.Controls;
 using System;
+using System.IO;
 using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
 using Windows.Storage;
@@ -47,7 +48,9 @@ public sealed class AudioSoundSourceDialogService : IAudioSoundSourceDialogServi
         dialog.Duration = duration;
         dialog.AudioBegin = start;
         dialog.AudioEnd = end;
-        dialog.Label= title;
+        dialog.Label = string.IsNullOrWhiteSpace(title)
+            ? Path.GetFileNameWithoutExtension(filePath)
+            : title;
         dialog.SoundVolume = soundVolume;
         if (await dialog.ShowAsync() == ContentDialogResult.Primary)
         {

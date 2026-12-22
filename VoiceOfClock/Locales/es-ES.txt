@@ -265,4 +265,4 @@ AudioSoundSource_AudioPlayRange = Intervalo de reproducción
 AudioSoundSource_FilePath_Label = Ruta del archivo de audio
 AudioSoundSource_SelectFile = Seleccionar archivo
 AudioSoundSource_TestPlayAudio = Reproducir
-AudioSoundSource_TestPlayAudioWithRange = Reproducir el intervalo seleccionado
+AudioSoundSource_LoopRangePreview = Repetir intervalo

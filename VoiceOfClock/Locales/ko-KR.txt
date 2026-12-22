@@ -265,4 +265,4 @@ AudioSoundSource_AudioPlayRange = 재생 구간
 AudioSoundSource_FilePath_Label = 오디오 파일 경로
 AudioSoundSource_SelectFile = 파일 선택
 AudioSoundSource_TestPlayAudio = 재생
-AudioSoundSource_TestPlayAudioWithRange = 선택한 구간 재생
+AudioSoundSource_LoopRangePreview = 구간 반복

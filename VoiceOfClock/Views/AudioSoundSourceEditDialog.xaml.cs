@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
+using Line = Microsoft.UI.Xaml.Shapes.Line;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -87,10 +88,12 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
         _mediaPlayer = Ioc.Default.GetRequiredService<MediaPlayer>();
         _mediaPlayer.AutoPlay = false;
         _mediaPlayer.Volume = SoundVolume;
+        _mediaPlayer.IsLoopingEnabled = CheckBox_LoopRangePreview.IsChecked == true;
 
         _mediaPlayer.BufferingStarted += _mediaPlayer_BufferingStarted;
         _mediaPlayer.BufferingEnded += _mediaPlayer_BufferingEnded;
         _mediaPlayer.PlaybackSession.PositionChanged += PlaybackSession_PositionChanged;
+        _mediaPlayer.PlaybackSession.PlaybackStateChanged += PlaybackSession_PlaybackStateChanged;
         CurrentPlaybackPosition = AudioBegin;
         if (File.Exists(FilePath))
         {
@@ -101,6 +104,7 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
                 await source.OpenAsync().AsTask(cancellationToken);
                 _mediaPlayer.PlaybackSession.Position = CurrentPlaybackPosition;
                 Duration = source.Duration ?? TimeSpan.Zero;
+                UpdateAudioRangeMarkers();
                 SetButtonsEnabling(true);
             }
             catch (OperationCanceledException)
@@ -129,6 +133,11 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
             _cts.Cancel();
             _cts.Dispose();
             _cts = null;
+        }
+        if (_mediaPlayer is not null)
+        {
+            _mediaPlayer.PlaybackSession.PlaybackStateChanged -= PlaybackSession_PlaybackStateChanged;
+            _mediaPlayer.IsLoopingEnabled = false;
         }
         DisposeCurrentSource();
         _mediaPlayer?.Dispose();
@@ -168,6 +177,7 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
     partial void OnAudioBeginChanged()
     {
         AudioBeginSeconds = AudioBegin.TotalSeconds;
+        UpdateAudioRangeMarkers();
         if (!IsLoaded) { return; }
 
         SetButtonsEnabling(true);
@@ -176,6 +186,7 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
     partial void OnAudioEndChanged()
     {
         AudioEndSeconds = AudioEnd.TotalSeconds;
+        UpdateAudioRangeMarkers();
         if (!IsLoaded) { return; }
 
         SetButtonsEnabling(true);
@@ -183,6 +194,7 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
 
     partial void OnAudioBeginSecondsChanged(double newValue)
     {
+        UpdateAudioRangeMarkers();
         if (!double.IsFinite(newValue))
         {
             IsPrimaryButtonEnabled = false;
@@ -203,6 +215,7 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
 
     partial void OnAudioEndSecondsChanged(double newValue)
     {
+        UpdateAudioRangeMarkers();
         if (!double.IsFinite(newValue))
         {
             IsPrimaryButtonEnabled = false;
@@ -226,7 +239,54 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
         if (_mediaPlayer == null) { return; }
         if (_nowPositionChanging) { return; }
 
+        UncheckLoopingWhenSeekingOutsideRange(newValue);
         _mediaPlayer.PlaybackSession.Position = newValue;
+    }
+
+    private void UncheckLoopingWhenSeekingOutsideRange(TimeSpan position)
+    {
+        if (CheckBox_LoopRangePreview.IsChecked == true
+            && (position < AudioBegin || position > AudioEnd))
+        {
+            CheckBox_LoopRangePreview.IsChecked = false;
+        }
+    }
+
+    private void Canvas_AudioRangeMarkers_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateAudioRangeMarkers();
+    }
+
+    private void UpdateAudioRangeMarkers()
+    {
+        var durationSeconds = Duration.TotalSeconds;
+        var canvasWidth = Canvas_AudioRangeMarkers.ActualWidth;
+        var canvasHeight = Canvas_AudioRangeMarkers.ActualHeight;
+        if (!double.IsFinite(durationSeconds) || durationSeconds <= 0 || canvasWidth <= 0 || canvasHeight <= 0)
+        {
+            Line_AudioRangeBegin.Visibility = Visibility.Collapsed;
+            Line_AudioRangeEnd.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        SetAudioRangeMarker(Line_AudioRangeBegin, AudioBeginSeconds, durationSeconds, canvasWidth, canvasHeight);
+        SetAudioRangeMarker(Line_AudioRangeEnd, AudioEndSeconds, durationSeconds, canvasWidth, canvasHeight);
+    }
+
+    private static void SetAudioRangeMarker(Line line, double positionSeconds, double durationSeconds, double canvasWidth, double canvasHeight)
+    {
+        if (!double.IsFinite(positionSeconds))
+        {
+            line.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var x = Math.Clamp(positionSeconds / durationSeconds, 0, 1) * canvasWidth;
+        line.X1 = x;
+        line.X2 = x;
+        line.Y1 = 0;
+        line.Y2 = canvasHeight;
+        line.Visibility = Visibility.Visible;
     }
 
     partial void OnSoundVolumeChanged(double newValue)
@@ -244,9 +304,25 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
     void RefreshAudioPlayPauseToggle()
     {
         Button_AudioPlayPauseToggle.IsEnabled = File.Exists(FilePath) && !NowLoading;
-        Button_AudioRangedPlayPauseToggle.IsEnabled = File.Exists(FilePath) && !NowLoading;
+        Button_RewindToStart.IsEnabled = File.Exists(FilePath) && !NowLoading;
         Button_AudioMovePreview.IsEnabled = File.Exists(FilePath) && !NowLoading;
         Button_AudioMoveNext.IsEnabled = File.Exists(FilePath) && !NowLoading;
+        SymbolIcon_AudioPlayPauseToggle.Symbol = _mediaPlayer?.PlaybackSession.PlaybackState == MediaPlaybackState.Playing
+            ? Symbol.Pause
+            : Symbol.Play;
+    }
+
+    private void PlaybackSession_PlaybackStateChanged(MediaPlaybackSession sender, object args)
+    {
+        DispatcherQueue.TryEnqueue(RefreshAudioPlayPauseToggle);
+    }
+
+    private void CheckBox_LoopRangePreview_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_mediaPlayer is not null)
+        {
+            _mediaPlayer.IsLoopingEnabled = CheckBox_LoopRangePreview.IsChecked == true;
+        }
     }
 
     public static readonly string[] SupprotedAudioFileTypes = new[] 
@@ -311,6 +387,7 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
             AudioBegin = TimeSpan.Zero;
             AudioEnd = Duration;
             Label = Path.GetFileNameWithoutExtension(FilePath);
+            UpdateAudioRangeMarkers();
             SetButtonsEnabling(true);
         }
         catch
@@ -327,7 +404,7 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
     void SetButtonsEnabling(bool enable)
     {
         Button_AudioPlayPauseToggle.IsEnabled = enable;
-        Button_AudioRangedPlayPauseToggle.IsEnabled = enable;
+        Button_RewindToStart.IsEnabled = enable;
         Button_AudioMovePreview.IsEnabled = enable;
         Button_AudioMoveNext.IsEnabled = enable;
         Slider_PlaybackPosition.IsEnabled = enable;
@@ -367,20 +444,19 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
         return false;
     }
 
-    private void Button_AudioRangedPlayPauseToggle_Tapped(object sender, TappedRoutedEventArgs e)
+    private void Button_RewindToStart_Tapped(object sender, TappedRoutedEventArgs e)
     {
-        if (_mediaPlayer is null) { return; }
-        if (TryOpenSource(AudioBegin, AudioEnd))
+        if (_mediaPlayer is null || !File.Exists(FilePath)) { return; }
+
+        if (CheckBox_LoopRangePreview.IsChecked == true)
         {
-            _mediaPlayer.Play();
+            CurrentPlaybackPosition = AudioBegin;
+            _mediaPlayer.Position = AudioBegin;
         }
-        else if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Playing)
+        else
         {
-            _mediaPlayer.Pause();
-        }
-        else if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Paused)
-        {
-            _mediaPlayer.Play();
+            CurrentPlaybackPosition = TimeSpan.Zero;
+            _mediaPlayer.Position = TimeSpan.Zero;
         }
     }
 
@@ -388,7 +464,9 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
     {
         if (_mediaPlayer?.PlaybackSession.CanSeek == true)
         {
-            _mediaPlayer.Position -= TimeSpan.FromSeconds(10);
+            var position = _mediaPlayer.Position - TimeSpan.FromSeconds(10);
+            UncheckLoopingWhenSeekingOutsideRange(position);
+            _mediaPlayer.Position = position;
         }
     }
 
@@ -396,23 +474,25 @@ public sealed partial class AudioSoundSourceEditDialog : ContentDialog
     {
         if (_mediaPlayer?.PlaybackSession.CanSeek == true)
         {
-            _mediaPlayer.Position += TimeSpan.FromSeconds(10);
+            var position = _mediaPlayer.Position + TimeSpan.FromSeconds(10);
+            UncheckLoopingWhenSeekingOutsideRange(position);
+            _mediaPlayer.Position = position;
         }
     }
 
     private void Button_AudioPlayPauseToggle_Tapped(object sender, TappedRoutedEventArgs e)
     {
         if (_mediaPlayer == null) { return; }
-        if (TryOpenSource(TimeSpan.Zero, Duration))
-        {
-            _mediaPlayer.Play();
-        }
-        else if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Playing)
+        if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Playing)
         {
             _mediaPlayer.Pause();
         }
-        else if (_mediaPlayer.PlaybackSession.PlaybackState == MediaPlaybackState.Paused)
+        else
         {
+            _mediaPlayer.IsLoopingEnabled = CheckBox_LoopRangePreview.IsChecked == true;
+            TryOpenSource(AudioBegin, AudioEnd);
+            _mediaPlayer.Position = AudioBegin;
+            CurrentPlaybackPosition = AudioBegin;
             _mediaPlayer.Play();
         }
     }
