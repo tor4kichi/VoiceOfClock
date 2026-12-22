@@ -6,11 +6,9 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:sys="using:System"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  xmlns:uiControls="using:CommunityToolkit.WinUI.UI.Controls"
   xmlns:viewModels="using:VoiceOfClock.ViewModels" 
   xmlns:myControls="using:VoiceOfClock.Views.Controls" 
   xmlns:muxc="using:Microsoft.UI.Xaml.Controls" 
-  xmlns:behaviors="using:CommunityToolkit.WinUI.UI.Behaviors"
   xmlns:i18n="using:I18NPortable.Xaml.Extensions"
   xmlns:globalization="using:System.Globalization"
   mc:Ignorable="d"
@@ -182,16 +180,20 @@
   </Page.Resources>
 
   <Grid>
-    <uiControls:AdaptiveGridView ItemsSource="{x:Bind _vm.Timers, Mode=OneWay}"
+    <GridView ItemsSource="{x:Bind _vm.Timers, Mode=OneWay}"
                                  ItemTemplate="{StaticResource PeriodicTimerTemplate}"                                 
                                  Margin="8"
-                                 ItemClickCommand="{x:Bind _vm.EditTimerCommand}"                                 
+                                  ItemClick="GridView_ItemClick"
                                  IsItemClickEnabled="True"
                                  SelectionMode="None"
-                                 ItemHeight="164"
-                                 DesiredWidth="280"
                                  >
-      <uiControls:AdaptiveGridView.ItemContainerStyle>
+      <GridView.ItemsPanel>
+        <ItemsPanelTemplate>
+          <ItemsWrapGrid ItemWidth="320"
+                         Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </GridView.ItemsPanel>
+      <GridView.ItemContainerStyle>
         <Style TargetType="GridViewItem" BasedOn="{StaticResource GridViewItemMicaStyle}">
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />
           <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -211,9 +213,9 @@
             </Setter.Value>
           </Setter>
         </Style>
-      </uiControls:AdaptiveGridView.ItemContainerStyle>
+      </GridView.ItemContainerStyle>
 
-      <uiControls:AdaptiveGridView.Header>
+      <GridView.Header>
         <StackPanel>
           <Grid Background="{ThemeResource MicaBackgroundBrush}"
               CornerRadius="6"   
@@ -298,8 +300,8 @@
                      x:Name="TextBlock_ScheduleTitle"
                      />
         </StackPanel>
-      </uiControls:AdaptiveGridView.Header>
-    </uiControls:AdaptiveGridView>
+      </GridView.Header>
+    </GridView>
 
     <StackPanel VerticalAlignment="Bottom" >
       <Grid x:Name="Grid_PageActions" HorizontalAlignment="Right" Margin="24"

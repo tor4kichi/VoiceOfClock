@@ -6,7 +6,6 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   mc:Ignorable="d"
-  xmlns:uiControls="using:CommunityToolkit.WinUI.UI.Controls"
   xmlns:viewModels="using:VoiceOfClock.ViewModels" 
   xmlns:i18n="using:I18NPortable.Xaml.Extensions" 
   xmlns:sys="using:System"
@@ -202,16 +201,18 @@
   </Page.Resources>
 
   <Grid>
-    <uiControls:AdaptiveGridView ItemsSource="{x:Bind _vm.Timers}"
-                                 ItemTemplate="{StaticResource AlarmTimerTemplate}"                                 
-                                 Margin="8"
-                                 ItemClickCommand="{x:Bind _vm.EditTimerCommand}"                                 
-                                 IsItemClickEnabled="True"
-                                 SelectionMode="None"
-                                 ItemHeight="180"
-                                 DesiredWidth="320"
-                                 >
-      <uiControls:AdaptiveGridView.ItemContainerStyle>
+    <GridView ItemsSource="{x:Bind _vm.Timers}"
+              ItemTemplate="{StaticResource AlarmTimerTemplate}"
+              Margin="8"
+              ItemClick="GridView_ItemClick"
+              IsItemClickEnabled="True"
+              SelectionMode="None">
+      <GridView.ItemsPanel>
+        <ItemsPanelTemplate>
+          <ItemsWrapGrid ItemWidth="320" Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </GridView.ItemsPanel>
+      <GridView.ItemContainerStyle>
         <Style TargetType="GridViewItem" BasedOn="{StaticResource GridViewItemMicaStyle}">
           <Setter Property="HorizontalContentAlignment" Value="Stretch" />
           <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -230,17 +231,17 @@
             </Setter.Value>
           </Setter>
         </Style>
-      </uiControls:AdaptiveGridView.ItemContainerStyle>
+      </GridView.ItemContainerStyle>
 
-      <uiControls:AdaptiveGridView.Header>
+      <GridView.Header>
         <StackPanel>
           <TextBlock Text="{i18n:Localize Key=ScheduledPeriodicTimer}" Style="{StaticResource SubtitleTextBlockStyle}" Margin="8 0"
                      x:Name="TextBlock_ScheduleTitle"
                      Visibility="Collapsed"
                      />
         </StackPanel>
-      </uiControls:AdaptiveGridView.Header>
-    </uiControls:AdaptiveGridView>
+      </GridView.Header>
+    </GridView>
 
     <StackPanel VerticalAlignment="Bottom">
 

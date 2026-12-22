@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.WinUI.Helpers;
-using CommunityToolkit.WinUI.UI.Helpers;
 using I18NPortable;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -100,35 +99,9 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
             );
         _ = RefreshStartupTaskSettingContentAsync();
 
-        InitializeItemContainerPosition(Items);
-
         base.OnActivated();
     }
 
-
-
-    static void InitializeItemContainerPosition(IEnumerable<ISettingContent> items)
-    {
-        foreach (var item in items)
-        {
-            if (item is ExpanderSettingContent expander)
-            {
-                foreach (var contentItem in expander.Items.SkipLast(1))
-                {
-                    if (contentItem is SettingContentWithHeader header)
-                    {
-                        header.Position = SettingContainerPositionType.ExpanderMiddle;
-                    }
-                }
-
-                var lastItem = expander.Items.Reverse().SkipWhile(x => x is not SettingContentWithHeader).FirstOrDefault();
-                if (lastItem is SettingContentWithHeader lastHeader)
-                {
-                    lastHeader.Position = SettingContainerPositionType.ExpanderLast;
-                }
-            }
-        }
-    }
 
 
     [ObservableProperty]
@@ -209,7 +182,7 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         yield return _timeZoneExpander = new ExpanderSettingContent(
             items,
             "TimeZoneSetting_TimeZonesExpander_Label".Translate(),
-            content: CreateButtonContent("TimeZoneSetting_AddButton_ButtonLabel".Translate(), ChoiceAndAddTimeZoneAsync)
+            content: CreateButtonContentOnly("TimeZoneSetting_AddButton_ButtonLabel".Translate(), ChoiceAndAddTimeZoneAsync)
             );
     }
 
@@ -383,6 +356,11 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         return new SettingContentWithHeader(new ButtonSettingContent(buttonLabel, clickAction, id), label, description, id);
     }
 
+    static ISettingContent CreateButtonContentOnly(string buttonLabel, Func<ButtonSettingContent, Task> clickAction)
+    {
+        return new ButtonSettingContent(buttonLabel, clickAction, null);
+    }
+
     static ISettingContent CreateToggleSwitchContent(bool firstValue, Action<bool> valueChanged, string onContent = "", string offContent = "", string label = "", string description = "", string? id = null)
     {
         return new SettingContentWithHeader(new ToggleSwitchSettingContent(firstValue, valueChanged, onContent, offContent, id), label, description, id);
@@ -440,13 +418,6 @@ public sealed class SettingHeader : ISettingContent
     public string Title { get; }
 }
 
-public enum SettingContainerPositionType
-{
-    Normal,
-    ExpanderMiddle,
-    ExpanderLast,
-}
-
 public partial class SettingContentWithHeader : ObservableObject, ISettingContent, IDisposable
 {
     public SettingContentWithHeader(ISettingContent? content, string label = "", string description = "", string? id = null)
@@ -474,8 +445,6 @@ public partial class SettingContentWithHeader : ObservableObject, ISettingConten
     
     public ISettingContent? Content { get; }
     public string? Id { get; }
-    public SettingContainerPositionType Position { get; set; }
-
     private bool _disposedValue;
     protected virtual void Dispose(bool disposing)
     {

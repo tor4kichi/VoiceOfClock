@@ -6,12 +6,9 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
   mc:Ignorable="d"
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  xmlns:i="using:Microsoft.Xaml.Interactivity"
-  xmlns:core="using:Microsoft.Xaml.Interactions.Core"
   xmlns:i18n="using:I18NPortable.Xaml.Extensions"
-  xmlns:tkTiggers="using:CommunityToolkit.WinUI.UI.Triggers"
-  xmlns:tkControls="using:CommunityToolkit.WinUI.UI.Controls"
-  xmlns:winui="using:CommunityToolkit.WinUI.UI">
+  xmlns:tkControls="using:CommunityToolkit.WinUI.Controls"
+  >
   <Grid>
     <Grid.Resources>
       <ResourceDictionary>

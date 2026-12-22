@@ -51,4 +51,12 @@ public sealed partial class AlarmTimerPage : Page
             }
         }
     }
+
+    private void GridView_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is AlarmTimerViewModel timer && _vm.EditTimerCommand.CanExecute(timer))
+        {
+            _vm.EditTimerCommand.Execute(timer);
+        }
+    }
 }

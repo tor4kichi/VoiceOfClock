@@ -5,7 +5,7 @@
     xmlns:local="using:VoiceOfClock.Views"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  xmlns:tkControls="using:CommunityToolkit.WinUI.UI.Controls" 
+  xmlns:tkControls="using:CommunityToolkit.WinUI.Controls"
   xmlns:viewModels="using:VoiceOfClock.ViewModels"
   xmlns:i18n="using:I18NPortable.Xaml.Extensions"
   mc:Ignorable="d"    
@@ -13,100 +13,32 @@
 
   <Page.Resources>
 
-    <local:SettingsContentStyleSelector x:Key="SettingsContentStyleSelector">
-      <local:SettingsContentStyleSelector.Normal>
-        <Style TargetType="ContentPresenter">
-          <Setter Property="Background" Value="{ThemeResource MicaBackgroundBrush}" />
-          <Setter Property="BorderThickness" Value="1" />
-          <Setter Property="CornerRadius" Value="6" />
-          <Setter Property="Margin" Value="0 0 0 4" />
-        </Style>
-      </local:SettingsContentStyleSelector.Normal>
-
-      <local:SettingsContentStyleSelector.Subheader>
-        <Style TargetType="ContentPresenter">
-          <Setter Property="FontWeight" Value="SemiBold" />
-          <Setter Property="Margin" Value="0 16 0 8" />
-        </Style>
-      </local:SettingsContentStyleSelector.Subheader>
-
-      <local:SettingsContentStyleSelector.Expander>
-        <Style TargetType="ContentPresenter">
-          <Setter Property="Margin" Value="0 0 0 4" />
-        </Style>
-      </local:SettingsContentStyleSelector.Expander>
-      <local:SettingsContentStyleSelector.ExpanderMiddle>
-        <Style TargetType="ContentPresenter">
-          <Setter Property="Background" Value="{ThemeResource MicaBackgroundBrush}" />
-          <Setter Property="BorderThickness" Value="0 0 0 1" />
-          <Setter Property="CornerRadius" Value="0" />
-        </Style>
-      </local:SettingsContentStyleSelector.ExpanderMiddle>
-
-      <local:SettingsContentStyleSelector.ExpanderLast>
-        <Style TargetType="ContentPresenter">
-          <Setter Property="Background" Value="{ThemeResource MicaBackgroundBrush}" />
-          <Setter Property="BorderThickness" Value="0" />
-          <Setter Property="CornerRadius" Value="0 0 6 6" />
-        </Style>
-      </local:SettingsContentStyleSelector.ExpanderLast>
-    </local:SettingsContentStyleSelector>
-    
     <DataTemplate x:DataType="viewModels:ExpanderSettingContent" x:Key="ExpanderSettingContentTemplate">
-      <Expander IsExpanded="{x:Bind IsOpen, Mode=TwoWay}">
-        <Expander.Header>
-          <tkControls:DockPanel>
-            <StackPanel tkControls:DockPanel.Dock="Left" VerticalAlignment="Center">
-              <TextBlock Text="{x:Bind Label}" Visibility="{x:Bind Label, Converter={StaticResource EmptyStringToCollapsedConverter}}" />
-              <TextBlock Text="{x:Bind Description}" Style="{StaticResource CaptionTextBlockStyle}"
-                         Opacity="0.7"
-                         Visibility="{x:Bind Description, Converter={StaticResource EmptyStringToCollapsedConverter}}"
-                         />
-            </StackPanel>
-
-            <ContentControl Content="{x:Bind Content}"
-                            ContentTemplateSelector="{StaticResource SettingContentDataTemplateSelector}"
-                            HorizontalAlignment="Right"
-                            HorizontalContentAlignment="Stretch"
-                            VerticalAlignment="Center"
-                            IsTabStop="False"
-                            />
-
-          </tkControls:DockPanel>
-        </Expander.Header>
-        <Expander.Content>
-          <ItemsControl ItemsSource="{x:Bind Items}"
-                        ItemTemplateSelector="{StaticResource SettingContentDataTemplateSelector}"
-                        ItemContainerStyleSelector="{StaticResource SettingsContentStyleSelector}"
-                        >
-            
-          </ItemsControl>
-        </Expander.Content>
-      </Expander>
+      <tkControls:SettingsExpander Header="{x:Bind Label}"
+                                   Description="{x:Bind Description}"
+                                   IsExpanded="{x:Bind IsOpen, Mode=TwoWay}"
+                                   ItemsSource="{x:Bind Items}"
+                                   ItemTemplate="{StaticResource SettingContentDataTemplateSelector}">
+        <tkControls:SettingsExpander.Content>
+          <ContentControl Content="{x:Bind Content}"
+                          ContentTemplateSelector="{StaticResource SettingContentDataTemplateSelector}"
+                          HorizontalAlignment="Right"
+                          IsTabStop="False" />
+        </tkControls:SettingsExpander.Content>
+      </tkControls:SettingsExpander>
     </DataTemplate>
 
     <DataTemplate x:DataType="viewModels:SettingContentWithHeader" x:Key="SettingContentWithHeaderTemplate">
-      <Border>
-        <tkControls:DockPanel Padding="16">
-          <StackPanel tkControls:DockPanel.Dock="Left" VerticalAlignment="Center">
-            <TextBlock Text="{x:Bind Label}" VerticalAlignment="Center"
-                       Visibility="{x:Bind Label, Converter={StaticResource EmptyStringToCollapsedConverter}}"
-                       />
-            <TextBlock Text="{x:Bind Description}" Style="{StaticResource CaptionTextBlockStyle}"                       
-                       Opacity="0.7"
-                       Visibility="{x:Bind Description, Converter={StaticResource EmptyStringToCollapsedConverter}}"
-                       />
-          </StackPanel>
-
+      <tkControls:SettingsCard Header="{x:Bind Label}"
+                               Description="{x:Bind Description}">
+        <tkControls:SettingsCard.Content>
           <ContentControl Content="{x:Bind Content}"
-                            ContentTemplateSelector="{StaticResource SettingContentDataTemplateSelector}"
-                            HorizontalAlignment="Right"
-                            HorizontalContentAlignment="Stretch"
-                            IsTabStop="False"
-                            />
-
-        </tkControls:DockPanel>
-      </Border>
+                          ContentTemplateSelector="{StaticResource SettingContentDataTemplateSelector}"
+                          HorizontalAlignment="Right"
+                          HorizontalContentAlignment="Stretch"
+                          IsTabStop="False" />
+        </tkControls:SettingsCard.Content>
+      </tkControls:SettingsCard>
     </DataTemplate>
       
     <local:SettingContentDataTemplateSelector x:Key="SettingContentDataTemplateSelector"
@@ -116,7 +48,9 @@
 
       <local:SettingContentDataTemplateSelector.SettingHeader>
         <DataTemplate x:DataType="viewModels:SettingHeader">
-          <TextBlock Text="{x:Bind Title}" Style="{StaticResource SettingsSubTitleTextBlockStyle}" />
+          <TextBlock Text="{x:Bind Title}"
+                     Style="{StaticResource SettingsSubTitleTextBlockStyle}"
+                     Margin="0 16 0 8" />
         </DataTemplate>
       </local:SettingContentDataTemplateSelector.SettingHeader>
 
@@ -207,15 +141,22 @@
 
     <tkControls:DockPanel>
 
-      <Border MaxWidth="1200" tkControls:DockPanel.Dock="Top">
-        <TextBlock x:Name="TextBlock_PageHeader" Text="{i18n:Localize Key=Settings}" Style="{StaticResource SubheaderTextBlockStyle}" 
-                 Margin="48 24 48 16"                                  
-                 />
+      <Border MaxWidth="1200" tkControls:DockPanel.Dock="Top"
+              BorderBrush="{ThemeResource SystemBaseLowColor}"
+              BorderThickness="0 0 0 1">
+        <Border MaxWidth="1080"
+                >
+          <TextBlock x:Name="TextBlock_PageHeader"
+                     Text="{i18n:Localize Key=Settings}"
+                     Style="{StaticResource SubheaderTextBlockStyle}"
+                     TextLineBounds="Tight"
+                     Margin="16 0 16 16" />
+        </Border>
       </Border>
 
       <ScrollViewer x:Name="ScrollViewer" MaxWidth="1200">
 
-        <Grid x:Name="Grid_ContentContainer" Margin="48 0 48 24" HorizontalAlignment="Stretch" >
+        <Grid x:Name="Grid_ContentContainer" Margin="48 0 48 48" HorizontalAlignment="Stretch" >
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -225,21 +166,21 @@
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          
-          <ItemsControl x:Name="ItemsControl_SettingItems" ItemsSource="{x:Bind _vm.Items}"
-                      ItemTemplateSelector="{StaticResource SettingContentDataTemplateSelector}"                      
-                      ItemContainerStyleSelector="{StaticResource SettingsContentStyleSelector}"                        
-                        Grid.Column="0"
-                        Grid.ColumnSpan="1"
-                        Grid.Row="0"
-                        Grid.RowSpan="2"
-                      >
 
-          </ItemsControl>
+          <ItemsRepeater x:Name="ItemsControl_SettingItems"
+                         ItemsSource="{x:Bind _vm.Items}"
+                         ItemTemplate="{StaticResource SettingContentDataTemplateSelector}"
+                         Grid.Column="0"
+                         Grid.ColumnSpan="1"
+                         Grid.Row="0"
+                         Grid.RowSpan="2"
+                         MaxWidth="720"
+                         Margin="0 0 0 16">
+          </ItemsRepeater>
 
           <StackPanel x:Name="StackPanel_OtherInformationContainer"
                       tkControls:DockPanel.Dock="Right" 
-                      Margin="48 16 0 48"                                            
+                      Margin="48 40 0 48"                                            
                         Spacing="16"
                         MinWidth="160"
                       Grid.Column="1"
@@ -274,8 +215,12 @@
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsClockSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:dateandtime" />
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsSoundSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:sound" />
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsNotificationSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:notifications" />
-            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsStartupSettings}" Margin="0" Padding="0" Command="{x:Bind OpenUriCommand}" CommandParameter="ms-settings:startupapps" />
-
+            <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsStartupSettings}"
+                             Margin="0"
+                             Padding="0"
+                             Command="{x:Bind OpenUriCommand}"
+                             CommandParameter="ms-settings:startupapps" />
+            
           </StackPanel>
           
         </Grid>
@@ -296,7 +241,7 @@
           </VisualState.StateTriggers>
           <VisualState.Setters>
             <Setter Target="TextBlock_PageHeader.Margin" Value="32 24 32 16" />
-            <Setter Target="Grid_ContentContainer.Margin" Value="32 0" />
+            <Setter Target="Grid_ContentContainer.Margin" Value="32 0 32 48" />
             <Setter Target="ItemsControl_SettingItems.Margin" Value="0" />
             <Setter Target="StackPanel_OtherInformationContainer.Margin" Value="0 16 0 0" />
             <Setter Target="ItemsControl_SettingItems.(Grid.RowSpan)" Value="1" />
@@ -313,7 +258,7 @@
           </VisualState.StateTriggers>
           <VisualState.Setters>
             <Setter Target="TextBlock_PageHeader.Margin" Value="16 24 16 16" />
-            <Setter Target="Grid_ContentContainer.Margin" Value="16 0 16 24" />
+            <Setter Target="Grid_ContentContainer.Margin" Value="16 0 16 48" />
             <Setter Target="StackPanel_OtherInformationContainer.Margin" Value="0 16 0 0" />
             <Setter Target="ItemsControl_SettingItems.(Grid.RowSpan)" Value="1" />
             <Setter Target="ItemsControl_SettingItems.(Grid.ColumnSpan)" Value="2" />

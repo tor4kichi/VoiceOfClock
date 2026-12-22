@@ -61,4 +61,12 @@ public sealed partial class PeriodicTimerPage : Page
             }
         }
     }
+
+    private void GridView_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is PeriodicTimerViewModel timer && _vm.EditTimerCommand.CanExecute(timer))
+        {
+            _vm.EditTimerCommand.Execute(timer);
+        }
+    }
 }    

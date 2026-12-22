@@ -7,7 +7,7 @@
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
   mc:Ignorable="d"
   xmlns:i18nExt="using:I18NPortable.Xaml.Extensions" xmlns:system="using:System"
-  xmlns:ui="using:CommunityToolkit.WinUI.UI"
+  xmlns:ui="using:CommunityToolkit.WinUI"
   PrimaryButtonText="{i18nExt:Localize Key=TimeZoneSetting_Dialog_PrimaryButton_Label}"
   SecondaryButtonText="{i18nExt:Localize Key=Cancel}"
   >

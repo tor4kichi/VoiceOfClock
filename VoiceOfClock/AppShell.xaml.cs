@@ -15,6 +15,7 @@ using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
 using VoiceOfClock.Core.Contracts.Models;
 using VoiceOfClock.Core.Models;
+using VoiceOfClock.Services;
 using Windows.Networking.Connectivity;
 using Windows.Services.Store;
 

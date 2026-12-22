@@ -4,8 +4,8 @@
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:canvas="using:Microsoft.Graphics.Canvas.UI.Xaml"
   xmlns:local="using:VoiceOfClock"
-  xmlns:stateTriggers="using:CommunityToolkit.WinUI.UI.Triggers"
-        xmlns:controls="using:CommunityToolkit.WinUI.UI.Controls"
+  xmlns:stateTriggers="using:CommunityToolkit.WinUI"
+        xmlns:controls="using:CommunityToolkit.WinUI.Controls"
   xmlns:i18nExt="using:I18NPortable.Xaml.Extensions"        
         Title="{i18nExt:Localize Key=StopwatchMenuTitle}">
   <UserControl>

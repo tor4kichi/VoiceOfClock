@@ -1,5 +1,4 @@
-﻿using CommunityToolkit.WinUI.Helpers;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -31,17 +30,17 @@ public class BinaryJsonObjectSerializer : IBytesObjectSerializer
 /// <summary>
 /// Storage helper for files and folders living in Windows.Storage.ApplicationData storage endpoints.
 /// </summary>
-public class BytesApplicationDataStorageHelper : IStorageHelper
+public class ApplicationDataStorageHelper : IStorageHelper
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="ApplicationDataStorageHelper"/> class.
     /// </summary>
     /// <param name="appData">The data store to interact with.</param>
-    /// <param name="objectSerializer">Serializer for converting stored values. Defaults to <see cref="Toolkit.Helpers.SystemSerializer"/>.</param>
-    public BytesApplicationDataStorageHelper(ApplicationData appData, IBytesObjectSerializer? objectSerializer)
+    /// <param name="objectSerializer">Serializer for converting stored values. Defaults to <see cref="BinaryJsonObjectSerializer"/>.</param>
+    public ApplicationDataStorageHelper(ApplicationData appData, IBytesObjectSerializer? objectSerializer)
     {
         AppData = appData ?? throw new ArgumentNullException(nameof(appData));
-        Serializer = objectSerializer ?? throw new NotSupportedException();
+        Serializer = objectSerializer ?? BinaryJsonObjectSerializer.Default;
     }
 
     /// <summary>
@@ -67,21 +66,21 @@ public class BytesApplicationDataStorageHelper : IStorageHelper
     /// <summary>
     /// Get a new instance using ApplicationData.Current and the provided serializer.
     /// </summary>
-    /// <param name="objectSerializer">Serializer for converting stored values. Defaults to <see cref="Toolkit.Helpers.SystemSerializer"/>.</param>
+    /// <param name="objectSerializer">Serializer for converting stored values. Defaults to <see cref="BinaryJsonObjectSerializer"/>.</param>
     /// <returns>A new instance of ApplicationDataStorageHelper.</returns>
-    public static BytesApplicationDataStorageHelper GetCurrent(IBytesObjectSerializer? objectSerializer = null)
+    public static ApplicationDataStorageHelper GetCurrent(IBytesObjectSerializer? objectSerializer = null)
     {
         var appData = ApplicationData.Current;
-        return new BytesApplicationDataStorageHelper(appData, objectSerializer);
+        return new ApplicationDataStorageHelper(appData, objectSerializer);
     }
 
     /// <summary>
     /// Get a new instance using the ApplicationData for the provided user and serializer.
     /// </summary>
     /// <param name="user">App data user owner.</param>
-    /// <param name="objectSerializer">Serializer for converting stored values. Defaults to <see cref="Toolkit.Helpers.SystemSerializer"/>.</param>
+    /// <param name="objectSerializer">Serializer for converting stored values. Defaults to <see cref="BinaryJsonObjectSerializer"/>.</param>
     /// <returns>A new instance of ApplicationDataStorageHelper.</returns>
-    public static async Task<ApplicationDataStorageHelper> GetForUserAsync(User user, CommunityToolkit.Common.Helpers.IObjectSerializer? objectSerializer = null)
+    public static async Task<ApplicationDataStorageHelper> GetForUserAsync(User user, IBytesObjectSerializer? objectSerializer = null)
     {
         var appData = await ApplicationData.GetForUserAsync(user);
         return new ApplicationDataStorageHelper(appData, objectSerializer);
@@ -173,10 +172,9 @@ public class BytesApplicationDataStorageHelper : IStorageHelper
     {
         if (TryRead(compositeKey, out ApplicationDataCompositeValue? composite) && composite != null)
         {
-            byte[] compositeValue = (byte[])composite[key];
-            if (compositeValue != null)
+            if (composite.TryGetValue(key, out object compositeValue) && compositeValue is byte[] bytes)
             {
-                value = Serializer.Deserialize<T>(compositeValue);
+                value = Serializer.Deserialize<T>(bytes);
                 return true;
             }
         }
@@ -230,6 +228,7 @@ public class BytesApplicationDataStorageHelper : IStorageHelper
                 }
             }
         }
+
         else
         {
             composite = new ApplicationDataCompositeValue();
@@ -296,7 +295,7 @@ public class BytesApplicationDataStorageHelper : IStorageHelper
 
     private async Task<T?> ReadFileAsync<T>(StorageFolder folder, string filePath, T? @default = default)
     {
-        byte[] value = await StorageFileHelper.ReadBytesFromFileAsync(folder, NormalizePath(filePath));
+        byte[]? value = await StorageFileHelper.ReadBytesFromFileAsync(folder, NormalizePath(filePath));
         return (value != null) ? Serializer.Deserialize<T>(value) : @default;
     }
 
@@ -363,5 +362,24 @@ public class BytesApplicationDataStorageHelper : IStorageHelper
         {
             return path;
         }
+    }
+}
+
+public sealed class BytesApplicationDataStorageHelper : ApplicationDataStorageHelper
+{
+    public BytesApplicationDataStorageHelper(ApplicationData appData, IBytesObjectSerializer? objectSerializer)
+        : base(appData, objectSerializer)
+    {
+    }
+
+    public new static BytesApplicationDataStorageHelper GetCurrent(IBytesObjectSerializer? objectSerializer = null)
+    {
+        return new BytesApplicationDataStorageHelper(ApplicationData.Current, objectSerializer);
+    }
+
+    public new static async Task<BytesApplicationDataStorageHelper> GetForUserAsync(User user, IBytesObjectSerializer? objectSerializer = null)
+    {
+        ApplicationData appData = await ApplicationData.GetForUserAsync(user);
+        return new BytesApplicationDataStorageHelper(appData, objectSerializer);
     }
 }

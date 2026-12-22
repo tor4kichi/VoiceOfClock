@@ -128,7 +128,7 @@ public sealed partial class AudioSoundSourcePage : Page
         }
     }
 
-    private void AdaptiveGridView_ItemClick(object sender, ItemClickEventArgs e)
+    private void GridView_ItemClick(object sender, ItemClickEventArgs e)
     {
         if (e.ClickedItem == null)
         {

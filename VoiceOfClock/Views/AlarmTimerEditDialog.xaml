@@ -12,8 +12,6 @@
   xmlns:myControls="using:VoiceOfClock.Views.Controls" 
   xmlns:models="using:VoiceOfClock.Core.Models" 
   xmlns:myConv="using:VoiceOfClock.Views.Converters"
-  xmlns:i="using:Microsoft.Xaml.Interactivity"
-  xmlns:core="using:Microsoft.Xaml.Interactions.Core"
   PrimaryButtonText="{i18n:Localize Key=Save}"
   CloseButtonText="{i18n:Localize Key=Cancel}"
   Title=""

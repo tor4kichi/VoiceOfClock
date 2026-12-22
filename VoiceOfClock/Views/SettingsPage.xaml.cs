@@ -159,35 +159,3 @@ public sealed class SettingContentDataTemplateSelector : DataTemplateSelector
     }
 }
 
-public sealed class SettingsContentStyleSelector : StyleSelector
-{
-    public Style? Subheader { get; set; }
-    public Style? Normal { get; set; }
-    public Style? Expander { get; set; }
-    public Style? ExpanderMiddle { get; set; }
-    public Style? ExpanderLast { get; set; }
-
-    protected override Style SelectStyleCore(object item, DependencyObject container)
-    {
-        if (item is SettingHeader && Subheader is not null)
-        {
-            return Subheader;
-        }
-        if (item is ExpanderSettingContent && Expander is not null)
-        {
-            return Expander;
-        }
-        else if (item is SettingContentWithHeader header)
-        {
-            return header.Position switch
-            {
-                SettingContainerPositionType.Normal => Normal ?? base.SelectStyleCore(item, container),
-                SettingContainerPositionType.ExpanderMiddle => ExpanderMiddle ?? base.SelectStyleCore(item, container),
-                SettingContainerPositionType.ExpanderLast => ExpanderLast ?? base.SelectStyleCore(item, container),
-                _ => throw new NotSupportedException(),
-            };
-        }
-
-        return base.SelectStyleCore(item, container);
-    }
-}

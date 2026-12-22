@@ -1,7 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.DependencyInjection;
 using CommunityToolkit.Mvvm.Messaging;
 using CommunityToolkit.WinUI.Helpers;
-using CommunityToolkit.WinUI.UI.Helpers;
 using DryIoc;
 using H.NotifyIcon;
 using I18NPortable;
@@ -114,7 +113,7 @@ public partial class App : Application
         });
 
         // Core.Services
-        container.RegisterInstance<IStorageHelper>(new BytesApplicationDataStorageHelper(ApplicationData.Current, new BinaryJsonObjectSerializer()));
+        container.RegisterInstance<IStorageHelper>(new ApplicationDataStorageHelper(ApplicationData.Current, new BinaryJsonObjectSerializer()));
         container.Register<TimeTriggerService>(reuse: new SingletonReuse());
         container.Register<ToastNotificationService>(reuse: new SingletonReuse());
 

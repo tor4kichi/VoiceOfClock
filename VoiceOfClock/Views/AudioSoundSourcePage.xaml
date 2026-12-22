@@ -6,7 +6,7 @@
   xmlns:d="http://schemas.microsoft.com/expression/blend/2008"  
   xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
   xmlns:viewModels="using:VoiceOfClock.ViewModels"
-  xmlns:tkControls="using:CommunityToolkit.WinUI.UI.Controls"    
+  xmlns:tkControls="using:CommunityToolkit.WinUI.Controls"    
   xmlns:i18nExt="using:I18NPortable.Xaml.Extensions" 
   xmlns:myControls="using:VoiceOfClock.Views.Controls"
   mc:Ignorable="d"
@@ -120,18 +120,23 @@
   </Page.Resources>
   <Grid>
 
-    <tkControls:AdaptiveGridView 
+    <GridView 
       ItemsSource="{x:Bind _vm.Items}"      
       ItemTemplateSelector="{StaticResource NullOrSoundSourceVMTemplateSelector}"
       ItemContainerStyleSelector="{StaticResource NullOrSoundSourceVMStyleSelector}"
       SelectionMode="None"
       IsItemClickEnabled="True"
-      ItemClick="AdaptiveGridView_ItemClick"
-      DesiredWidth="320"
-      ItemHeight="140"      
+      ItemClick="GridView_ItemClick"
       SingleSelectionFollowsFocus="False"                                 
       >
-    </tkControls:AdaptiveGridView>
+      <GridView.ItemsPanel>
+        <ItemsPanelTemplate>
+          <ItemsWrapGrid ItemWidth="320"
+                         ItemHeight="160"
+                         Orientation="Horizontal" />
+        </ItemsPanelTemplate>
+      </GridView.ItemsPanel>
+    </GridView>
 
     <!--<StackPanel VerticalAlignment="Bottom" Visibility="Collapsed">
       <Grid x:Name="Grid_PageActions" HorizontalAlignment="Right" Margin="24"

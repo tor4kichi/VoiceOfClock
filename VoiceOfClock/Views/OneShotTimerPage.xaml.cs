@@ -64,4 +64,12 @@ public sealed partial class OneShotTimerPage : Page
             }
         }
     }
+
+    private void GridView_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        if (e.ClickedItem is OneShotTimerViewModel timer && _vm.EditTimerCommand.CanExecute(timer))
+        {
+            _vm.EditTimerCommand.Execute(timer);
+        }
+    }
 }
