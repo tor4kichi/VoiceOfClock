@@ -1,4 +1,4 @@
-﻿using Reactive.Bindings;
+﻿using R3;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -20,13 +20,13 @@ public sealed class StoreLisenceService : IStoreLisenceService
         )
     {
         _isActive = new ReactiveProperty<bool>();
-        IsActive = _isActive.ToReadOnlyReactiveProperty();
+        IsActive = _isActive;
         _isTrial = new ReactiveProperty<bool>();
-        IsTrial = _isTrial.ToReadOnlyReactiveProperty();
+        IsTrial = _isTrial;
         _nowUpdating = new ReactiveProperty<bool>();
-        NowUpdating = _nowUpdating.ToReadOnlyReactiveProperty(true);
+        NowUpdating = _nowUpdating;
         _isTrialOwnedByThisUser = new ReactiveProperty<bool>();
-        IsTrialOwnedByThisUser = _isTrialOwnedByThisUser.ToReadOnlyReactiveProperty();
+        IsTrialOwnedByThisUser = _isTrialOwnedByThisUser;
         
         _context = StoreContext.GetDefault();
         _context.OfflineLicensesChanged += _context_OfflineLicensesChanged;
@@ -80,17 +80,17 @@ public sealed class StoreLisenceService : IStoreLisenceService
 
 
     private ReactiveProperty<bool> _nowUpdating;
-    public IReadOnlyReactiveProperty<bool> NowUpdating { get; }
+    public ReadOnlyReactiveProperty<bool> NowUpdating { get; }
 
 
     private ReactiveProperty<bool> _isActive;
-    public IReadOnlyReactiveProperty<bool> IsActive { get; }
+    public ReadOnlyReactiveProperty<bool> IsActive { get; }
 
     private ReactiveProperty<bool> _isTrial;
-    public IReadOnlyReactiveProperty<bool> IsTrial { get; }
+    public ReadOnlyReactiveProperty<bool> IsTrial { get; }
 
     private ReactiveProperty<bool> _isTrialOwnedByThisUser;
-    public IReadOnlyReactiveProperty<bool> IsTrialOwnedByThisUser { get; }
+    public ReadOnlyReactiveProperty<bool> IsTrialOwnedByThisUser { get; }
 
 
     private void _context_OfflineLicensesChanged(StoreContext sender, object args)

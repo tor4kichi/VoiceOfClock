@@ -3,8 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 using I18NPortable;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
-using Reactive.Bindings;
-using Reactive.Bindings.Extensions;
 using System;
 using System.Linq;
 using System.Windows.Input;

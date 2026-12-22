@@ -1,13 +1,13 @@
 ﻿using CommunityToolkit.WinUI;
 using I18NPortable;
 using Microsoft.UI.Dispatching;
+using R3;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Security;
 using System.Speech.Synthesis;
 using System.Text;
@@ -312,7 +312,7 @@ public class SystemVoicePlayer : IVoicePlayer
     {
         return await _dispatcherQueue.EnqueueAsync(async () =>
         {
-            var speakCompletedObservable = Observable.FromEventPattern<SpeakCompletedEventArgs>(
+            var speakCompletedObservable = Observable.FromEventHandler<SpeakCompletedEventArgs>(
                 h => _speechSynthesiser.SpeakCompleted += h,
                 h => _speechSynthesiser.SpeakCompleted -= h
                 ).Take(1);
@@ -329,7 +329,7 @@ public class SystemVoicePlayer : IVoicePlayer
                 });
             }
 
-            await speakCompletedObservable;
+            await speakCompletedObservable.WaitAsync();
 
             return true;
         });
@@ -341,7 +341,7 @@ public class SystemVoicePlayer : IVoicePlayer
     {
         return await _dispatcherQueue.EnqueueAsync(async () =>
         {
-            var speakCompletedObservable = Observable.FromEventPattern<SpeakCompletedEventArgs>(
+            var speakCompletedObservable = Observable.FromEventHandler<SpeakCompletedEventArgs>(
                 h => _speechSynthesiser.SpeakCompleted += h,
                 h => _speechSynthesiser.SpeakCompleted -= h
                 ).Take(1);
@@ -358,7 +358,7 @@ public class SystemVoicePlayer : IVoicePlayer
                 });
             }
             
-            await speakCompletedObservable;
+            await speakCompletedObservable.WaitAsync();
 
             return true;
         });

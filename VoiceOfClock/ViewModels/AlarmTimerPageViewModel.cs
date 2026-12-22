@@ -2,12 +2,12 @@
 using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using I18NPortable;
-using Reactive.Bindings;
-using Reactive.Bindings.Extensions;
+using R3;
 using System;
+using System.Collections.Specialized;
+using System.ComponentModel;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -32,8 +32,8 @@ public sealed partial class AlarmTimerPageViewModel
     private readonly ObservableCollection<AlarmTimerViewModel> _timers;
     public ReadOnlyObservableCollection<AlarmTimerViewModel> Timers { get; }
 
-    [ObservableProperty]
-    private IReadOnlyReactiveProperty<bool>? _someTimerIsActive;
+    private readonly BindableReactiveProperty<bool> _someTimerIsActive = new(false);
+    public IReadOnlyBindableReactiveProperty<bool> SomeTimerIsActive => _someTimerIsActive;
 
     public AlarmTimerPageViewModel(
         IAlarmTimerDialogService alarmTimerDialogService
@@ -67,7 +67,12 @@ public sealed partial class AlarmTimerPageViewModel
     protected override void OnActivated()
     {
         base.OnActivated();
-        SomeTimerIsActive = Timers.ObserveElementProperty(x => x.IsEnabled).Select(x => Timers.Any(x => x.IsEnabled)).ToReadOnlyReactiveProperty();
+        _timers.CollectionChanged += Timers_CollectionChanged;
+        foreach (var timer in Timers)
+        {
+            timer.PropertyChanged += Timer_PropertyChanged;
+        }
+        UpdateSomeTimerIsActive();
 
         foreach (var timer in Timers)
         {
@@ -78,8 +83,43 @@ public sealed partial class AlarmTimerPageViewModel
     protected override void OnDeactivated()
     {
         base.OnDeactivated();
-        SomeTimerIsActive!.Dispose();
-        SomeTimerIsActive = null;
+        _timers.CollectionChanged -= Timers_CollectionChanged;
+        foreach (var timer in Timers)
+        {
+            timer.PropertyChanged -= Timer_PropertyChanged;
+        }
+    }
+
+    private void Timers_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+        {
+            foreach (AlarmTimerViewModel timer in e.OldItems)
+            {
+                timer.PropertyChanged -= Timer_PropertyChanged;
+            }
+        }
+        if (e.NewItems is not null)
+        {
+            foreach (AlarmTimerViewModel timer in e.NewItems)
+            {
+                timer.PropertyChanged += Timer_PropertyChanged;
+            }
+        }
+        UpdateSomeTimerIsActive();
+    }
+
+    private void Timer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is null || e.PropertyName == nameof(AlarmTimerViewModel.IsEnabled))
+        {
+            UpdateSomeTimerIsActive();
+        }
+    }
+
+    private void UpdateSomeTimerIsActive()
+    {
+        _someTimerIsActive.Value = Timers.Any(x => x.IsEnabled);
     }
 
     void IRecipient<AlarmTimerUpdatedMessage>.Receive(AlarmTimerUpdatedMessage message)
@@ -138,7 +178,7 @@ public sealed partial class AlarmTimerPageViewModel
         if (PurchaseItemsConstants.IsTrialLimitationEnabled)
         {
             await _storeLisenceService.EnsureInitializeAsync();
-            if (_storeLisenceService.IsTrial.Value && Timers.Count >= PurchaseItemsConstants.Trial_TimersLimitationCount)
+            if (_storeLisenceService.IsTrial.CurrentValue && Timers.Count >= PurchaseItemsConstants.Trial_TimersLimitationCount)
             {
                 var (isSuccess, error) = await _storeLisenceService.RequestPurchaiceLisenceAsync("PurchaseDialog_TitleOnInteractFromUser".Translate());
                 if (!isSuccess)

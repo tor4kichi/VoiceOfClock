@@ -18,7 +18,6 @@ using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Reactive.Threading.Tasks;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
@@ -275,7 +274,7 @@ public partial class App : Application
                 //{
                 //    var storeLisenceService = Ioc.Default.GetRequiredService<StoreLisenceService>();
                 //    await storeLisenceService.EnsureInitializeAsync();
-                //    if (storeLisenceService.IsTrial.Value && !storeLisenceService.IsTrialOwnedByThisUser.Value)
+                //    if (storeLisenceService.IsTrial.CurrentValue && !storeLisenceService.IsTrialOwnedByThisUser.CurrentValue)
                 //    {
                 //        await Task.Delay(TimeSpan.FromSeconds(2))
                 //        .ContinueWith(_ =>

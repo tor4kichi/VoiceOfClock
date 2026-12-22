@@ -7,8 +7,7 @@ using I18NPortable;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Data;
-using Reactive.Bindings;
-using Reactive.Bindings.Extensions;
+using R3;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -16,7 +15,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Reflection;
 using System.Text;
 using System.Threading;
@@ -159,7 +157,6 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
         yield return new ExpanderSettingContent(ampmPositionByLanguageItems
             , label: "SpeechSettings_AmpmPositionByLanguage_Title".Translate()
             , description: "SpeechSettings_AmpmPositionByLanguage_Description".Translate()
-            //, content: new TextSettingContent(_timerSettings.ObserveProperty(x => x.SpeechActorId).Select(x => _allVoices.FirstOrDefault(voice => voice.Id == x).Label ?? "NotSelected".Translate()))
             );
     }
 
@@ -747,7 +744,7 @@ public class ComboBoxSettingContentItem
 
 public sealed partial class TextSettingContent : ObservableObject, ISettingContent, IDisposable
 {
-    public TextSettingContent(IObservable<string> textObservable, string? id = null)
+    public TextSettingContent(Observable<string> textObservable, string? id = null)
     {
         _disposer = textObservable.Subscribe(x => Text = x);
         _text = string.Empty;

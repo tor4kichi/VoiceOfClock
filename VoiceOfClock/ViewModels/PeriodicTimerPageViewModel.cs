@@ -3,12 +3,12 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using I18NPortable;
 using Microsoft.UI.Dispatching;
-using Reactive.Bindings;
-using Reactive.Bindings.Extensions;
+using R3;
 using System;
+using System.Collections.Specialized;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -35,8 +35,8 @@ public sealed partial class PeriodicTimerPageViewModel
     public ReadOnlyObservableCollection<PeriodicTimerViewModel> Timers { get; }
     public PeriodicTimerViewModel InstantPeriodicTimer { get; }
 
-    [ObservableProperty]
-    private IReadOnlyReactiveProperty<bool>? _someTimerIsActive;
+    private readonly BindableReactiveProperty<bool> _someTimerIsActive = new(false);
+    public IReadOnlyBindableReactiveProperty<bool> SomeTimerIsActive => _someTimerIsActive;
 
     private const double PeriodicTimerUpdateFrequencyOnSeconds = 1.0d / 5; 
 
@@ -73,13 +73,13 @@ public sealed partial class PeriodicTimerPageViewModel
         _dispatcherQueueTimer.Tick += OnTimerTick;
         _dispatcherQueueTimer.Start();
 
-        SomeTimerIsActive = 
-            new[] 
-            {
-                InstantPeriodicTimer.ObserveProperty(x => x.IsEnabled).ToUnit(),
-                Timers.ObserveElementProperty(x => x.IsEnabled).ToUnit(),
-            }
-            .Merge().Select(x => InstantPeriodicTimer.Entity.IsEnabled || Timers.Any(x => x.IsEnabled)).ToReadOnlyReactiveProperty();        
+        _timers.CollectionChanged += Timers_CollectionChanged;
+        foreach (var timer in Timers)
+        {
+            timer.PropertyChanged += Timer_PropertyChanged;
+        }
+        InstantPeriodicTimer.PropertyChanged += Timer_PropertyChanged;
+        UpdateSomeTimerIsActive();
     }
 
     protected override void OnDeactivated()
@@ -89,8 +89,44 @@ public sealed partial class PeriodicTimerPageViewModel
         _dispatcherQueueTimer.Stop();
         _dispatcherQueueTimer.Tick -= OnTimerTick;
 
-        SomeTimerIsActive!.Dispose();
-        SomeTimerIsActive = null;        
+        _timers.CollectionChanged -= Timers_CollectionChanged;
+        foreach (var timer in Timers)
+        {
+            timer.PropertyChanged -= Timer_PropertyChanged;
+        }
+        InstantPeriodicTimer.PropertyChanged -= Timer_PropertyChanged;
+    }
+
+    private void Timers_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+        {
+            foreach (PeriodicTimerViewModel timer in e.OldItems)
+            {
+                timer.PropertyChanged -= Timer_PropertyChanged;
+            }
+        }
+        if (e.NewItems is not null)
+        {
+            foreach (PeriodicTimerViewModel timer in e.NewItems)
+            {
+                timer.PropertyChanged += Timer_PropertyChanged;
+            }
+        }
+        UpdateSomeTimerIsActive();
+    }
+
+    private void Timer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is null || e.PropertyName == nameof(PeriodicTimerViewModel.IsEnabled))
+        {
+            UpdateSomeTimerIsActive();
+        }
+    }
+
+    private void UpdateSomeTimerIsActive()
+    {
+        _someTimerIsActive.Value = InstantPeriodicTimer.Entity.IsEnabled || Timers.Any(x => x.IsEnabled);
     }
 
     private void OnTimerTick(DispatcherQueueTimer sender, object args)
@@ -173,7 +209,7 @@ public sealed partial class PeriodicTimerPageViewModel
         if (PurchaseItemsConstants.IsTrialLimitationEnabled)
         {
             await _storeLisenceService.EnsureInitializeAsync();
-            if (_storeLisenceService.IsTrial.Value && _timerLifetimeManager.GetTimerCount() >= PurchaseItemsConstants.Trial_TimersLimitationCount)
+            if (_storeLisenceService.IsTrial.CurrentValue && _timerLifetimeManager.GetTimerCount() >= PurchaseItemsConstants.Trial_TimersLimitationCount)
             {
                 var (isSuccess, error) = await _storeLisenceService.RequestPurchaiceLisenceAsync("PurchaseDialog_TitleOnInteractFromUser".Translate());
                 if (!isSuccess)

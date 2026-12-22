@@ -6,12 +6,10 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
-using Reactive.Bindings.Extensions;
 using System;
+using System.ComponentModel;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reactive.Disposables;
-using System.Reactive.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
@@ -50,12 +48,18 @@ public sealed partial class PeriodicTimerEditDialog : ContentDialog
         TimePicker_EndTime.SelectedTimeChanged += TimePicker_StartTime_SelectedTimeChanged;
         TimeSelectBox_IntervalTime.TimeChanged += TimeSelectBox_IntervalTime_TimeChanged; ;
 
-        var disposer = EnabledDayOfWeeks.Select(x => x.ObserveProperty(x => x.IsEnabled)).CombineLatestValuesAreAllFalse()
-            .Where(_ => !_isRepeatChanging)
-            .Subscribe(x =>
+        PropertyChangedEventHandler enabledDayOfWeekChanged = (_, e) =>
+        {
+            if (!_isRepeatChanging && (e.PropertyName is null || e.PropertyName == nameof(EnabledDayOfWeekViewModel.IsEnabled)))
             {
-                IsRepeat = !x;
-            });
+                IsRepeat = EnabledDayOfWeeks.Any(x => x.IsEnabled);
+            }
+        };
+        foreach (var dayOfWeek in EnabledDayOfWeeks)
+        {
+            dayOfWeek.PropertyChanged += enabledDayOfWeekChanged;
+        }
+        IsRepeat = EnabledDayOfWeeks.Any(x => x.IsEnabled);
 
         try
         {
@@ -78,7 +82,10 @@ public sealed partial class PeriodicTimerEditDialog : ContentDialog
         }
         finally
         {
-            disposer.Dispose();
+            foreach (var dayOfWeek in EnabledDayOfWeeks)
+            {
+                dayOfWeek.PropertyChanged -= enabledDayOfWeekChanged;
+            }
             TimePicker_StartTime.SelectedTimeChanged -= TimePicker_StartTime_SelectedTimeChanged;
             TimePicker_EndTime.SelectedTimeChanged -= TimePicker_StartTime_SelectedTimeChanged;
             TimeSelectBox_IntervalTime.TimeChanged -= TimeSelectBox_IntervalTime_TimeChanged; ;

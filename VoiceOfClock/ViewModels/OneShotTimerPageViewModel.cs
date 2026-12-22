@@ -4,13 +4,13 @@ using CommunityToolkit.Mvvm.Input;
 using CommunityToolkit.Mvvm.Messaging;
 using I18NPortable;
 using Microsoft.UI.Dispatching;
-using Reactive.Bindings;
-using Reactive.Bindings.Extensions;
+using R3;
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
@@ -36,8 +36,8 @@ public sealed partial class OneShotTimerPageViewModel
     public ReadOnlyObservableCollection<OneShotTimerViewModel> Timers { get; }
     public TimerSettings TimerSettings { get; }
 
-    [ObservableProperty]
-    private IReadOnlyReactiveProperty<bool>? _someTimerIsActive;
+    private readonly BindableReactiveProperty<bool> _someTimerIsActive = new(false);
+    public IReadOnlyBindableReactiveProperty<bool> SomeTimerIsActive => _someTimerIsActive;
 
 
     public OneShotTimerViewModel InstantOneShotTimer { get; }
@@ -71,18 +71,15 @@ public sealed partial class OneShotTimerPageViewModel
         return new OneShotTimerViewModel(entity, _oneShotTimerLifetimeManager, Messenger, DeleteTimerCommand);
     }
 
-    private IDisposable _instantTimerUpdater;
-
     protected override void OnActivated()
     {
-        SomeTimerIsActive = Timers.ObserveElementProperty(x => x.IsRunning).Select(x => Timers.Any(x => x.IsRunning)).ToReadOnlyReactiveProperty();
-        _instantTimerUpdater =  InstantOneShotTimer.ObserveProperty(x => x.Time)
-            .Subscribe(x =>
-            {
-                InstantOneShotTimer.Entity.Time = InstantOneShotTimer.Time;
-                _oneShotTimerLifetimeManager.UpdateTimer(InstantOneShotTimer.Entity);
-                InstantOneShotTimer.RemainingTime = InstantOneShotTimer.Time;
-            });
+        _timers.CollectionChanged += Timers_CollectionChanged;
+        foreach (var timer in Timers)
+        {
+            timer.PropertyChanged += Timer_PropertyChanged;
+        }
+        InstantOneShotTimer.PropertyChanged += InstantOneShotTimer_PropertyChanged;
+        UpdateSomeTimerIsActive();
         _timer.Start();
         base.OnActivated();
 
@@ -91,11 +88,55 @@ public sealed partial class OneShotTimerPageViewModel
     protected override void OnDeactivated()
     {
         _timer.Stop();
-        _instantTimerUpdater!.Dispose();
-        _instantTimerUpdater = null;
-        SomeTimerIsActive!.Dispose();
-        SomeTimerIsActive = null;
+        _timers.CollectionChanged -= Timers_CollectionChanged;
+        foreach (var timer in Timers)
+        {
+            timer.PropertyChanged -= Timer_PropertyChanged;
+        }
+        InstantOneShotTimer.PropertyChanged -= InstantOneShotTimer_PropertyChanged;
         base.OnDeactivated();
+    }
+
+    private void Timers_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.OldItems is not null)
+        {
+            foreach (OneShotTimerViewModel timer in e.OldItems)
+            {
+                timer.PropertyChanged -= Timer_PropertyChanged;
+            }
+        }
+        if (e.NewItems is not null)
+        {
+            foreach (OneShotTimerViewModel timer in e.NewItems)
+            {
+                timer.PropertyChanged += Timer_PropertyChanged;
+            }
+        }
+        UpdateSomeTimerIsActive();
+    }
+
+    private void Timer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is null || e.PropertyName == nameof(OneShotTimerViewModel.IsRunning))
+        {
+            UpdateSomeTimerIsActive();
+        }
+    }
+
+    private void UpdateSomeTimerIsActive()
+    {
+        _someTimerIsActive.Value = Timers.Any(x => x.IsRunning);
+    }
+
+    private void InstantOneShotTimer_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(OneShotTimerViewModel.Time))
+        {
+            InstantOneShotTimer.Entity.Time = InstantOneShotTimer.Time;
+            _oneShotTimerLifetimeManager.UpdateTimer(InstantOneShotTimer.Entity);
+            InstantOneShotTimer.RemainingTime = InstantOneShotTimer.Time;
+        }
     }
 
     private void OnTimerTick(DispatcherQueueTimer sender, object args)
@@ -166,7 +207,7 @@ public sealed partial class OneShotTimerPageViewModel
         if (PurchaseItemsConstants.IsTrialLimitationEnabled)
         {
             await _storeLisenceService.EnsureInitializeAsync();
-            if (_storeLisenceService.IsTrial.Value && _oneShotTimerLifetimeManager.GetTimersCount() >= PurchaseItemsConstants.Trial_TimersLimitationCount)
+            if (_storeLisenceService.IsTrial.CurrentValue && _oneShotTimerLifetimeManager.GetTimersCount() >= PurchaseItemsConstants.Trial_TimersLimitationCount)
             {
                 var (isSuccess, error) = await _storeLisenceService.RequestPurchaiceLisenceAsync("PurchaseDialog_TitleOnInteractFromUser".Translate());
                 if (!isSuccess)

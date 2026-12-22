@@ -2,18 +2,17 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using I18NPortable;
-using Reactive.Bindings;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Reactive.Disposables;
+
 using System.Text;
 using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
 using VoiceOfClock.Core.Models;
 using VoiceOfClock.Core.Models.Timers;
-
+using R3;
 namespace VoiceOfClock.ViewModels;
 
 

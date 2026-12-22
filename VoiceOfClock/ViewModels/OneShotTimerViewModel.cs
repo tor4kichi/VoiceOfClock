@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Messaging;
 using System;
 using System.Threading;
 using System.Diagnostics;
-using System.Reactive.Disposables;
+using R3;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using VoiceOfClock.Core.Models.Timers;

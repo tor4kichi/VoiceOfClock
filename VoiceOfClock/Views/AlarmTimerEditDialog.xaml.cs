@@ -10,12 +10,11 @@ using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
-using Reactive.Bindings.Extensions;
 using System;
+using System.ComponentModel;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reactive.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
 using System.Threading;
 using System.Threading.Tasks;
@@ -145,12 +144,18 @@ public sealed partial class AlarmTimerEditDialog : ContentDialog
         TimeSelectBox_TimeOfDay.TimeChanged += TimeSelectBox_TimeOfDay_TimeChanged;
         ComboBox_SnoozeTime.SelectionChanged += ComboBox_SnoozeTime_SelectionChanged;
         
-        var disposer = EnabledDayOfWeeks.Select(x => x.ObserveProperty(x => x.IsEnabled)).CombineLatestValuesAreAllFalse()
-            .Where(_ => !_isRepeatChanging)
-            .Subscribe(x =>
+        PropertyChangedEventHandler enabledDayOfWeekChanged = (_, e) =>
+        {
+            if (!_isRepeatChanging && (e.PropertyName is null || e.PropertyName == nameof(EnabledDayOfWeekViewModel.IsEnabled)))
             {
-                IsRepeat = !x;
-            });
+                IsRepeat = EnabledDayOfWeeks.Any(x => x.IsEnabled);
+            }
+        };
+        foreach (var dayOfWeek in EnabledDayOfWeeks)
+        {
+            dayOfWeek.PropertyChanged += enabledDayOfWeekChanged;
+        }
+        IsRepeat = EnabledDayOfWeeks.Any(x => x.IsEnabled);
 
         try
         {
@@ -177,7 +182,10 @@ public sealed partial class AlarmTimerEditDialog : ContentDialog
         }
         finally
         {
-            disposer.Dispose();
+            foreach (var dayOfWeek in EnabledDayOfWeeks)
+            {
+                dayOfWeek.PropertyChanged -= enabledDayOfWeekChanged;
+            }
             TimeSelectBox_TimeOfDay.TimeChanged -= TimeSelectBox_TimeOfDay_TimeChanged;
             ComboBox_SnoozeTime.SelectionChanged -= ComboBox_SnoozeTime_SelectionChanged;
         }
