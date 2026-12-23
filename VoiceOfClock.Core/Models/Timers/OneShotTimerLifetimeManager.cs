@@ -139,10 +139,10 @@ public sealed class OneShotTimerLifetimeManager
         }
     }
 
-    public void StopNotifyAudio(OneShotTimerEntity entity)
+    public async Task StopNotifyAudioAsync(OneShotTimerEntity entity)
     {
         CancelTimerPlayingAudio(entity, NotifyAudioEndedReason.CancelledByUser);
-        _toastNotificationService.HideNotify(entity);
+        await _toastNotificationService.HideNotifyAsync(entity);
     }
 
     private void CancelTimerPlayingAudio(OneShotTimerEntity entity, NotifyAudioEndedReason endedReason)

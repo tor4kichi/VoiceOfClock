@@ -1,19 +1,17 @@
 ﻿using CommunityToolkit.Mvvm.Messaging;
 using I18NPortable;
-using Microsoft.Toolkit.Uwp.Notifications;
+using Microsoft.Windows.AppNotifications;
+using Microsoft.Windows.AppNotifications.Builder;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using VoiceOfClock.Contracts.Services;
 using VoiceOfClock.Core.Contracts.Models;
 using VoiceOfClock.Core.Contracts.Services;
 using VoiceOfClock.Core.Models.Timers;
 using VoiceOfClock.ViewModels;
-using Windows.Foundation.Collections;
-using Windows.UI.Notifications;
 
 namespace VoiceOfClock.Services;
 
@@ -28,20 +26,20 @@ public sealed class ToastNotificationService : Core.Contracts.Services.IToastNot
         _messenger = messenger;
     }
 
-    private readonly ConcurrentDictionary<Guid, ToastNotification> _notificationsMap = new();
+    private readonly ConcurrentDictionary<Guid, uint> _notificationsMap = new();
     void Core.Contracts.Services.IToastNotificationService.ShowAlarmToastNotification(AlarmTimerEntity entity, DateTime targetTime)
     {
-        var stopToastArgs = new ToastArguments()
+        var stopToastArgs = new Dictionary<string, string>
         {
             { TimersToastNotificationConstants.ArgumentKey_Action, TimersToastNotificationConstants.ArgumentValue_Alarm },
-            { TimersToastNotificationConstants.ArgumentKey_SnoozeStop },
+            { TimersToastNotificationConstants.ArgumentKey_SnoozeStop, string.Empty },
             { TimersToastNotificationConstants.ArgumentKey_TimerId, entity.Id.ToString() }
         };
 
-        var againToastArgs = new ToastArguments()
+        var againToastArgs = new Dictionary<string, string>
         {
             { TimersToastNotificationConstants.ArgumentKey_Action, TimersToastNotificationConstants.ArgumentValue_Alarm },
-            { TimersToastNotificationConstants.ArgumentKey_SnoozeAgain },
+            { TimersToastNotificationConstants.ArgumentKey_SnoozeAgain, string.Empty },
             { TimersToastNotificationConstants.ArgumentKey_TimerId, entity.Id.ToString() }
         };
 
@@ -50,98 +48,113 @@ public sealed class ToastNotificationService : Core.Contracts.Services.IToastNot
             : targetTime.ToShortTimeString()
             ;
 
-        var tcb = new ToastContentBuilder();
+        var builder = new AppNotificationBuilder();
         if (TimeSpan.Zero < entity.Snooze)
-        {            
-            foreach (var kvp in againToastArgs)
-            {
-                tcb.AddArgument(kvp.Key, kvp.Value);
-            }
+        {
+            AddArguments(builder, againToastArgs);
 
             string defaultSelectComboBoxId = entity.Snooze.Value.ToString();
-            tcb.AddText("AlarmTimer_ToastNotificationTitle".Translate())
-                .AddAttributionText($"{entity.Title}\n{timeText}\n\n{"AlarmTimer_ToastNotificationSnoozeTimeDescription".Translate()}")
-                .AddComboBox(
-                    TimersToastNotificationConstants.PropsKey_SnoozeTimeComboBox_Id
-                    , defaultSelectComboBoxId
-                    , AlarmTimerConstants.SnoozeTimes.Select(x => (comboBoxItemKey: x.ToString(), comboBoxItemContent: "AlarmTimer_SnoozeWithMinutes".Translate(x.TotalMinutes))).ToArray()
-                    )
-                .AddButton("AlarmTimer_Snooze".Translate(), ToastActivationType.Background, againToastArgs.ToString())
-                .AddButton("Close".Translate(), ToastActivationType.Background, stopToastArgs.ToString())
-                .AddAudio(new Uri("ms-winsoundevent:Notification.Default", UriKind.RelativeOrAbsolute), silent: true)
-                .SetToastScenario(ToastScenario.Alarm)
-                ;
+            var snoozeComboBox = new AppNotificationComboBox(TimersToastNotificationConstants.PropsKey_SnoozeTimeComboBox_Id);
+            foreach (var snoozeTime in AlarmTimerConstants.SnoozeTimes)
+            {
+                snoozeComboBox.AddItem(
+                    snoozeTime.ToString(),
+                    "AlarmTimer_SnoozeWithMinutes".Translate(snoozeTime.TotalMinutes));
+            }
+            snoozeComboBox.SetSelectedItem(defaultSelectComboBoxId);
+
+            builder.AddText("AlarmTimer_ToastNotificationTitle".Translate())
+                .AddText($"{entity.Title}\n{timeText}\n\n{"AlarmTimer_ToastNotificationSnoozeTimeDescription".Translate()}")
+                .AddComboBox(snoozeComboBox)
+                .AddButton(CreateButton("AlarmTimer_Snooze".Translate(), againToastArgs))
+                .AddButton(CreateButton("Close".Translate(), stopToastArgs))
+                .MuteAudio()
+                .SetScenario(AppNotificationScenario.Alarm);
         }
         else
         {
-            foreach (var kvp in stopToastArgs)
-            {
-                tcb.AddArgument(kvp.Key, kvp.Value);
-            }
+            AddArguments(builder, stopToastArgs);
 
-            tcb.AddText("AlarmTimer_ToastNotificationTitle".Translate())
-                .AddAttributionText($"{entity.Title}\n{timeText}")
-                .AddButton("Close".Translate(), ToastActivationType.Background, stopToastArgs.ToString())
-                .AddAudio(new Uri("ms-winsoundevent:Notification.Default", UriKind.RelativeOrAbsolute), silent: true)
-                .SetToastScenario(ToastScenario.Alarm)
-                ;
+            builder.AddText("AlarmTimer_ToastNotificationTitle".Translate())
+                .AddText($"{entity.Title}\n{timeText}")
+                .AddButton(CreateButton("Close".Translate(), stopToastArgs))
+                .MuteAudio()
+                .SetScenario(AppNotificationScenario.Alarm);
         }
 
-        ToastContentBuilderShow(entity, tcb);
+        ShowNotification(entity, builder);
     }
 
     void Core.Contracts.Services.IToastNotificationService.ShowOneShotTimerToastNotification(OneShotTimerEntity entity)
     {
-        var args = new ToastArguments()
+        var args = new Dictionary<string, string>
         {
             { TimersToastNotificationConstants.ArgumentKey_Action, TimersToastNotificationConstants.ArgumentValue_OneShot },
-            { TimersToastNotificationConstants.ArgumentKey_Confirmed },
+            { TimersToastNotificationConstants.ArgumentKey_Confirmed, string.Empty },
             { TimersToastNotificationConstants.ArgumentKey_TimerId, entity.Id.ToString() }
         };
 
-        var tcb = new ToastContentBuilder();
-        foreach (var arg in args)
+        var builder = new AppNotificationBuilder();
+        AddArguments(builder, args);
+
+        builder.MuteAudio()
+            .AddText("OneShotTimer_ToastNotificationTitle".Translate())
+            .AddText($"{entity.Title}\n{"Time_Elapsed".Translate(entity.Time.TranslateTimeSpan())}")
+            .SetScenario(AppNotificationScenario.Reminder)
+            .AddButton(CreateButton("Close".Translate(), args));
+
+        ShowNotification(entity, builder);
+    }
+
+
+    private static void AddArguments(AppNotificationBuilder builder, IEnumerable<KeyValuePair<string, string>> arguments)
+    {
+        foreach (var argument in arguments)
         {
-            tcb.AddArgument(arg.Key, arg.Value);
+            builder.AddArgument(argument.Key, argument.Value);
+        }
+    }
+
+    private static AppNotificationButton CreateButton(string label, IEnumerable<KeyValuePair<string, string>> arguments)
+    {
+        var button = new AppNotificationButton(label);
+        foreach (var argument in arguments)
+        {
+            button.AddArgument(argument.Key, argument.Value);
         }
 
-        tcb.AddAudio(new Uri("ms-winsoundevent:Notification.Default", UriKind.RelativeOrAbsolute), silent: true)
-            .AddText("OneShotTimer_ToastNotificationTitle".Translate())
-            .AddAttributionText($"{entity.Title}\n{"Time_Elapsed".Translate(entity.Time.TranslateTimeSpan())}")
-            .SetToastScenario(ToastScenario.Reminder)
-            .AddButton("Close".Translate(), ToastActivationType.Background, args.ToString())
-            ;
+        return button;
+    }
 
-        ToastContentBuilderShow(entity, tcb);
+    private void ShowNotification(ITimerAware timer, AppNotificationBuilder builder)
+    {
+        var notification = builder.BuildNotification();
+        AppNotificationManager.Default.Show(notification);
+        _notificationsMap.TryAdd(timer.Id, notification.Id);
     }
 
 
-    void ToastContentBuilderShow(ITimerAware timer, ToastContentBuilder tcb)
+    bool Contracts.Services.IToastActivationAware.ProcessToastActivation(
+        IDictionary<string, string> args,
+        IDictionary<string, string> props)
     {
-        tcb.Show(
-            (toast) =>
-            {
-                _notificationsMap.TryAdd(timer.Id, toast);
-                toast.Dismissed += (s, e) => { _notificationsMap.TryRemove(timer.Id, out _); };
-                toast.Failed += (s, e) => { _notificationsMap.TryRemove(timer.Id, out _); };
-                toast.Activated += (s, e) => { _notificationsMap.TryRemove(timer.Id, out _); };
-            }
-            );
-    }
-
-
-    bool Contracts.Services.IToastActivationAware.ProcessToastActivation(ToastArguments args, ValueSet props)
-    {
-        var e = new ToastNotificationActivatedEventArgs(new Dictionary<string, string>(args), props);
-        _messenger.Send(new ToastNotificationActivatedMessage(e));
-        return e.IsHandled;        
-    }
-
-    public void HideNotify(ITimerAware timer)
-    {
-        if (_notificationsMap.TryRemove(timer.Id, out ToastNotification toast))
+        if (args.TryGetValue(TimersToastNotificationConstants.ArgumentKey_TimerId, out string? timerId)
+            && Guid.TryParse(timerId, out Guid timerGuid))
         {
-            ToastNotificationManagerCompat.CreateToastNotifier().Hide(toast);
+            _notificationsMap.TryRemove(timerGuid, out _);
+        }
+
+        var userInput = props.ToDictionary(pair => pair.Key, pair => (object)pair.Value);
+        var e = new ToastNotificationActivatedEventArgs(new Dictionary<string, string>(args), userInput);
+        _messenger.Send(new ToastNotificationActivatedMessage(e));
+        return e.IsHandled;
+    }
+
+    public async Task HideNotifyAsync(ITimerAware timer)
+    {
+        if (_notificationsMap.TryRemove(timer.Id, out uint notificationId))
+        {
+            await AppNotificationManager.Default.RemoveByIdAsync(notificationId);
         }
     }
 }

@@ -198,9 +198,9 @@ public sealed partial class OneShotTimerViewModel : IDisposable
     private bool _nowPlayingNotifyAudio;
 
     [RelayCommand]
-    public void DismissNotification()
+    public async Task DismissNotification()
     {
-        _oneShotTimerLifetimeManager.StopNotifyAudio(Entity);
+        await _oneShotTimerLifetimeManager.StopNotifyAudioAsync(Entity);
         RewindTimer();
     }
 

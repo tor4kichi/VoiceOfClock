@@ -4,6 +4,7 @@ using I18NPortable;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using System;
+using System.Threading.Tasks;
 using System.Linq;
 using System.Windows.Input;
 using VoiceOfClock.Core.Models;
@@ -207,15 +208,15 @@ public sealed partial class AlarmTimerViewModel
     private bool _nowPlayingNotifyAudio;
 
     [RelayCommand]
-    public void DismissNotification()
+    public async Task DismissNotification()
     {
-        _alarmTimerLifetimeManager.TimerChecked(Entity);        
+        await _alarmTimerLifetimeManager.TimerCheckedAsync(Entity);
     }
 
     [RelayCommand]
-    public void SnoozeNotification()
+    public async Task SnoozeNotification()
     {        
-        TargetTime = _alarmTimerLifetimeManager.SetSnooze(Entity);
+        TargetTime = await _alarmTimerLifetimeManager.SetSnoozeAsync(Entity);
     }
 
     internal void OnNotifyAudioStarting()

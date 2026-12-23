@@ -77,7 +77,7 @@ public sealed partial class AlarmTimerLifetimeManager
         CancelTimerPlayingAudio(timer, NotifyAudioEndedReason.CancelledByUser);
         if (args.ContainsKey(TimersToastNotificationConstants.ArgumentKey_SnoozeStop))
         {
-            TimerChecked(timer);
+            MarkTimerChecked(timer);
             e.IsHandled = true;
             return;
         }
@@ -224,7 +224,13 @@ public sealed partial class AlarmTimerLifetimeManager
         }
     }
 
-    public void TimerChecked(AlarmTimerEntity timer)
+    public async Task TimerCheckedAsync(AlarmTimerEntity timer)
+    {
+        MarkTimerChecked(timer);
+        await _toastNotificationService.HideNotifyAsync(timer);
+    }
+
+    private void MarkTimerChecked(AlarmTimerEntity timer)
     {
         if (timer.IsEnabled && timer.EnabledDayOfWeeks.Any())
         {
@@ -233,13 +239,12 @@ public sealed partial class AlarmTimerLifetimeManager
         }
 
         CancelTimerPlayingAudio(timer, NotifyAudioEndedReason.CancelledByUser);
-        _toastNotificationService.HideNotify(timer);
     }
 
-    public DateTime SetSnooze(AlarmTimerEntity timer)
+    public async Task<DateTime> SetSnoozeAsync(AlarmTimerEntity timer)
     {
         CancelTimerPlayingAudio(timer, NotifyAudioEndedReason.CancelledByUser);
-        _toastNotificationService.HideNotify(timer);
+        await _toastNotificationService.HideNotifyAsync(timer);
         var nextAlarmTime = DateTime.Now + timer.Snooze ?? throw new InvalidOperationException();
         SetAlarmTimeTrigger(timer, nextAlarmTime);
         return nextAlarmTime;

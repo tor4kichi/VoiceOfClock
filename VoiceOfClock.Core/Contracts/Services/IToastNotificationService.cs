@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.Messaging.Messages;
 using System;
+using System.Threading.Tasks;
 using VoiceOfClock.Core.Contracts.Models;
 using VoiceOfClock.Core.Models.Timers;
 
@@ -17,7 +18,7 @@ public interface IToastNotificationService
             ;
     }
 
-    void HideNotify(ITimerAware timer);
+    Task HideNotifyAsync(ITimerAware timer);
 }
 
 public sealed class ToastNotificationActivatedEventArgs

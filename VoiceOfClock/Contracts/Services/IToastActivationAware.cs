@@ -1,11 +1,10 @@
 ﻿using DryIoc;
-using Microsoft.Toolkit.Uwp.Notifications;
+using System.Collections.Generic;
 using VoiceOfClock.Core.Models.Timers;
-using Windows.Foundation.Collections;
 
 namespace VoiceOfClock.Contracts.Services;
 
 public interface IToastActivationAware
 {
-    bool ProcessToastActivation(ToastArguments args, ValueSet props);   
+    bool ProcessToastActivation(IDictionary<string, string> args, IDictionary<string, string> props);
 }

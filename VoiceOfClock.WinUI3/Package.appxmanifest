@@ -62,7 +62,7 @@
       </uap:VisualElements>
       <Extensions>
 
-        <!--Specify which CLSID to activate when toast clicked-->
+        <!--Specify which CLSID to activate when an app notification is clicked-->
         <desktop:Extension Category="windows.toastNotificationActivation">
           <desktop:ToastNotificationActivation ToastActivatorCLSID="DFF1CEA0-5963-4197-8676-6105C5E8CE4B" />
         </desktop:Extension>
@@ -70,8 +70,8 @@
         <!--Register COM CLSID LocalServer32 registry key-->
         <com:Extension Category="windows.comServer">
           <com:ComServer>
-            <com:ExeServer Executable="VoiceOfClock\VoiClo.exe" Arguments="-ToastActivated" DisplayName="Toast activator">
-              <com:Class Id="DFF1CEA0-5963-4197-8676-6105C5E8CE4B" DisplayName="Toast activator"/>
+            <com:ExeServer Executable="VoiceOfClock\VoiClo.exe" Arguments="----AppNotificationActivated:" DisplayName="App notification activator">
+              <com:Class Id="DFF1CEA0-5963-4197-8676-6105C5E8CE4B" DisplayName="App notification activator"/>
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>

@@ -5,13 +5,13 @@ using DryIoc;
 using H.NotifyIcon;
 using I18NPortable;
 using LiteDB;
-using Microsoft.Toolkit.Uwp.Notifications;
 using Microsoft.UI;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Windows.AppLifecycle;
+using Microsoft.Windows.AppNotifications;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -35,7 +35,6 @@ using VoiceOfClock.ViewModels;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.Foundation;
-using Windows.Foundation.Collections;
 using Windows.Media;
 using Windows.Media.Playback;
 using Windows.Services.Store;
@@ -216,26 +215,27 @@ public partial class App : Application
     /// <param name="args">Details about the launch request and process.</param>
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
-        // Register for toast activation. Requires Microsoft.Toolkit.Uwp.Notifications NuGet package version 7.0 or greater
-        ToastNotificationManagerCompat.OnActivated -= ToastNotificationManagerCompat_OnActivated;
-        ToastNotificationManagerCompat.OnActivated += ToastNotificationManagerCompat_OnActivated;
+        var notificationManager = AppNotificationManager.Default;
+        notificationManager.NotificationInvoked -= AppNotificationManager_NotificationInvoked;
+        notificationManager.NotificationInvoked += AppNotificationManager_NotificationInvoked;
+        notificationManager.Register();
 
-        // If we weren't launched by a toast, launch our window like normal.
-        // Otherwise if launched by a toast, our OnActivated callback will be triggered
-        bool isToastActivated = ToastNotificationManagerCompat.WasCurrentProcessToastActivated();
-        if (!isToastActivated)
+        var activationArgs = Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs();
+        ExtendedActivationKind activationKind = activationArgs.Kind;
+        if (activationKind == ExtendedActivationKind.AppNotification)
         {
-            var actArgs = Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent().GetActivatedEventArgs();
-            ExtendedActivationKind activationKind = actArgs.Kind;
-            if (activationKind is ExtendedActivationKind.Launch or ExtendedActivationKind.StartupTask)
-            {
-                _trayIconService.SetEnabled(Container.Resolve<ApplicationSettings>().AllowResidentExecution);
-            }
+            HandleAppNotificationActivation((AppNotificationActivatedEventArgs)activationArgs.Data);
+            return;
+        }
 
-            if (activationKind != ExtendedActivationKind.StartupTask)
-            {
-                LaunchAndBringToForegroundIfNeeded(args);
-            }
+        if (activationKind is ExtendedActivationKind.Launch or ExtendedActivationKind.StartupTask)
+        {
+            _trayIconService.SetEnabled(Container.Resolve<ApplicationSettings>().AllowResidentExecution);
+        }
+
+        if (activationKind != ExtendedActivationKind.StartupTask)
+        {
+            LaunchAndBringToForegroundIfNeeded(args);
         }
     }
 
@@ -419,18 +419,23 @@ public partial class App : Application
         dialog.RequestedTheme = WindowContentRequestedTheme;
     }
 
-    private void ToastNotificationManagerCompat_OnActivated(ToastNotificationActivatedEventArgsCompat e)
+    private void AppNotificationManager_NotificationInvoked(
+        AppNotificationManager sender,
+        AppNotificationActivatedEventArgs args)
     {
-        // Use the dispatcher from the window if present, otherwise the app dispatcher
+        HandleAppNotificationActivation(args);
+    }
+
+    private void HandleAppNotificationActivation(AppNotificationActivatedEventArgs args)
+    {
         var dispatcherQueue = _window?.DispatcherQueue ?? DispatcherQueue;
 
         dispatcherQueue.TryEnqueue(delegate
         {
-            var args = ToastArguments.Parse(e.Argument);
-            var toastProcessers = Container.ResolveMany<IToastActivationAware>(typeof(IToastActivationAware), ResolveManyBehavior.AsFixedArray).ToImmutableArray();
-            foreach (var processer in toastProcessers)
+            var activationHandlers = Container.ResolveMany<IToastActivationAware>(typeof(IToastActivationAware), ResolveManyBehavior.AsFixedArray).ToImmutableArray();
+            foreach (var handler in activationHandlers)
             {
-                if (processer.ProcessToastActivation(args, e.UserInput))                
+                if (handler.ProcessToastActivation(args.Arguments, args.UserInput))
                 {
                     break;
                 }
