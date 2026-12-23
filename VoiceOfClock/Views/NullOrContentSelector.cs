@@ -3,7 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace VoiceOfClock.Views;
 
-public sealed class NullOrContentDataTemplateSelector : DataTemplateSelector
+public sealed partial class NullOrContentDataTemplateSelector : DataTemplateSelector
 {
     public DataTemplate Null { get; set; }
     public DataTemplate Content { get; set; }
@@ -26,7 +26,7 @@ public sealed class NullOrContentDataTemplateSelector : DataTemplateSelector
     }
 }
 
-public sealed class NullOrContentStyleSelector : StyleSelector
+public sealed partial class NullOrContentStyleSelector : StyleSelector
 {
     public Style Null { get; set; }
     public Style Content { get; set; }

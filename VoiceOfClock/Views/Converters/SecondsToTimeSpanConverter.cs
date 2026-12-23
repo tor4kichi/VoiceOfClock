@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace VoiceOfClock.Views.Converters;
 
-public sealed class SecondsToTimeSpanConverter : IValueConverter
+public sealed partial class SecondsToTimeSpanConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {

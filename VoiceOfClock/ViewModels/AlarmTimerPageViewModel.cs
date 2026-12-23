@@ -273,7 +273,7 @@ public sealed partial class AlarmTimerPageViewModel
     }
 
     [ObservableProperty]
-    private bool _nowEditting;
+    public partial bool NowEditting { get; set; }
 
     [RelayCommand]
     void DeleteToggle()

@@ -107,7 +107,7 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
 
 
     [ObservableProperty]
-    private ObservableCollection<ISettingContent>? _items;
+    public partial ObservableCollection<ISettingContent>? Items { get; set; }
 
     private ComboBoxSettingContentItem[]? _allVoices;
 
@@ -395,7 +395,7 @@ public sealed partial class SettingsPageViewModel : ObservableRecipient
     }
 }
 
-public class VoiceInfoValueConverter : IValueConverter
+public partial class VoiceInfoValueConverter : IValueConverter
 {
     private readonly IVoice[] _sourceItems;
 
@@ -518,7 +518,7 @@ public sealed partial class ExpanderSettingContent
     public ObservableCollection<ISettingContent> Items { get; }
 
     [ObservableProperty]
-    private bool _isOpen;
+    public partial bool IsOpen { get; set; }
 
     protected override void Dispose(bool disposing)
     {
@@ -537,20 +537,20 @@ public sealed partial class SliderSettingContent : ObservableObject, ISettingCon
 
     public SliderSettingContent(double firstValue, Action<double> valueChanged, double minValue, double maxValue, IValueConverter valueConverter, string? id = null)
     {
-        _valueChanged = valueChanged;
         MinValue = minValue;
         MaxValue = maxValue;
         ValueConverter = valueConverter;
         Id = id;
-        _value = firstValue;
+        Value = firstValue;
+        _valueChanged = valueChanged;
     }
 
     [ObservableProperty]
-    private double _value;
+    public partial double Value { get; set; }
 
     partial void OnValueChanged(double value)
     {
-        _valueChanged(value);
+        _valueChanged?.Invoke(value);
     }
 
     public double MinValue { get; }
@@ -574,11 +574,11 @@ public sealed partial class NumberBoxSettingContent : ObservableObject, ISetting
         MinValue = minValue;
         MaxValue = maxValue;
         Id = id;
-        _value = firstValue;
+        Value = firstValue;
     }
 
     [ObservableProperty]
-    private double _value;
+    public partial double Value { get; set; }
 
     partial void OnValueChanged(double value)
     {
@@ -603,7 +603,7 @@ public sealed partial class NumberBoxSettingContent : ObservableObject, ISetting
     public string? Id { get; }
 }
 
-public sealed class ValueConverter : IValueConverter
+public sealed partial class ValueConverter : IValueConverter
 {
     private readonly Func<double, string> _converter;
 
@@ -633,7 +633,7 @@ public sealed class ValueConverter : IValueConverter
     }
 }
 
-public sealed class ParcentageValueConverter : IValueConverter
+public sealed partial class ParcentageValueConverter : IValueConverter
 {
     public static readonly ParcentageValueConverter Default = new ();
 
@@ -667,14 +667,16 @@ public sealed partial class ButtonSettingContent : ObservableObject, ISettingCon
 
     public ButtonSettingContent(string label, Func<ButtonSettingContent, Task> action, string? id = null)
     {
-        _label = label;
+        Label = label;
+        ButtonVisibility = Visibility.Visible;
         Action = action;
         Id = id;
     }
 
     public ButtonSettingContent(string label, Action<ButtonSettingContent> action, string? id = null)
     {
-        _label = label;
+        Label = label;
+        ButtonVisibility = Visibility.Visible;
         Id = id;
         Action = (content) =>
         {
@@ -684,10 +686,10 @@ public sealed partial class ButtonSettingContent : ObservableObject, ISettingCon
     }
 
     [ObservableProperty]
-    private string _label;
+    public partial string Label { get; set; }
 
     [ObservableProperty]
-    private Visibility _buttonVisibility = Visibility.Visible;
+    public partial Visibility ButtonVisibility { get; set; }
 
     [RelayCommand]
     async Task DoAction()
@@ -706,7 +708,7 @@ public sealed partial class ToggleSwitchSettingContent : ObservableObject, ISett
 
     public ToggleSwitchSettingContent(bool firstValue, Action<bool> valueChanged, string onCntent, string offContent, string? id = null)
     {
-        _value = firstValue;
+        Value = firstValue;
         _valueChanged = valueChanged;
         OnContent = onCntent;
         OffContent = offContent;
@@ -714,11 +716,11 @@ public sealed partial class ToggleSwitchSettingContent : ObservableObject, ISett
     }
 
     [ObservableProperty]
-    private bool _value;
+    public partial bool Value { get; set; }
 
     partial void OnValueChanged(bool value)
     {
-        _valueChanged(value);
+        _valueChanged?.Invoke(value);
     }
 }
 
@@ -735,6 +737,7 @@ public sealed partial class ComboBoxSettingContent : ObservableObject, ISettingC
         FirstSelect = firstSelect;
         SelectedAction = selectedAction;
         Id = id;
+        Description = string.Empty;
     }
 
     public ICollection<ComboBoxSettingContentItem> Items { get; }
@@ -745,7 +748,7 @@ public sealed partial class ComboBoxSettingContent : ObservableObject, ISettingC
     bool _skipOnFirst = true;
 
     [ObservableProperty]
-    private string _description = string.Empty;
+    public partial string Description { get; set; }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Style", "IDE0060:未使用のパラメーターを削除します", Justification = "<保留中>")]
     public void ComboBoxSelectionChanged(object sender, SelectionChangedEventArgs args)
@@ -781,12 +784,12 @@ public sealed partial class TextSettingContent : ObservableObject, ISettingConte
     public TextSettingContent(Observable<string> textObservable, string? id = null)
     {
         _disposer = textObservable.Subscribe(x => Text = x);
-        _text = string.Empty;
+        Text = string.Empty;
         Id = id;
     }
 
     [ObservableProperty]
-    private string _text;
+    public partial string Text { get; set; }
 
     private readonly IDisposable _disposer;
 

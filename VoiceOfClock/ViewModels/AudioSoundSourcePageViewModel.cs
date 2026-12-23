@@ -27,7 +27,7 @@ public sealed partial class AudioSoundSourcePageViewModel : ObservableRecipient
     private readonly ObservableCollection<object> _items;
 
     [ObservableProperty]
-    private AudioSoundSourceViewModel? _selectedAudioSoundSourceVM;
+    public partial AudioSoundSourceViewModel? SelectedAudioSoundSourceVM { get; set; }
 
     public AudioSoundSourcePageViewModel(
         AudioSoundSourceRepository audioSoundSourceRepository
@@ -119,8 +119,7 @@ public sealed partial class AudioSoundSourcePageViewModel : ObservableRecipient
 }
 
 
-[ObservableObject]
-public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
+public sealed partial class AudioSoundSourceViewModel : DeferUpdatable
 {
     public AudioSoundSourceViewModel(
         AudioSoundSourceEntity entity, 
@@ -129,12 +128,12 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
     {
         Entity = entity;
         _repository = repository;
-        _filePath = Entity.FilePath;
-        _duration = Entity.Duration;
-        _audioSpanBegin = Entity.AudioSpan.Begin;
-        _audioSpanEnd = Entity.AudioSpan.End;
-        _title = Entity.Title;
-        _soundVolume= Entity.SoundVolume;
+        FilePath = Entity.FilePath;
+        Duration = Entity.Duration;
+        AudioSpanBegin = Entity.AudioSpan.Begin;
+        AudioSpanEnd = Entity.AudioSpan.End;
+        Title = Entity.Title;
+        SoundVolume = Entity.SoundVolume;
         RangedDuration = ConvertRangedDurationTime();
     }
 
@@ -152,7 +151,7 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
     }
 
     [ObservableProperty]
-    private string _filePath;
+    public partial string FilePath { get; set; }
 
     partial void OnFilePathChanged(string value)
     {
@@ -165,7 +164,7 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
     }
 
     [ObservableProperty]
-    private TimeSpan _duration;
+    public partial TimeSpan Duration { get; set; }
 
     partial void OnDurationChanged(TimeSpan value)
     {
@@ -179,7 +178,7 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
     }
 
     [ObservableProperty]
-    private TimeSpan _audioSpanBegin;
+    public partial TimeSpan AudioSpanBegin { get; set; }
 
     partial void OnAudioSpanBeginChanged(TimeSpan value)
     {
@@ -194,7 +193,7 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
 
 
     [ObservableProperty]
-    private TimeSpan _audioSpanEnd;
+    public partial TimeSpan AudioSpanEnd { get; set; }
 
     partial void OnAudioSpanEndChanged(TimeSpan value)
     {
@@ -208,7 +207,7 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
     }
 
     [ObservableProperty]
-    private string? _title;
+    public partial string? Title { get; set; }
 
     partial void OnTitleChanged(string? value)
     {
@@ -222,7 +221,7 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
 
 
     [ObservableProperty]
-    private double _soundVolume;
+    public partial double SoundVolume { get; set; }
 
     partial void OnSoundVolumeChanged(double value)
     {
@@ -241,7 +240,7 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
 
 
     [ObservableProperty]
-    private TimeSpan _rangedDuration;
+    public partial TimeSpan RangedDuration { get; set; }
 
     public TimeSpan ConvertRangedDurationTime()
     {
@@ -268,7 +267,7 @@ public sealed partial class AudioSoundSourceViewModel  : DeferUpdatable
     }
 }
 
-public abstract class DeferUpdatable
+public abstract class DeferUpdatable : ObservableObject
 {
     public IDisposable DeferUpdate()
     {

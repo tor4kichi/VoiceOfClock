@@ -14,5 +14,5 @@ public sealed partial class EnabledDayOfWeekViewModel : ObservableObject
 
 
     [ObservableProperty]
-    private bool _isEnabled;
+    public partial bool IsEnabled { get; set; }
 }

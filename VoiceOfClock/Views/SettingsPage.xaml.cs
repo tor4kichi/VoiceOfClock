@@ -124,7 +124,7 @@ public sealed partial class SettingsPage : Page
     }
 }
 
-public sealed class SettingContentDataTemplateSelector : DataTemplateSelector
+public sealed partial class SettingContentDataTemplateSelector : DataTemplateSelector
 {
     public DataTemplate? SettingHeader { get; set; }
     public DataTemplate? ExpanderSettingContent { get; set; }

@@ -11,8 +11,7 @@ using VoiceOfClock.Core.Models.Timers;
 
 namespace VoiceOfClock.ViewModels;
 
-[ObservableObject]
-public sealed partial class OneShotTimerViewModel : IDisposable
+public sealed partial class OneShotTimerViewModel : ObservableObject, IDisposable
 {
     public OneShotTimerEntity Entity { get; }
 
@@ -27,36 +26,36 @@ public sealed partial class OneShotTimerViewModel : IDisposable
         _oneShotTimerLifetimeManager = oneShotTimerLifetimeManager;
         _messenger = messenger;
         DeleteCommand = deleteCommand;
-        _time = Entity.Time;
-        _title = Entity.Title;        
-        (_isRunning, _endTime, _remainingTime) = oneShotTimerLifetimeManager.GetTimerRunningInfo(Entity);
-        _isTimerActive = _isRunning;
-        _nowPlayingNotifyAudio = _oneShotTimerLifetimeManager.GetNowPlayingAudio(Entity);
+        Time = Entity.Time;
+        Title = Entity.Title;
+        (IsRunning, EndTime, RemainingTime) = oneShotTimerLifetimeManager.GetTimerRunningInfo(Entity);
+        IsTimerActive = IsRunning;
+        NowPlayingNotifyAudio = _oneShotTimerLifetimeManager.GetNowPlayingAudio(Entity);
     }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RewindTimerCommand))]
     [NotifyCanExecuteChangedFor(nameof(ToggleTimerStartAndStopCommand))]
-    private TimeSpan _time;
+    public partial TimeSpan Time { get; set; }
 
     [ObservableProperty]
-    private string _title;
+    public partial string Title { get; set; }
 
     [ObservableProperty]   
-    private TimeSpan _remainingTime;
+    public partial TimeSpan RemainingTime { get; set; }
 
     [ObservableProperty]
-    private DateTime? _endTime;
+    public partial DateTime? EndTime { get; set; }
 
     [ObservableProperty]
-    private bool _isEditting;
+    public partial bool IsEditting { get; set; }
 
     [ObservableProperty]
-    private bool _isRunning;
+    public partial bool IsRunning { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RewindTimerCommand))]
-    private bool _isTimerActive;
+    public partial bool IsTimerActive { get; set; }
 
 
     public void RefrectValues()
@@ -195,7 +194,7 @@ public sealed partial class OneShotTimerViewModel : IDisposable
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RewindTimerCommand))]
     [NotifyCanExecuteChangedFor(nameof(ToggleTimerStartAndStopCommand))]
-    private bool _nowPlayingNotifyAudio;
+    public partial bool NowPlayingNotifyAudio { get; set; }
 
     [RelayCommand]
     public async Task DismissNotification()

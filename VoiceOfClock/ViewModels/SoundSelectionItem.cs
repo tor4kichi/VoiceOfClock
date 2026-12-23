@@ -12,10 +12,15 @@ namespace VoiceOfClock.ViewModels;
 
 public sealed partial class SoundSelectionItemViewModel : ObservableObject
 {
+    public SoundSelectionItemViewModel()
+    {
+        SoundContent = string.Empty;
+    }
+
     public SoundSourceType SoundSourceType { get; init; }
 
     [ObservableProperty]
-    private string _soundContent = string.Empty;        
+    public partial string SoundContent { get; set; }
 
     public string? Label { get; init; }
 }

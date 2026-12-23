@@ -4,7 +4,7 @@ using System;
 namespace I18NPortable.Xaml.Extensions; 
 
 [MarkupExtensionReturnType(ReturnType = typeof(string))]
-public class LocalizeExtension : MarkupExtension
+public partial class LocalizeExtension : MarkupExtension
 {
     public LocalizeExtension() { }
 

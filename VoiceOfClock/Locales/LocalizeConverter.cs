@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Data;
 
 namespace I18NPortable.Converters;
 
-public sealed class LocalizeConverter : IValueConverter
+public sealed partial class LocalizeConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {

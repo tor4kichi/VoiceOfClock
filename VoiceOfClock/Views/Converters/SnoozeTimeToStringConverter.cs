@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace VoiceOfClock.Views.Converters;
 
-public sealed class SnoozeTimeToStringConverter : IValueConverter
+public sealed partial class SnoozeTimeToStringConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {

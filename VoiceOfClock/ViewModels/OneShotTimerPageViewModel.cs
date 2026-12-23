@@ -32,8 +32,8 @@ public sealed partial class OneShotTimerPageViewModel
     private readonly IStoreLisenceService _storeLisenceService;
     private readonly DispatcherQueueTimer _timer;
 
-    private ObservableCollection<OneShotTimerViewModel> _timers;
-    public ReadOnlyObservableCollection<OneShotTimerViewModel> Timers { get; }
+    public ObservableCollection<OneShotTimerViewModel> Timers { get; }
+    //public ReadOnlyObservableCollection<OneShotTimerViewModel> Timers { get; }
     public TimerSettings TimerSettings { get; }
 
     private readonly BindableReactiveProperty<bool> _someTimerIsActive = new(false);
@@ -56,12 +56,12 @@ public sealed partial class OneShotTimerPageViewModel
         _timer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _timer.Tick += OnTimerTick;
         _timer.Interval = TimeSpan.FromSeconds(1d / 6);
-        _timers = new ObservableCollection<OneShotTimerViewModel>(
+        Timers = new ObservableCollection<OneShotTimerViewModel>(
             _oneShotTimerLifetimeManager.GetOneShotTimers()
             .OrderBy(x => x.Order)
             .Select(ToTimerViewModel)
             );
-        Timers = new(_timers);
+        //Timers = new(Timers);
 
         InstantOneShotTimer = new OneShotTimerViewModel(_oneShotTimerLifetimeManager.InstantOneShotTimer, _oneShotTimerLifetimeManager, Messenger, deleteTimerCommand);
     }
@@ -73,7 +73,7 @@ public sealed partial class OneShotTimerPageViewModel
 
     protected override void OnActivated()
     {
-        _timers.CollectionChanged += Timers_CollectionChanged;
+        Timers.CollectionChanged += Timers_CollectionChanged;
         foreach (var timer in Timers)
         {
             timer.PropertyChanged += Timer_PropertyChanged;
@@ -88,7 +88,7 @@ public sealed partial class OneShotTimerPageViewModel
     protected override void OnDeactivated()
     {
         _timer.Stop();
-        _timers.CollectionChanged -= Timers_CollectionChanged;
+        Timers.CollectionChanged -= Timers_CollectionChanged;
         foreach (var timer in Timers)
         {
             timer.PropertyChanged -= Timer_PropertyChanged;
@@ -157,7 +157,7 @@ public sealed partial class OneShotTimerPageViewModel
     void IRecipient<OneShotTimerCheckedMessage>.Receive(OneShotTimerCheckedMessage message)
     {
         var sourceEntity = message.Value;
-        var timerVM = _timers.FirstOrDefault(x => x.Entity.Id == sourceEntity.Id)
+        var timerVM = Timers.FirstOrDefault(x => x.Entity.Id == sourceEntity.Id)
             ?? (InstantOneShotTimer.Entity.Id == sourceEntity.Id ? InstantOneShotTimer : null)
             ;
 
@@ -180,7 +180,7 @@ public sealed partial class OneShotTimerPageViewModel
     void IRecipient<NotifyAudioStartingMessage>.Receive(NotifyAudioStartingMessage message)
     {
         var sourceEntity = message.Value;
-        var timerVM = _timers.FirstOrDefault(x => x.Entity.Id == sourceEntity.Id)
+        var timerVM = Timers.FirstOrDefault(x => x.Entity.Id == sourceEntity.Id)
             ?? (sourceEntity.Id == InstantOneShotTimer.Entity.Id ? InstantOneShotTimer : null)
             ;
 
@@ -192,7 +192,7 @@ public sealed partial class OneShotTimerPageViewModel
     void IRecipient<NotifyAudioEndedMessage>.Receive(NotifyAudioEndedMessage message)
     {
         var sourceEntity = message.Value;
-        var timerVM = _timers.FirstOrDefault(x => x.Entity.Id == sourceEntity.Id)
+        var timerVM = Timers.FirstOrDefault(x => x.Entity.Id == sourceEntity.Id)
             ?? (sourceEntity.Id == InstantOneShotTimer.Entity.Id ? InstantOneShotTimer : null)
             ;
 
@@ -221,12 +221,12 @@ public sealed partial class OneShotTimerPageViewModel
         if (result.IsConfirmed)
         {
             var newEntity = _oneShotTimerLifetimeManager.CreateTimer(result.Title, result.Time, result.SoundSourceType, result.SoundParameter);
-            _timers.Add(ToTimerViewModel(newEntity));
+            Timers.Add(ToTimerViewModel(newEntity));
         }
     }
 
     [ObservableProperty]
-    private bool _nowEditting;
+    public partial bool NowEditting { get; set; }
 
     [RelayCommand]
     async Task EditTimer(OneShotTimerViewModel timerVM)
@@ -266,7 +266,7 @@ public sealed partial class OneShotTimerPageViewModel
     void DeleteTimer(OneShotTimerViewModel timerVM)
     {
         _oneShotTimerLifetimeManager.DeleteTimer(timerVM.Entity);
-        _timers.Remove(timerVM);
+        Timers.Remove(timerVM);
     }
     
 

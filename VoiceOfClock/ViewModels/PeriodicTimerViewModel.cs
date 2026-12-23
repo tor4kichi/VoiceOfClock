@@ -25,17 +25,17 @@ public partial class PeriodicTimerViewModel : ObservableObject
         _periodicTimerLifetimeManager = periodicTimerLifetimeManager;
         DeleteCommand = deleteCommand;
 
-        _isEnabled = Entity.IsEnabled;
-        _intervalTime = Entity.IntervalTime;
-        _startTime = Entity.StartTime;
-        _endTime = Entity.EndTime;
-        _title = Entity.Title;
+        IsEnabled = Entity.IsEnabled;
+        IntervalTime = Entity.IntervalTime;
+        StartTime = Entity.StartTime;
+        EndTime = Entity.EndTime;
+        Title = Entity.Title;
         
         EnabledDayOfWeeks = firstDayOfWeek.ToWeek()
             .Select(x => new EnabledDayOfWeekViewModel(x) { IsEnabled = entity.EnabledDayOfWeeks.Contains(x) }).ToArray();
 
         CulcNextTime();
-        _nowPlayingNotifyAudio = _periodicTimerLifetimeManager.GetNowPlayingAudio(Entity);
+        NowPlayingNotifyAudio = _periodicTimerLifetimeManager.GetNowPlayingAudio(Entity);
     }
 
     public void RefrectValues()
@@ -54,10 +54,10 @@ public partial class PeriodicTimerViewModel : ObservableObject
     public bool IsRemovable => !_periodicTimerLifetimeManager.IsInstantPeriodicTimer(Entity);
 
     [ObservableProperty]
-    private bool _isEditting;
+    public partial bool IsEditting { get; set; }
 
     [ObservableProperty]
-    private bool _isEnabled;
+    public partial bool IsEnabled { get; set; }
 
     partial void OnIsEnabledChanged(bool value)
     {        
@@ -68,32 +68,32 @@ public partial class PeriodicTimerViewModel : ObservableObject
 
 
     [ObservableProperty]
-    private TimeSpan _intervalTime;
+    public partial TimeSpan IntervalTime { get; set; }
 
     [ObservableProperty]
-    private TimeSpan _startTime;
+    public partial TimeSpan StartTime { get; set; }
 
     [ObservableProperty]
-    private TimeSpan _endTime;
+    public partial TimeSpan EndTime { get; set; }
 
     [ObservableProperty]
-    private string _title;
+    public partial string Title { get; set; }
 
 
     public EnabledDayOfWeekViewModel[] EnabledDayOfWeeks { get; }
 
     [ObservableProperty]
-    private bool _isInsidePeriod;
+    public partial bool IsInsidePeriod { get; set; }
 
 
     [ObservableProperty]
-    private DateTime _nextTime;
+    public partial DateTime NextTime { get; set; }
 
     [ObservableProperty]
-    private DateTime _startDateTime;
+    public partial DateTime StartDateTime { get; set; }
 
     [ObservableProperty]
-    private TimeSpan _elapsedTime;
+    public partial TimeSpan ElapsedTime { get; set; }
 
     public void CulcNextTime(DateTime? now = null)
     {        
@@ -133,7 +133,7 @@ public partial class PeriodicTimerViewModel : ObservableObject
 
 
     [ObservableProperty]
-    private bool _nowPlayingNotifyAudio;
+    public partial bool NowPlayingNotifyAudio { get; set; }
 
     [RelayCommand]
     void StopPlayingSound()

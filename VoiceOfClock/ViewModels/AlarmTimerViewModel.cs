@@ -12,8 +12,7 @@ using VoiceOfClock.Core.Models.Timers;
 
 namespace VoiceOfClock.ViewModels;
 
-[ObservableObject]
-public sealed partial class AlarmTimerViewModel
+public sealed partial class AlarmTimerViewModel : ObservableObject
 {
     public AlarmTimerEntity Entity { get; }
     
@@ -30,20 +29,20 @@ public sealed partial class AlarmTimerViewModel
     {
         Entity = entity;
         _alarmTimerLifetimeManager = alarmTimerLifetimeManager;
-        _isDisplayTimeZone = isDisplayTimeZone;
+        IsDisplayTimeZone = isDisplayTimeZone;
         DeleteCommand = deleteCommand;
-        _title = Entity.Title;
-        _timeOfDay = Entity.TimeOfDay;
-        _soundSourceType = Entity.SoundSourceType;
-        _soundContent = Entity.SoundContent;
-        _snooze = Entity.Snooze;
-        _isEnabled = entity.IsEnabled;
-        _timeZone = entity.TimeZoneId != null ? TimeZoneInfo.FindSystemTimeZoneById(entity.TimeZoneId) : null;
+        Title = Entity.Title;
+        TimeOfDay = Entity.TimeOfDay;
+        SoundSourceType = Entity.SoundSourceType;
+        SoundContent = Entity.SoundContent;
+        Snooze = Entity.Snooze;
+        IsEnabled = entity.IsEnabled;
+        TimeZone = entity.TimeZoneId != null ? TimeZoneInfo.FindSystemTimeZoneById(entity.TimeZoneId) : null;
         EnabledDayOfWeeks = firstDayOfWeek.ToWeek()
             .Select(x => new EnabledDayOfWeekViewModel(x) { IsEnabled = entity.EnabledDayOfWeeks.Contains(x) }).ToArray();
 
         CulcTargetTime();
-        _nowPlayingNotifyAudio = _alarmTimerLifetimeManager.GetNowPlayingAudio(Entity);
+        NowPlayingNotifyAudio = _alarmTimerLifetimeManager.GetNowPlayingAudio(Entity);
     }
 
     public Guid EntityId => Entity.Id;
@@ -55,14 +54,14 @@ public sealed partial class AlarmTimerViewModel
 
 
     [ObservableProperty]
-    private bool _isEditting;
+    public partial bool IsEditting { get; set; }
 
     [ObservableProperty]
-    private string _title;
+    public partial string Title { get; set; }
 
 
     [ObservableProperty]
-    private bool _isEnabled;
+    public partial bool IsEnabled { get; set; }
 
     partial void OnIsEnabledChanged(bool value)
     {
@@ -71,12 +70,12 @@ public sealed partial class AlarmTimerViewModel
     }
 
     [ObservableProperty]
-    private TimeOnly _timeOfDay;
+    public partial TimeOnly TimeOfDay { get; set; }
 
     public EnabledDayOfWeekViewModel[] EnabledDayOfWeeks { get; }
 
     [ObservableProperty]
-    private TimeSpan? _snooze;
+    public partial TimeSpan? Snooze { get; set; }
 
     
     public Visibility IsVisibleSnooze(TimeSpan? snooze)
@@ -85,18 +84,18 @@ public sealed partial class AlarmTimerViewModel
     }
 
     [ObservableProperty]
-    private SoundSourceType _soundSourceType;
+    public partial SoundSourceType SoundSourceType { get; set; }
 
     [ObservableProperty]
-    private string _soundContent;
+    public partial string SoundContent { get; set; }
 
     [ObservableProperty]
-    private DateTime _targetTime;
+    public partial DateTime TargetTime { get; set; }
 
     public void CulcTargetTime()
     {
-        if (_timeZone != null
-            && !TimeZoneInfo.Local.Equals(_timeZone) 
+        if (TimeZone != null
+            && !TimeZoneInfo.Local.Equals(TimeZone)
             )
         {
             TargetTime = TimeHelpers.CulcNextTimeWithTimeZone(
@@ -104,7 +103,7 @@ public sealed partial class AlarmTimerViewModel
                 startTimeInTargetTZ: Entity.TimeOfDay.ToTimeSpan(),
                 enabledDayOfWeeks: Entity.EnabledDayOfWeeks,
                 localTZ: TimeZoneInfo.Local,
-                targetTZ: _timeZone
+                targetTZ: TimeZone
                 );
         }
         else
@@ -114,10 +113,10 @@ public sealed partial class AlarmTimerViewModel
     }
 
     [ObservableProperty]
-    private TimeZoneInfo? _timeZone;
+    public partial TimeZoneInfo? TimeZone { get; set; }
 
     [ObservableProperty]
-    private bool _isDisplayTimeZone;
+    public partial bool IsDisplayTimeZone { get; set; }
 
 
     public void RefrectValues()
@@ -205,7 +204,7 @@ public sealed partial class AlarmTimerViewModel
 
 
     [ObservableProperty]
-    private bool _nowPlayingNotifyAudio;
+    public partial bool NowPlayingNotifyAudio { get; set; }
 
     [RelayCommand]
     public async Task DismissNotification()

@@ -10,7 +10,7 @@ using Windows.UI.Xaml.Data;
 
 namespace I18NPortable.Converters;
 
-public sealed class LocaleToDisplayNameConverter : IValueConverter
+public sealed partial class LocaleToDisplayNameConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {
