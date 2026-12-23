@@ -130,8 +130,8 @@ public sealed partial class AudioSoundSourceViewModel : DeferUpdatable
         _repository = repository;
         FilePath = Entity.FilePath;
         Duration = Entity.Duration;
-        AudioSpanBegin = Entity.AudioSpan.Begin;
         AudioSpanEnd = Entity.AudioSpan.End;
+        AudioSpanBegin = Entity.AudioSpan.Begin;
         Title = Entity.Title;
         SoundVolume = Entity.SoundVolume;
         RangedDuration = ConvertRangedDurationTime();
