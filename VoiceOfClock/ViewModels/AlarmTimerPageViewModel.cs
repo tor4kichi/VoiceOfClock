@@ -167,6 +167,10 @@ public sealed partial class AlarmTimerPageViewModel
 
         if (timerVM == null) { return; }
 
+        if (!timerVM.EnabledDayOfWeeks.Any(x => x.IsEnabled))
+        {
+            timerVM.IsEnabled = false;
+        }
         timerVM.OnNotifyAudioEnded();
         timerVM.CulcTargetTime();
     }

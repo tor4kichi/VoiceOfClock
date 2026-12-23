@@ -232,10 +232,18 @@ public sealed partial class AlarmTimerLifetimeManager
 
     private void MarkTimerChecked(AlarmTimerEntity timer)
     {
-        if (timer.IsEnabled && timer.EnabledDayOfWeeks.Any())
+        if (timer.IsEnabled )
         {
-            var nextAlarmTime = CulcNextTime(timer);
-            SetAlarmTimeTrigger(timer, nextAlarmTime);
+            if (timer.EnabledDayOfWeeks.Any())
+            {
+                var nextAlarmTime = CulcNextTime(timer);
+                SetAlarmTimeTrigger(timer, nextAlarmTime);
+            }
+            else
+            {
+                timer.IsEnabled = false;
+                UpdateAlarmTimer(timer);
+            }
         }
 
         CancelTimerPlayingAudio(timer, NotifyAudioEndedReason.CancelledByUser);
