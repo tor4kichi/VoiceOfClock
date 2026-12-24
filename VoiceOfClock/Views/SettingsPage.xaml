@@ -210,6 +210,10 @@
                              Margin="0"
                              Padding="0"
                              Click="HyperlinkButton_SendReview_Click" />
+            <HyperlinkButton Content="{i18n:Localize Key=SendFeedback}"
+                             Margin="0"
+                             Padding="0"
+                             NavigateUri="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=DQSIkWdsW0yxEjajBLZtrQAAAAAAAAAAAAZAAObntfNUQ1hMVTY2MjI5Q0ZHQ0ZGTkVZT1E1ME43SC4u" />
             <HyperlinkButton Content="{i18n:Localize Key=OpenStoreAppPage}"
                              Margin="0"
                              Padding="0"
@@ -222,9 +226,6 @@
                              Margin="0"
                              Padding="0"
                              NavigateUri="https://tor4kichi.github.io/VoiClo/Third-Party-Library-Notice" />
-            <Button Content="{i18n:Localize Key=SendFeedback}"
-                    IsEnabled="False"
-                    Visibility="Collapsed" />
             <!-- ms-settings uri scheme : https://learn.microsoft.com/en-us/windows/uwp/launch-resume/launch-settings-app -->
             <HyperlinkButton Content="{i18n:Localize Key=OpenWindowsClockSettings}"
                              Margin="0"
