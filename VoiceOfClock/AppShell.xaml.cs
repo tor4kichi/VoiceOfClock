@@ -186,7 +186,12 @@ public sealed partial class AppShell : UserControl
             }
 
             _storeAppUpdateService ??= Ioc.Default.GetRequiredService<IStoreAppUpdateService>();
-            _availableStoreUpdate = await _storeAppUpdateService.CheckForUpdateAsync();
+            var availableUpdate = await _storeAppUpdateService.CheckForUpdateAsync();
+            var runningVersion = SystemInformation.Instance.ApplicationVersion;
+            var runningVersionNumber = new Version(runningVersion.Major, runningVersion.Minor, runningVersion.Build, runningVersion.Revision);
+            _availableStoreUpdate = availableUpdate is not null && new Version(availableUpdate.Version).CompareTo(runningVersionNumber) > 0
+                ? availableUpdate
+                : null;
             _applicationSettings.LastStoreAppUpdateCheckUtcTicks = DateTimeOffset.UtcNow.UtcDateTime.Ticks;
             Button_StoreUpdate.Visibility = _availableStoreUpdate is null ? Visibility.Collapsed : Visibility.Visible;
             if (showResult && _availableStoreUpdate is null)
