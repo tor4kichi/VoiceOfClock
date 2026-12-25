@@ -260,12 +260,12 @@ public partial class App : Application
             {
                 SystemInformation.Instance.TrackAppUse(args.UWPLaunchActivatedEventArgs, _window.Content.XamlRoot);
 
-                var applicationSettings = Container.Resolve<ApplicationSettings>();
-                if (SystemInformation.Instance.IsFirstRun && !applicationSettings.HasShownStartupTaskPrompt)
-                {
-                    applicationSettings.HasShownStartupTaskPrompt = true;
-                    await Container.Resolve<IStartupTaskDialogService>().ShowAsync();
-                }
+                //var applicationSettings = Container.Resolve<ApplicationSettings>();
+                //if (SystemInformation.Instance.IsFirstRun && !applicationSettings.HasShownStartupTaskPrompt)
+                //{
+                //    applicationSettings.HasShownStartupTaskPrompt = true;
+                //    await Container.Resolve<IStartupTaskDialogService>().ShowAsync();
+                //}
 
                 //if (PurchaseItemsConstants.IsTrialLimitationEnabled
                 //    && SystemInformation.Instance.IsFirstRun is false 
