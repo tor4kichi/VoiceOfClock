@@ -4,6 +4,7 @@
     <ApplicationIcon>App.ico</ApplicationIcon>
     <TargetFramework>net11.0-windows10.0.22621.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
     <RootNamespace>VoiceOfClock</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x86;x64;ARM64</Platforms>
@@ -13,7 +14,6 @@
     <LangVersion>preview</LangVersion>
     <AssemblyName>VoiClo</AssemblyName>
     <Nullable>enable</Nullable>
-    <SupportedOSPlatformVersion>10.0.20348.0</SupportedOSPlatformVersion>
   </PropertyGroup>
   <!--
   トリミングを有効にするとクラッシュする問題があるため、安全確認ができるテスト環境が構築できるまでトリミングを無効に。
