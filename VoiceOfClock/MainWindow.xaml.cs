@@ -30,7 +30,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "App.ico"));
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
         _applicationSettings = Ioc.Default.GetRequiredService<ApplicationSettings>();
         Title = SystemInformation.Instance.ApplicationName;
         ExtendsContentIntoTitleBar = true;

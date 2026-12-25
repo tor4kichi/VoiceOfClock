@@ -1,0 +1,13 @@
+{
+  "profiles": {
+    "VoiClo": {
+      "commandName": "MsixPackage",
+    },
+    "VoiClo Remote": {
+      "commandName": "MsixPackage",
+      "remoteDebugEnabled": true,
+      "remoteDebugMachine": "tor4kichi-tab:4026",
+      "authenticationMode": "Windows"
+    }
+  }
+}

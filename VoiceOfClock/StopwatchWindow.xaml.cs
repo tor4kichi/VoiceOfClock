@@ -53,7 +53,7 @@ public sealed partial class StopwatchWindow : Window
         _settings = Ioc.Default.GetRequiredService<ApplicationSettings>();
         _soundContentPlayerService = Ioc.Default.GetRequiredService<ISoundContentPlayerService>();
         InitializeComponent();
-        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "App.ico"));
+        AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "AppIcon.ico"));
 
         _speechTimer = DispatcherQueue.GetForCurrentThread().CreateTimer();
         _speechTimer.IsRepeating = true;
